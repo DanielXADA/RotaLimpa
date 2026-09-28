@@ -3,9 +3,12 @@
     <!-- Internet -->
     <uses-permission android:name="android.permission.INTERNET" />
 
-    <!-- Localização -->
+    <!-- Localização e Segundo Plano (Foreground Service) -->
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_BACKGROUND_LOCATION" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION" />
 
     <application
         android:label="Rota Limpa"
@@ -15,7 +18,7 @@
         <!-- Google Maps SDK for Android -->
         <meta-data
             android:name="com.google.android.geo.API_KEY"
-            android:value="AIzaSyDedjeDsdM09l8AKSq2nzdVw6_2k66xxJU" />
+            android:value="${MAPS_API_KEY}" />
 
         <activity
             android:name=".MainActivity"

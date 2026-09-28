@@ -4,6 +4,8 @@ import 'package:firebase_core/firebase_core.dart' show FirebaseOptions;
 import 'package:flutter/foundation.dart'
     show defaultTargetPlatform, kIsWeb, TargetPlatform;
 
+import 'core/config/env.dart';
+
 /// Default [FirebaseOptions] for use with your Firebase apps.
 ///
 /// Example:
@@ -47,28 +49,28 @@ class DefaultFirebaseOptions {
   }
 
   static const FirebaseOptions web = FirebaseOptions(
-    apiKey: 'AIzaSyCdtzAe8pDKjBJ73jbu5Sd4_02nWuh1m5c',
-    appId: '1:28747625167:web:0c118781a33c65d8b4fdba',
-    messagingSenderId: '28747625167',
-    projectId: 'rota-limpa-gps',
-    authDomain: 'rota-limpa-gps.firebaseapp.com',
-    storageBucket: 'rota-limpa-gps.firebasestorage.app',
+    apiKey: Env.firebaseApiKeyWeb,
+    appId: Env.firebaseAppIdWeb,
+    messagingSenderId: Env.firebaseMessagingSenderId,
+    projectId: Env.firebaseProjectId,
+    authDomain: Env.firebaseAuthDomain,
+    storageBucket: Env.firebaseStorageBucket,
   );
 
   static const FirebaseOptions android = FirebaseOptions(
-    apiKey: 'AIzaSyDedjeDsdM09l8AKSq2nzdVw6_2k66xxJU',
-    appId: '1:28747625167:android:6e8b4a07b3e89987b4fdba',
-    messagingSenderId: '28747625167',
-    projectId: 'rota-limpa-gps',
-    storageBucket: 'rota-limpa-gps.firebasestorage.app',
+    apiKey: Env.firebaseApiKeyAndroid,
+    appId: Env.firebaseAppIdAndroid,
+    messagingSenderId: Env.firebaseMessagingSenderId,
+    projectId: Env.firebaseProjectId,
+    storageBucket: Env.firebaseStorageBucket,
   );
 
   static const FirebaseOptions ios = FirebaseOptions(
-    apiKey: 'AIzaSyAOBjSM3e8oYJBavlwJEXs2JJXq9Co6C7c',
-    appId: '1:28747625167:ios:08ecc4c940dfa8a6b4fdba',
-    messagingSenderId: '28747625167',
-    projectId: 'rota-limpa-gps',
-    storageBucket: 'rota-limpa-gps.firebasestorage.app',
-    iosBundleId: 'com.example.coletaGps',
+    apiKey: Env.firebaseApiKeyIos,
+    appId: Env.firebaseAppIdIos,
+    messagingSenderId: Env.firebaseMessagingSenderId,
+    projectId: Env.firebaseProjectId,
+    storageBucket: Env.firebaseStorageBucket,
+    iosBundleId: Env.iosBundleId,
   );
 }

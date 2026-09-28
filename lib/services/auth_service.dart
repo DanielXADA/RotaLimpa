@@ -1,32 +1,62 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
+/// Exceção de autenticação com mensagem humanizada pronta para exibição ao usuário.
+class AuthException implements Exception {
+  final String message;
+  final String? code;
+
+  const AuthException(this.message, {this.code});
+
+  @override
+  String toString() => message;
+}
+
+/// Serviço corporativo de autenticação integrado ao Firebase Auth e Cloud Firestore.
 class AuthService {
-  final FirebaseAuth _auth = FirebaseAuth.instance;
-  final FirebaseFirestore _firestore = FirebaseFirestore.instance;
+  final FirebaseAuth? _customAuth;
+  final FirebaseFirestore? _customFirestore;
+
+  AuthService({
+    FirebaseAuth? auth,
+    FirebaseFirestore? firestore,
+  })  : _customAuth = auth,
+        _customFirestore = firestore;
+
+  FirebaseAuth get _auth => _customAuth ?? FirebaseAuth.instance;
+  FirebaseFirestore get _firestore =>
+      _customFirestore ?? FirebaseFirestore.instance;
 
   User? get usuarioAtual => _auth.currentUser;
 
   Stream<User?> get authStateChanges => _auth.authStateChanges();
 
-  Future<void> login({
+  /// Autentica um usuário existente com e-mail e senha.
+  Future<User?> login({
     required String email,
     required String senha,
   }) async {
     try {
-      await _auth.signInWithEmailAndPassword(
+      final credencial = await _auth.signInWithEmailAndPassword(
         email: email.trim(),
         password: senha.trim(),
       );
+      return credencial.user;
     } on FirebaseAuthException catch (e) {
-      // Mantém o erro original para a tela de login identificar o código.
-      throw e;
+      throw AuthException(
+        traduzirErroFirebase(e.code),
+        code: e.code,
+      );
     } catch (e) {
-      throw Exception('Erro inesperado ao fazer login: $e');
+      if (e is AuthException) rethrow;
+      throw AuthException(
+        'Erro inesperado ao realizar login: $e',
+      );
     }
   }
 
-  Future<void> cadastrar({
+  /// Cadastra um novo motorista no Firebase Auth e registra perfil no Firestore.
+  Future<User?> cadastrar({
     required String email,
     required String senha,
   }) async {
@@ -39,7 +69,9 @@ class AuthService {
       final usuario = credencial.user;
 
       if (usuario == null) {
-        throw Exception('Não foi possível criar o usuário.');
+        throw const AuthException(
+          'Não foi possível inicializar os dados do usuário.',
+        );
       }
 
       await _firestore.collection('usuarios').doc(usuario.uid).set({
@@ -49,15 +81,50 @@ class AuthService {
         'rotaAtualId': null,
         'criadoEm': FieldValue.serverTimestamp(),
       });
+
+      return usuario;
     } on FirebaseAuthException catch (e) {
-      // Mantém o erro original para conseguirmos identificar o problema.
-      throw e;
+      throw AuthException(
+        traduzirErroFirebase(e.code),
+        code: e.code,
+      );
     } catch (e) {
-      throw Exception('Erro inesperado ao cadastrar usuário: $e');
+      if (e is AuthException) rethrow;
+      throw AuthException(
+        'Erro inesperado ao cadastrar usuário: $e',
+      );
     }
   }
 
+  /// Encerra a sessão ativa do usuário.
   Future<void> sair() async {
     await _auth.signOut();
+  }
+
+  /// Tradução centralizada de códigos de erro do Firebase Auth para português humanizado.
+  static String traduzirErroFirebase(String codigo) {
+    switch (codigo) {
+      case 'email-already-in-use':
+        return 'Este e-mail já está cadastrado. Tente fazer login.';
+      case 'invalid-credential':
+      case 'wrong-password':
+        return 'E-mail ou senha incorretos.';
+      case 'user-not-found':
+        return 'Usuário não encontrado. Verifique o e-mail ou crie uma conta.';
+      case 'invalid-email':
+        return 'O formato do e-mail é inválido.';
+      case 'user-disabled':
+        return 'Este usuário foi desativado. Contate o administrador.';
+      case 'too-many-requests':
+        return 'Muitas tentativas malsucedidas. Aguarde alguns instantes e tente novamente.';
+      case 'network-request-failed':
+        return 'Falha de conexão. Verifique seu sinal de internet.';
+      case 'weak-password':
+        return 'A senha é muito fraca. Utilize no mínimo 6 caracteres.';
+      case 'operation-not-allowed':
+        return 'Operação não permitida pelo servidor.';
+      default:
+        return 'Falha na autenticação ($codigo). Tente novamente.';
+    }
   }
 }

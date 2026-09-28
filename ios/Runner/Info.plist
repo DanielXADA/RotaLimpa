@@ -26,6 +26,19 @@
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>O aplicativo Rota Limpa precisa de acesso a sua localizacao para exibir a rota de coleta e telemetria em tempo real.</string>
+	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
+	<string>O aplicativo Rota Limpa necessita de localizacao continua para monitorar o trajeto de coleta mesmo com o aparelho bloqueado.</string>
+	<key>NSLocationAlwaysUsageDescription</key>
+	<string>O aplicativo Rota Limpa necessita de localizacao continua para monitorar o trajeto da coleta urbana.</string>
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>location</string>
+		<string>fetch</string>
+	</array>
+	<key>GoogleMapsApiKey</key>
+	<string>AIzaSyDedjeDsdM09l8AKSq2nzdVw6_2k66xxJU</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>
