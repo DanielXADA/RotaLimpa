@@ -8,6 +8,8 @@ import '../screens/route_report_screen.dart';
 import '../screens/weekly_routes_screen.dart';
 import '../screens/driver_map_screen.dart';
 import '../screens/route_history_screen.dart';
+import '../screens/citizen_dashboard_screen.dart';
+import '../features/registration/registration.dart';
 import '../utils/app_colors.dart';
 import 'app_routes.dart';
 
@@ -49,6 +51,7 @@ class AppWidget extends StatelessWidget {
 
       routes: {
         AppRoutes.login: (context) => const LoginScreen(),
+        AppRoutes.register: (context) => const RegistrationStepperScreen(),
 
         AppRoutes.home: (context) => const HomeScreen(),
 
@@ -64,6 +67,8 @@ class AppWidget extends StatelessWidget {
         AppRoutes.driverMap: (context) => DriverMapScreen(),
 
         AppRoutes.routeHistory: (context) => const RouteHistoryScreen(),
+
+        AppRoutes.citizenDashboard: (context) => const CitizenDashboardScreen(),
       },
     );
   }

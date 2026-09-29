@@ -1,3 +1,5 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../services/auth_service.dart';
@@ -6,16 +8,23 @@ import 'auth_state.dart';
 /// Cubit responsável por orquestrar a lógica de negócio e os estados de autenticação.
 class AuthCubit extends Cubit<AuthState> {
   final AuthService _authService;
+  final FirebaseFirestore? _customFirestore;
 
   static final RegExp _emailRegex = RegExp(
     r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$',
   );
 
-  AuthCubit({AuthService? authService})
-      : _authService = authService ?? AuthService(),
+  AuthCubit({
+    AuthService? authService,
+    FirebaseFirestore? firestore,
+  })  : _authService = authService ?? AuthService(),
+        _customFirestore = firestore,
         super(const AuthInitial());
 
-  /// Executa o fluxo de autenticação com validação local pré-servidor.
+  FirebaseFirestore get _firestore =>
+      _customFirestore ?? FirebaseFirestore.instance;
+
+  /// Executa o fluxo de autenticação com validação local pré-servidor e leitura da role.
   Future<void> login({
     required String email,
     required String senha,
@@ -30,7 +39,7 @@ class AuthCubit extends Cubit<AuthState> {
       return;
     }
 
-    emit(const AuthLoading(message: 'Autenticando motorista...'));
+    emit(const AuthLoading(message: 'Autenticando...'));
 
     try {
       final usuario = await _authService.login(
@@ -38,10 +47,36 @@ class AuthCubit extends Cubit<AuthState> {
         senha: senha.trim(),
       );
 
+      // Leitura da role (tipo de usuário) no Firestore para Role-Based Routing
+      String tipoUsuario = 'motorista';
+      String? nome;
+
+      try {
+        if (usuario != null) {
+          final doc =
+              await _firestore.collection('usuarios').doc(usuario.uid).get();
+          if (doc.exists) {
+            final dados = doc.data();
+            tipoUsuario =
+                dados?['tipo']?.toString().toLowerCase() ?? 'motorista';
+            nome = dados?['nome']?.toString();
+          }
+        }
+      } catch (_) {
+        // Fallback seguro se offline ou sem registro no Firestore
+      }
+
       emit(AuthSuccess(
         email: usuario?.email ?? email.trim(),
         userId: usuario?.uid ?? '',
+        tipoUsuario: tipoUsuario,
+        nome: nome,
         isNewUser: false,
+      ));
+    } on FirebaseAuthException catch (e) {
+      emit(AuthFailure(
+        errorMessage: traduzirErroFirebase(e.code),
+        errorCode: e.code,
       ));
     } on AuthException catch (e) {
       emit(AuthFailure(
@@ -83,6 +118,11 @@ class AuthCubit extends Cubit<AuthState> {
         userId: usuario?.uid ?? '',
         isNewUser: true,
       ));
+    } on FirebaseAuthException catch (e) {
+      emit(AuthFailure(
+        errorMessage: traduzirErroFirebase(e.code),
+        errorCode: e.code,
+      ));
     } on AuthException catch (e) {
       emit(AuthFailure(
         errorMessage: e.message,
@@ -93,6 +133,11 @@ class AuthCubit extends Cubit<AuthState> {
         errorMessage: 'Não foi possível concluir o cadastro: $e',
       ));
     }
+  }
+
+  /// Intercepta e traduz códigos de erro do FirebaseAuthException para mensagens humanizadas.
+  static String traduzirErroFirebase(String codigo) {
+    return AuthService.traduzirErroFirebase(codigo);
   }
 
   /// Validações síncronas locais para evitar tráfego de rede e chamadas desnecessárias ao Firebase.

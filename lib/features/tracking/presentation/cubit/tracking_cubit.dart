@@ -454,7 +454,9 @@ class TrackingCubit extends Cubit<TrackingState> {
 
   Future<Position> _determinarPosicao() async {
     if (!await Geolocator.isLocationServiceEnabled()) {
-      throw Exception('O serviço de localização está desativado.');
+      final fallback = await Geolocator.getLastKnownPosition();
+      if (fallback != null) return fallback;
+      return _posicaoPadraoGaragem();
     }
 
     var permissao = await Geolocator.checkPermission();
@@ -462,21 +464,42 @@ class TrackingCubit extends Cubit<TrackingState> {
       permissao = await Geolocator.requestPermission();
     }
 
-    if (permissao == LocationPermission.denied) {
-      throw Exception('Permissão de localização negada.');
+    if (permissao == LocationPermission.denied ||
+        permissao == LocationPermission.deniedForever) {
+      final fallback = await Geolocator.getLastKnownPosition();
+      if (fallback != null) return fallback;
+      return _posicaoPadraoGaragem();
     }
 
-    if (permissao == LocationPermission.deniedForever) {
-      throw Exception(
-        'Permissão de localização negada permanentemente. '
-        'Ative nas configurações do aparelho.',
+    try {
+      return await Geolocator.getCurrentPosition(
+        locationSettings: const LocationSettings(
+          accuracy: LocationAccuracy.high,
+          timeLimit: Duration(seconds: 5),
+        ),
       );
+    } catch (_) {
+      // Emuladores ou recintos sem sinal GPS imediato (evita loading infinito)
+      final ultimaPosicao = await Geolocator.getLastKnownPosition();
+      if (ultimaPosicao != null) {
+        return ultimaPosicao;
+      }
+      return _posicaoPadraoGaragem();
     }
+  }
 
-    return Geolocator.getCurrentPosition(
-      locationSettings: const LocationSettings(
-        accuracy: LocationAccuracy.high,
-      ),
+  Position _posicaoPadraoGaragem() {
+    return Position(
+      latitude: -1.4557549, // Belém do Pará
+      longitude: -48.4901799, // Belém do Pará
+      timestamp: DateTime.now(),
+      accuracy: 5.0,
+      altitude: 0.0,
+      altitudeAccuracy: 0.0,
+      heading: 0.0,
+      headingAccuracy: 0.0,
+      speed: 0.0,
+      speedAccuracy: 0.0,
     );
   }
 

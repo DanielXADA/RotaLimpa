@@ -4,17 +4,25 @@ import '../data/seeds/route_seeder.dart';
 import '../models/collection_route_model.dart';
 
 class RouteService {
-  final FirebaseFirestore _firestore;
-  final RouteSeeder _seeder;
+  final FirebaseFirestore? _customFirestore;
+  final RouteSeeder? _customSeeder;
 
   RouteService({FirebaseFirestore? firestore, RouteSeeder? seeder})
-      : _firestore = firestore ?? FirebaseFirestore.instance,
-        _seeder = seeder ?? RouteSeeder(firestore: firestore);
+      : _customFirestore = firestore,
+        _customSeeder = seeder;
 
-  Future<CollectionRouteModel> buscarRotaPorEmail(
-    String email,
-  ) async {
+  FirebaseFirestore get _firestore =>
+      _customFirestore ?? FirebaseFirestore.instance;
+  RouteSeeder get _seeder =>
+      _customSeeder ?? RouteSeeder(firestore: _firestore);
+
+  Future<CollectionRouteModel?> buscarRotaPorEmail(
+    String email, {
+    bool criarRotaPadraoSeVazio = false,
+  }) async {
     final emailFormatado = email.trim().toLowerCase();
+
+    if (emailFormatado.isEmpty) return null;
 
     final resultado = await _firestore
         .collection('rotas')
@@ -35,7 +43,11 @@ class RouteService {
       });
     }
 
-    return rotaPadrao(emailFormatado);
+    if (criarRotaPadraoSeVazio) {
+      return rotaPadrao(emailFormatado);
+    }
+
+    return null;
   }
 
   /// Método para semeadura manual/administrativa caso seja necessário popular o banco.

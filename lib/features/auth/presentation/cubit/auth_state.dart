@@ -25,16 +25,23 @@ class AuthLoading extends AuthState {
 class AuthSuccess extends AuthState {
   final String email;
   final String userId;
+  final String tipoUsuario; // 'motorista' ou 'cidadao'
+  final String? nome;
   final bool isNewUser;
 
   const AuthSuccess({
     required this.email,
     required this.userId,
+    this.tipoUsuario = 'motorista',
+    this.nome,
     this.isNewUser = false,
   });
 
+  bool get isMotorista => tipoUsuario.toLowerCase() == 'motorista';
+  bool get isCidadao => tipoUsuario.toLowerCase() == 'cidadao';
+
   @override
-  List<Object?> get props => [email, userId, isNewUser];
+  List<Object?> get props => [email, userId, tipoUsuario, nome, isNewUser];
 }
 
 class AuthFailure extends AuthState {

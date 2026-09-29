@@ -6,4 +6,6 @@ class AppRoutes {
   static const String routeReport = '/route-report';
   static const String driverMap = '/driver-map';
   static const String routeHistory = '/route-history';
+  static const String register = '/register';
+  static const String citizenDashboard = '/citizen-dashboard';
 }

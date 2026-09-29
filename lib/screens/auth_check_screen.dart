@@ -1,3 +1,4 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 
 import '../app/app_routes.dart';
@@ -20,7 +21,7 @@ class _AuthCheckScreenState extends State<AuthCheckScreen> {
   }
 
   Future<void> verificarUsuario() async {
-    await Future.delayed(const Duration(milliseconds: 500));
+    await Future.delayed(const Duration(milliseconds: 300));
 
     final usuario = authService.usuarioAtual;
 
@@ -28,10 +29,45 @@ class _AuthCheckScreenState extends State<AuthCheckScreen> {
 
     if (usuario == null) {
       Navigator.of(context).pushReplacementNamed(AppRoutes.login);
+      return;
+    }
+
+    String tipo = 'motorista';
+    String? nome;
+
+    try {
+      final doc = await FirebaseFirestore.instance
+          .collection('usuarios')
+          .doc(usuario.uid)
+          .get();
+      if (doc.exists) {
+        final data = doc.data();
+        tipo = data?['tipo']?.toString().toLowerCase() ?? 'motorista';
+        nome = data?['nome']?.toString();
+      }
+    } catch (_) {
+      // Fallback gracioso caso offline
+    }
+
+    if (!mounted) return;
+
+    if (tipo == 'cidadao') {
+      Navigator.of(context).pushReplacementNamed(
+        AppRoutes.citizenDashboard,
+        arguments: {
+          'email': usuario.email ?? '',
+          'nome': nome,
+          'userId': usuario.uid,
+        },
+      );
     } else {
       Navigator.of(context).pushReplacementNamed(
         AppRoutes.driverMap,
-        arguments: {'email': usuario.email ?? ''},
+        arguments: {
+          'email': usuario.email ?? '',
+          'nome': nome,
+          'userId': usuario.uid,
+        },
       );
     }
   }

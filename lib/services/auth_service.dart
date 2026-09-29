@@ -42,11 +42,8 @@ class AuthService {
         password: senha.trim(),
       );
       return credencial.user;
-    } on FirebaseAuthException catch (e) {
-      throw AuthException(
-        traduzirErroFirebase(e.code),
-        code: e.code,
-      );
+    } on FirebaseAuthException {
+      rethrow;
     } catch (e) {
       if (e is AuthException) rethrow;
       throw AuthException(
@@ -83,11 +80,8 @@ class AuthService {
       });
 
       return usuario;
-    } on FirebaseAuthException catch (e) {
-      throw AuthException(
-        traduzirErroFirebase(e.code),
-        code: e.code,
-      );
+    } on FirebaseAuthException {
+      rethrow;
     } catch (e) {
       if (e is AuthException) rethrow;
       throw AuthException(
@@ -123,6 +117,10 @@ class AuthService {
         return 'A senha é muito fraca. Utilize no mínimo 6 caracteres.';
       case 'operation-not-allowed':
         return 'Operação não permitida pelo servidor.';
+      case 'channel-error':
+        return 'Por favor, preencha todos os campos obrigatórios.';
+      case 'requires-recent-login':
+        return 'Esta operação requer autenticação recente. Faça login novamente.';
       default:
         return 'Falha na autenticação ($codigo). Tente novamente.';
     }

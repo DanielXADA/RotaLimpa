@@ -5,8 +5,8 @@ import '../app/app_routes.dart';
 import '../features/auth/auth.dart';
 import '../utils/app_colors.dart';
 
-/// Tela de Login corporativa com Design System Geométrico (BorderRadius.zero),
-/// alinhado ao padrão do painel Web e orquestrado via [AuthCubit].
+/// Tela de Login Mobile corporativa com Design System fluido e amigável,
+/// separação clara entre Modo Login e Modo Registo, orquestrada via [AuthCubit].
 class LoginScreen extends StatelessWidget {
   const LoginScreen({super.key});
 
@@ -27,11 +27,11 @@ class _LoginView extends StatefulWidget {
 }
 
 class _LoginViewState extends State<_LoginView> {
-  final _formKey = GlobalKey<FormState>();
   final _emailController = TextEditingController();
   final _senhaController = TextEditingController();
 
-  bool _modoCadastro = false;
+  // TAREFA 1: Controle de modo de autenticação (Modo Login padrão vs Modo Registo)
+  final bool _isLogin = true;
   bool _ocultarSenha = true;
 
   @override
@@ -41,49 +41,98 @@ class _LoginViewState extends State<_LoginView> {
     super.dispose();
   }
 
+  /// Limpa qualquer SnackBar ativo na tela (chamado automaticamente ao digitar).
+  void _limparSnackBarSeAberto() {
+    ScaffoldMessenger.of(context).hideCurrentSnackBar();
+  }
+
   void _executarAutenticacao(BuildContext context) {
     // Fecha teclado virtual
     FocusScope.of(context).unfocus();
 
     final cubit = context.read<AuthCubit>();
+
+    // Prevenção contra duplo clique no nível de invocação
+    if (cubit.state is AuthLoading) return;
+
     final email = _emailController.text;
     final senha = _senhaController.text;
 
-    // 1. Validação local pelo Cubit
-    final erroValidacao = cubit.validarCredenciais(
-      email: email,
-      senha: senha,
-    );
-
-    if (erroValidacao != null) {
-      _exibirAlertaGeometrico(context, erroValidacao);
-      return;
-    }
-
-    // 2. Disparo da ação no Cubit
-    if (_modoCadastro) {
-      cubit.cadastrar(email: email, senha: senha);
-    } else {
-      cubit.login(email: email, senha: senha);
-    }
+    cubit.login(email: email, senha: senha);
   }
 
-  void _exibirAlertaGeometrico(BuildContext context, String mensagem) {
-    ScaffoldMessenger.of(context).hideCurrentSnackBar();
+  /// TAREFA 2: Exibe feedback visual provisório para recuperação de senha
+  void _exibirEsqueciSenha(BuildContext context) {
+    _limparSnackBarSeAberto();
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        backgroundColor: AppColors.navy,
+        behavior: SnackBarBehavior.floating,
+        elevation: 4,
+        margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(14),
+        ),
+        duration: const Duration(seconds: 4),
+        content: Row(
+          children: [
+            Container(
+              padding: const EdgeInsets.all(6),
+              decoration: BoxDecoration(
+                color: Colors.white.withValues(alpha: 0.15),
+                shape: BoxShape.circle,
+              ),
+              child: const Icon(
+                Icons.info_outline_rounded,
+                color: Colors.white,
+                size: 20,
+              ),
+            ),
+            const SizedBox(width: 12),
+            const Expanded(
+              child: Text(
+                'Funcionalidade de recuperação de senha em desenvolvimento',
+                style: TextStyle(
+                  color: Colors.white,
+                  fontWeight: FontWeight.w500,
+                  fontSize: 13.5,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// Exibe SnackBar vermelho elegante para falhas de validação ou do Firebase
+  void _exibirErroSnackBar(BuildContext context, String mensagem) {
+    _limparSnackBarSeAberto();
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         backgroundColor: AppColors.error,
         behavior: SnackBarBehavior.floating,
-        shape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.zero,
+        elevation: 4,
+        margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(14),
         ),
-        margin: const EdgeInsets.all(16),
+        duration: const Duration(seconds: 4),
         content: Row(
           children: [
-            const Icon(
-              Icons.warning_amber_rounded,
-              color: Colors.white,
-              size: 24,
+            Container(
+              padding: const EdgeInsets.all(6),
+              decoration: BoxDecoration(
+                color: Colors.white.withValues(alpha: 0.2),
+                shape: BoxShape.circle,
+              ),
+              child: const Icon(
+                Icons.error_outline_rounded,
+                color: Colors.white,
+                size: 20,
+              ),
             ),
             const SizedBox(width: 12),
             Expanded(
@@ -92,7 +141,8 @@ class _LoginViewState extends State<_LoginView> {
                 style: const TextStyle(
                   color: Colors.white,
                   fontWeight: FontWeight.w600,
-                  fontSize: 14,
+                  fontSize: 13.5,
+                  height: 1.3,
                 ),
               ),
             ),
@@ -105,357 +155,454 @@ class _LoginViewState extends State<_LoginView> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.navy,
-      body: BlocConsumer<AuthCubit, AuthState>(
-        listener: (context, state) {
-          if (state is AuthSuccess) {
-            Navigator.of(context).pushNamedAndRemoveUntil(
-              AppRoutes.driverMap,
-              (route) => false,
-              arguments: {
-                'email': state.email,
-              },
-            );
-          }
+      backgroundColor: AppColors.background,
+      body: SafeArea(
+        child: BlocConsumer<AuthCubit, AuthState>(
+          listener: (context, state) {
+            if (state is AuthSuccess) {
+              if (state.isCidadao) {
+                Navigator.of(context).pushNamedAndRemoveUntil(
+                  AppRoutes.citizenDashboard,
+                  (route) => false,
+                  arguments: {
+                    'email': state.email,
+                    'nome': state.nome,
+                    'userId': state.userId,
+                  },
+                );
+              } else {
+                Navigator.of(context).pushNamedAndRemoveUntil(
+                  AppRoutes.driverMap,
+                  (route) => false,
+                  arguments: {
+                    'email': state.email,
+                    'nome': state.nome,
+                    'userId': state.userId,
+                  },
+                );
+              }
+            }
 
-          if (state is AuthFailure) {
-            _exibirAlertaGeometrico(context, state.errorMessage);
-          }
-        },
-        builder: (context, state) {
-          final isCarregando = state is AuthLoading;
+            if (state is AuthFailure) {
+              _exibirErroSnackBar(context, state.errorMessage);
+            }
+          },
+          builder: (context, state) {
+            final isCarregando = state is AuthLoading;
 
-          return Center(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.symmetric(
-                horizontal: 20,
-                vertical: 24,
-              ),
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 440),
-                child: Container(
-                  decoration: const BoxDecoration(
-                    color: AppColors.surface,
-                    shape: BoxShape.rectangle,
-                    boxShadow: [
-                      BoxShadow(
-                        color: Color(0x33000000),
-                        blurRadius: 20,
-                        offset: Offset(0, 10),
-                      ),
-                    ],
-                  ),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      // Faixa decorativa geométrica corporativa (Verde Operacional)
-                      Container(
-                        height: 5,
-                        width: double.infinity,
-                        color: AppColors.operationalGreen,
-                      ),
+            return Center(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 20,
+                  vertical: 24,
+                ),
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 440),
+                  child: Container(
+                    decoration: BoxDecoration(
+                      color: AppColors.surface,
+                      borderRadius: BorderRadius.circular(24),
+                      boxShadow: [
+                        BoxShadow(
+                          color: AppColors.navy.withValues(alpha: 0.08),
+                          blurRadius: 28,
+                          offset: const Offset(0, 10),
+                        ),
+                      ],
+                    ),
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(24),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          // Faixa de destaque visual no topo (Verde Operacional)
+                          Container(
+                            height: 6,
+                            width: double.infinity,
+                            decoration: const BoxDecoration(
+                              color: AppColors.primary,
+                              borderRadius: BorderRadius.vertical(
+                                top: Radius.circular(24),
+                              ),
+                            ),
+                          ),
 
-                      Padding(
-                        padding: const EdgeInsets.fromLTRB(28, 32, 28, 36),
-                        child: Form(
-                          key: _formKey,
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: [
-                              // Ícone e Identidade Visual Urbana
-                              Center(
-                                child: Container(
-                                  width: 68,
-                                  height: 68,
-                                  color: AppColors.navy,
-                                  child: const Icon(
-                                    Icons.local_shipping,
-                                    size: 38,
-                                    color: Colors.white,
+                          Padding(
+                            padding: const EdgeInsets.fromLTRB(28, 32, 28, 36),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                // Logomarca Oficial Rota Limpa
+                                Center(
+                                  child: ClipRRect(
+                                    borderRadius: BorderRadius.circular(16),
+                                    child: Image.asset(
+                                      'assets/images/LogomarcaCompleta.jpg',
+                                      height: 90,
+                                      fit: BoxFit.contain,
+                                    ),
                                   ),
                                 ),
-                              ),
-                              const SizedBox(height: 18),
-                              const Center(
-                                child: Text(
-                                  'ROTA LIMPA',
-                                  style: TextStyle(
-                                    fontSize: 26,
-                                    fontWeight: FontWeight.w900,
-                                    letterSpacing: 2.0,
-                                    color: AppColors.navy,
+                                const SizedBox(height: 12),
+                                Center(
+                                  child: Text(
+                                    _isLogin
+                                        ? 'Acompanhe a coleta do seu bairro em tempo real'
+                                        : 'Cadastro de Novo Motorista',
+                                    textAlign: TextAlign.center,
+                                    style: const TextStyle(
+                                      fontSize: 13,
+                                      fontWeight: FontWeight.w500,
+                                      color: AppColors.textMuted,
+                                    ),
                                   ),
                                 ),
-                              ),
-                              const SizedBox(height: 4),
-                              const Center(
-                                child: Text(
-                                  'SISTEMA DE GESTÃO DE COLETA URBANA',
-                                  textAlign: TextAlign.center,
-                                  style: TextStyle(
-                                    fontSize: 11,
-                                    fontWeight: FontWeight.bold,
-                                    letterSpacing: 1.0,
-                                    color: AppColors.textMuted,
-                                  ),
-                                ),
-                              ),
-                              const SizedBox(height: 28),
+                                const SizedBox(height: 28),
 
-                              // Campo: E-mail Corporativo
-                              Text(
-                                'E-MAIL CORPORATIVO',
-                                style: TextStyle(
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.bold,
-                                  letterSpacing: 0.8,
-                                  color: isCarregando
-                                      ? AppColors.borderMedium
-                                      : AppColors.navy,
-                                ),
-                              ),
-                              const SizedBox(height: 8),
-                              TextField(
-                                controller: _emailController,
-                                enabled: !isCarregando,
-                                keyboardType: TextInputType.emailAddress,
-                                textInputAction: TextInputAction.next,
-                                style: const TextStyle(
-                                  color: AppColors.textDark,
-                                  fontSize: 15,
-                                ),
-                                decoration: const InputDecoration(
-                                  hintText: 'motorista@urbanalimpa.com',
-                                  hintStyle: TextStyle(
-                                    color: AppColors.borderMedium,
-                                    fontSize: 14,
-                                  ),
-                                  prefixIcon: Icon(
-                                    Icons.email_outlined,
-                                    color: AppColors.navy,
-                                  ),
-                                  filled: true,
-                                  fillColor: AppColors.background,
-                                  contentPadding: EdgeInsets.symmetric(
-                                    horizontal: 16,
-                                    vertical: 16,
-                                  ),
-                                  border: OutlineInputBorder(
-                                    borderRadius: BorderRadius.zero,
-                                    borderSide: BorderSide(
-                                      color: AppColors.borderLight,
-                                      width: 1.5,
-                                    ),
-                                  ),
-                                  enabledBorder: OutlineInputBorder(
-                                    borderRadius: BorderRadius.zero,
-                                    borderSide: BorderSide(
-                                      color: AppColors.borderLight,
-                                      width: 1.5,
-                                    ),
-                                  ),
-                                  focusedBorder: OutlineInputBorder(
-                                    borderRadius: BorderRadius.zero,
-                                    borderSide: BorderSide(
-                                      color: AppColors.operationalGreen,
-                                      width: 2.0,
-                                    ),
-                                  ),
-                                  disabledBorder: OutlineInputBorder(
-                                    borderRadius: BorderRadius.zero,
-                                    borderSide: BorderSide(
-                                      color: AppColors.borderLight,
-                                      width: 1.0,
-                                    ),
-                                  ),
-                                ),
-                              ),
-                              const SizedBox(height: 18),
-
-                              // Campo: Senha de Acesso
-                              Text(
-                                'SENHA DE ACESSO',
-                                style: TextStyle(
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.bold,
-                                  letterSpacing: 0.8,
-                                  color: isCarregando
-                                      ? AppColors.borderMedium
-                                      : AppColors.navy,
-                                ),
-                              ),
-                              const SizedBox(height: 8),
-                              TextField(
-                                controller: _senhaController,
-                                enabled: !isCarregando,
-                                obscureText: _ocultarSenha,
-                                textInputAction: TextInputAction.done,
-                                onSubmitted: (_) =>
-                                    _executarAutenticacao(context),
-                                style: const TextStyle(
-                                  color: AppColors.textDark,
-                                  fontSize: 15,
-                                ),
-                                decoration: InputDecoration(
-                                  hintText: '••••••••',
-                                  hintStyle: const TextStyle(
-                                    color: AppColors.borderMedium,
-                                    fontSize: 14,
-                                  ),
-                                  prefixIcon: const Icon(
-                                    Icons.lock_outline,
-                                    color: AppColors.navy,
-                                  ),
-                                  suffixIcon: IconButton(
-                                    icon: Icon(
-                                      _ocultarSenha
-                                          ? Icons.visibility_outlined
-                                          : Icons.visibility_off_outlined,
-                                      color: AppColors.navy,
-                                    ),
-                                    onPressed: () {
-                                      setState(() {
-                                        _ocultarSenha = !_ocultarSenha;
-                                      });
-                                    },
-                                  ),
-                                  filled: true,
-                                  fillColor: AppColors.background,
-                                  contentPadding: const EdgeInsets.symmetric(
-                                    horizontal: 16,
-                                    vertical: 16,
-                                  ),
-                                  border: const OutlineInputBorder(
-                                    borderRadius: BorderRadius.zero,
-                                    borderSide: BorderSide(
-                                      color: AppColors.borderLight,
-                                      width: 1.5,
-                                    ),
-                                  ),
-                                  enabledBorder: const OutlineInputBorder(
-                                    borderRadius: BorderRadius.zero,
-                                    borderSide: BorderSide(
-                                      color: AppColors.borderLight,
-                                      width: 1.5,
-                                    ),
-                                  ),
-                                  focusedBorder: const OutlineInputBorder(
-                                    borderRadius: BorderRadius.zero,
-                                    borderSide: BorderSide(
-                                      color: AppColors.operationalGreen,
-                                      width: 2.0,
-                                    ),
-                                  ),
-                                  disabledBorder: const OutlineInputBorder(
-                                    borderRadius: BorderRadius.zero,
-                                    borderSide: BorderSide(
-                                      color: AppColors.borderLight,
-                                      width: 1.0,
-                                    ),
-                                  ),
-                                ),
-                              ),
-                              const SizedBox(height: 28),
-
-                              // Botão Principal Geométrico (Verde Operacional)
-                              SizedBox(
-                                height: 52,
-                                child: ElevatedButton(
-                                  style: ElevatedButton.styleFrom(
-                                    backgroundColor:
-                                        AppColors.operationalGreen,
-                                    foregroundColor: Colors.white,
-                                    elevation: 0,
-                                    shape: const RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.zero,
-                                    ),
-                                  ),
-                                  onPressed: isCarregando
-                                      ? null
-                                      : () => _executarAutenticacao(context),
-                                  child: isCarregando
-                                      ? const Row(
-                                          mainAxisAlignment:
-                                              MainAxisAlignment.center,
-                                          children: [
-                                            SizedBox(
-                                              width: 20,
-                                              height: 20,
-                                              child: CircularProgressIndicator(
-                                                strokeWidth: 2.5,
-                                                color: Colors.white,
-                                              ),
-                                            ),
-                                            SizedBox(width: 12),
-                                            Text(
-                                              'PROCESSANDO...',
-                                              style: TextStyle(
-                                                fontSize: 14,
-                                                fontWeight: FontWeight.bold,
-                                                letterSpacing: 1.2,
-                                              ),
-                                            ),
-                                          ],
-                                        )
-                                      : Text(
-                                          _modoCadastro
-                                              ? 'CADASTRAR MOTORISTA'
-                                              : 'ACESSAR SISTEMA',
-                                          style: const TextStyle(
+                                // TAREFA 3: AnimatedOpacity para feedback visual de bloqueio dinâmico durante AuthLoading
+                                AnimatedOpacity(
+                                  duration: const Duration(milliseconds: 200),
+                                  opacity: isCarregando ? 0.65 : 1.0,
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.stretch,
+                                    children: [
+                                      // Campo: E-mail Corporativo
+                                      Text(
+                                        'E-MAIL CORPORATIVO',
+                                        style: TextStyle(
+                                          fontSize: 12,
+                                          fontWeight: FontWeight.w700,
+                                          letterSpacing: 0.6,
+                                          color: isCarregando
+                                              ? AppColors.borderMedium
+                                              : AppColors.navy,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 8),
+                                      TextField(
+                                        controller: _emailController,
+                                        enabled: !isCarregando,
+                                        keyboardType:
+                                            TextInputType.emailAddress,
+                                        textInputAction: TextInputAction.next,
+                                        onChanged: (_) =>
+                                            _limparSnackBarSeAberto(),
+                                        style: const TextStyle(
+                                          color: AppColors.textDark,
+                                          fontSize: 15,
+                                        ),
+                                        decoration: InputDecoration(
+                                          hintText:
+                                              'motorista@urbanalimpa.com',
+                                          hintStyle: const TextStyle(
+                                            color: AppColors.borderMedium,
                                             fontSize: 14,
-                                            fontWeight: FontWeight.bold,
-                                            letterSpacing: 1.2,
+                                          ),
+                                          prefixIcon: Icon(
+                                            Icons.email_outlined,
+                                            color: isCarregando
+                                                ? AppColors.borderMedium
+                                                : AppColors.primary,
+                                          ),
+                                          filled: true,
+                                          fillColor: isCarregando
+                                              ? AppColors.background
+                                                  .withValues(alpha: 0.5)
+                                              : AppColors.background,
+                                          contentPadding:
+                                              const EdgeInsets.symmetric(
+                                            horizontal: 16,
+                                            vertical: 16,
+                                          ),
+                                          border: OutlineInputBorder(
+                                            borderRadius:
+                                                BorderRadius.circular(14),
+                                            borderSide: BorderSide(
+                                              color: AppColors.borderLight
+                                                  .withValues(alpha: 0.8),
+                                              width: 1.2,
+                                            ),
+                                          ),
+                                          enabledBorder: OutlineInputBorder(
+                                            borderRadius:
+                                                BorderRadius.circular(14),
+                                            borderSide: BorderSide(
+                                              color: AppColors.borderLight
+                                                  .withValues(alpha: 0.8),
+                                              width: 1.2,
+                                            ),
+                                          ),
+                                          focusedBorder: OutlineInputBorder(
+                                            borderRadius:
+                                                BorderRadius.circular(14),
+                                            borderSide: const BorderSide(
+                                              color: AppColors.primary,
+                                              width: 2.0,
+                                            ),
+                                          ),
+                                          disabledBorder: OutlineInputBorder(
+                                            borderRadius:
+                                                BorderRadius.circular(14),
+                                            borderSide: BorderSide(
+                                              color: AppColors.borderLight
+                                                  .withValues(alpha: 0.4),
+                                              width: 1.0,
+                                            ),
                                           ),
                                         ),
-                                ),
-                              ),
-                              const SizedBox(height: 14),
+                                      ),
+                                      const SizedBox(height: 18),
 
-                              // Alternância de Modo (Entrar / Criar Conta)
-                              SizedBox(
-                                height: 48,
-                                child: OutlinedButton(
-                                  style: OutlinedButton.styleFrom(
-                                    foregroundColor: AppColors.navy,
-                                    side: const BorderSide(
-                                      color: AppColors.navy,
-                                      width: 1.5,
-                                    ),
-                                    shape: const RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.zero,
-                                    ),
-                                  ),
-                                  onPressed: isCarregando
-                                      ? null
-                                      : () {
-                                          setState(() {
-                                            _modoCadastro = !_modoCadastro;
-                                          });
-                                          context.read<AuthCubit>().reset();
-                                        },
-                                  child: Text(
-                                    _modoCadastro
-                                        ? 'JÁ POSSUI CONTA? FAZER LOGIN'
-                                        : 'PRIMEIRO ACESSO? CRIAR CONTA',
-                                    style: const TextStyle(
-                                      fontSize: 12,
-                                      fontWeight: FontWeight.bold,
-                                      letterSpacing: 0.8,
-                                    ),
+                                      // Campo: Senha de Acesso
+                                      Text(
+                                        'SENHA DE ACESSO',
+                                        style: TextStyle(
+                                          fontSize: 12,
+                                          fontWeight: FontWeight.w700,
+                                          letterSpacing: 0.6,
+                                          color: isCarregando
+                                              ? AppColors.borderMedium
+                                              : AppColors.navy,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 8),
+                                      TextField(
+                                        controller: _senhaController,
+                                        enabled: !isCarregando,
+                                        obscureText: _ocultarSenha,
+                                        textInputAction: TextInputAction.done,
+                                        onChanged: (_) =>
+                                            _limparSnackBarSeAberto(),
+                                        onSubmitted: isCarregando
+                                            ? null
+                                            : (_) =>
+                                                _executarAutenticacao(context),
+                                        style: const TextStyle(
+                                          color: AppColors.textDark,
+                                          fontSize: 15,
+                                        ),
+                                        decoration: InputDecoration(
+                                          hintText: '••••••••',
+                                          hintStyle: const TextStyle(
+                                            color: AppColors.borderMedium,
+                                            fontSize: 14,
+                                          ),
+                                          prefixIcon: Icon(
+                                            Icons.lock_outline_rounded,
+                                            color: isCarregando
+                                                ? AppColors.borderMedium
+                                                : AppColors.primary,
+                                          ),
+                                          suffixIcon: IconButton(
+                                            icon: Icon(
+                                              _ocultarSenha
+                                                  ? Icons.visibility_outlined
+                                                  : Icons
+                                                      .visibility_off_outlined,
+                                              color: isCarregando
+                                                  ? AppColors.borderMedium
+                                                  : AppColors.navy,
+                                            ),
+                                            onPressed: isCarregando
+                                                ? null
+                                                : () {
+                                                    setState(() {
+                                                      _ocultarSenha =
+                                                          !_ocultarSenha;
+                                                    });
+                                                  },
+                                          ),
+                                          filled: true,
+                                          fillColor: isCarregando
+                                              ? AppColors.background
+                                                  .withValues(alpha: 0.5)
+                                              : AppColors.background,
+                                          contentPadding:
+                                              const EdgeInsets.symmetric(
+                                            horizontal: 16,
+                                            vertical: 16,
+                                          ),
+                                          border: OutlineInputBorder(
+                                            borderRadius:
+                                                BorderRadius.circular(14),
+                                            borderSide: BorderSide(
+                                              color: AppColors.borderLight
+                                                  .withValues(alpha: 0.8),
+                                              width: 1.2,
+                                            ),
+                                          ),
+                                          enabledBorder: OutlineInputBorder(
+                                            borderRadius:
+                                                BorderRadius.circular(14),
+                                            borderSide: BorderSide(
+                                              color: AppColors.borderLight
+                                                  .withValues(alpha: 0.8),
+                                              width: 1.2,
+                                            ),
+                                          ),
+                                          focusedBorder: OutlineInputBorder(
+                                            borderRadius:
+                                                BorderRadius.circular(14),
+                                            borderSide: const BorderSide(
+                                              color: AppColors.primary,
+                                              width: 2.0,
+                                            ),
+                                          ),
+                                          disabledBorder: OutlineInputBorder(
+                                            borderRadius:
+                                                BorderRadius.circular(14),
+                                            borderSide: BorderSide(
+                                              color: AppColors.borderLight
+                                                  .withValues(alpha: 0.4),
+                                              width: 1.0,
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+
+                                      // TAREFA 2: Botão discreto "Esqueceu a senha?" (Apenas no Modo Login)
+                                      if (_isLogin) ...[
+                                        const SizedBox(height: 8),
+                                        Align(
+                                          alignment: Alignment.centerRight,
+                                          child: TextButton(
+                                            onPressed: isCarregando
+                                                ? null
+                                                : () => _exibirEsqueciSenha(
+                                                    context),
+                                            style: TextButton.styleFrom(
+                                              foregroundColor:
+                                                  AppColors.primary,
+                                              padding:
+                                                  const EdgeInsets.symmetric(
+                                                horizontal: 4,
+                                                vertical: 4,
+                                              ),
+                                              minimumSize: Size.zero,
+                                              tapTargetSize:
+                                                  MaterialTapTargetSize
+                                                      .shrinkWrap,
+                                            ),
+                                            child: const Text(
+                                              'Esqueceu a senha?',
+                                              style: TextStyle(
+                                                fontSize: 13,
+                                                fontWeight: FontWeight.w600,
+                                                color: AppColors.primary,
+                                              ),
+                                            ),
+                                          ),
+                                        ),
+                                      ],
+                                      const SizedBox(height: 24),
+
+                                      // Botão Principal ("Entrar")
+                                      SizedBox(
+                                        height: 52,
+                                        child: ElevatedButton(
+                                          style: ElevatedButton.styleFrom(
+                                            backgroundColor: AppColors.primary,
+                                            foregroundColor: Colors.white,
+                                            disabledBackgroundColor: AppColors
+                                                .primary
+                                                .withValues(alpha: 0.65),
+                                            elevation: isCarregando ? 0 : 2,
+                                            shadowColor: AppColors.primary
+                                                .withValues(alpha: 0.3),
+                                            shape: RoundedRectangleBorder(
+                                              borderRadius:
+                                                  BorderRadius.circular(14),
+                                            ),
+                                          ),
+                                          onPressed: isCarregando
+                                              ? null
+                                              : () => _executarAutenticacao(
+                                                  context),
+                                          child: isCarregando
+                                              ? const SizedBox(
+                                                  width: 22,
+                                                  height: 22,
+                                                  child:
+                                                      CircularProgressIndicator(
+                                                    strokeWidth: 2.5,
+                                                    valueColor:
+                                                        AlwaysStoppedAnimation<
+                                                            Color>(
+                                                      Colors.white,
+                                                    ),
+                                                  ),
+                                                )
+                                              : const Text(
+                                                  'Entrar',
+                                                  style: TextStyle(
+                                                    fontSize: 16,
+                                                    fontWeight: FontWeight.bold,
+                                                    letterSpacing: 0.5,
+                                                  ),
+                                                ),
+                                        ),
+                                      ),
+                                      const SizedBox(height: 18),
+
+                                      // Link para o novo fluxo de Cadastro Multi-Step
+                                      Center(
+                                        child: TextButton(
+                                          onPressed: isCarregando
+                                              ? null
+                                              : () {
+                                                  _limparSnackBarSeAberto();
+                                                  Navigator.of(context)
+                                                      .pushNamed(AppRoutes.register);
+                                                },
+                                          style: TextButton.styleFrom(
+                                            padding: const EdgeInsets.symmetric(
+                                              horizontal: 12,
+                                              vertical: 8,
+                                            ),
+                                            shape: RoundedRectangleBorder(
+                                              borderRadius:
+                                                  BorderRadius.circular(12),
+                                            ),
+                                          ),
+                                          child: const Text.rich(
+                                            TextSpan(
+                                              style: TextStyle(
+                                                fontSize: 14,
+                                                color: AppColors.textMuted,
+                                              ),
+                                              children: [
+                                                TextSpan(
+                                                  text: 'Não tem conta? ',
+                                                ),
+                                                TextSpan(
+                                                  text: 'Cadastre-se',
+                                                  style: TextStyle(
+                                                    fontWeight: FontWeight.bold,
+                                                    color: AppColors.primary,
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                            textAlign: TextAlign.center,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
                                   ),
                                 ),
-                              ),
-                            ],
+                              ],
+                            ),
                           ),
-                        ),
+                        ],
                       ),
-                    ],
+                    ),
                   ),
                 ),
               ),
-            ),
-          );
-        },
+            );
+          },
+        ),
       ),
     );
   }
