@@ -4,6 +4,9 @@
 
 ## Situação atual
 
+- [x] Implementar aparelho fixo por caminhão, vínculo administrativo com identificação mínima, exibição do caminhão no GPSColetaRT e acompanhamento da operação por aparelho. Reserva atômica no servidor, pausa mantém bloqueio, recibo libera e revogação/arquivamento não interrompem coleta. Ver APARELHO-FIXO-CAMINHAO-2026-10-28.md.
+- [ ] Vincular o primeiro aparelho ao caminhão confirmado pelo operador e validar a operação física após a atualização.
+
 - [x] Imprimir crachá pela área protegida de credenciais: nome, ID, senha e QR vetorial, com impressão ou PDF pelo navegador. Administração web 1.2.6/10; APKs e regras inalterados. Validação: 412 testes Flutter, quatro JavaScript, análise sem problemas e revisão visual do PDF A4 com dados fictícios. Ver IMPRESSAO-CRACHA-2026-10-28.md.
 
 - [x] Área protegida de credenciais dos motoristas: persistência para novos cadastros, vínculo de senha conhecida, reexibição de QR, renovação de ID/senha com mesmo UID, retomada de falha e auditoria sem segredos; contas antigas sem senha exigem recuperação assistida. Validação: 405 testes Flutter e 117 de segurança/integração. Ver CREDENCIAIS-MOTORISTAS-2026-10-28.md.

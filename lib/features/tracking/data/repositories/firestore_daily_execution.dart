@@ -2,12 +2,19 @@ import 'dart:async';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import '../../../../models/collection_route_model.dart';
+import '../../../../services/truck_device_service.dart';
 import '../../domain/models/daily_execution.dart';
 
 class FirestoreDailyExecution implements DailyExecutionCoordinator {
-  FirestoreDailyExecution({FirebaseFirestore? firestore, FirebaseAuth? auth})
-    : db = firestore ?? FirebaseFirestore.instance,
-      auth = auth ?? FirebaseAuth.instance;
+  FirestoreDailyExecution({
+    FirebaseFirestore? firestore,
+    FirebaseAuth? auth,
+    this.requireDevice = true,
+    this.deviceService,
+  }) : db = firestore ?? FirebaseFirestore.instance,
+       auth = auth ?? FirebaseAuth.instance;
+  final bool requireDevice;
+  final TruckDeviceService? deviceService;
   final FirebaseFirestore db;
   final FirebaseAuth auth;
   String get uid => auth.currentUser?.uid ?? '';
@@ -18,6 +25,10 @@ class FirestoreDailyExecution implements DailyExecutionCoordinator {
     if (owner.isEmpty) {
       throw StateError('Entre novamente na conta do motorista.');
     }
+    final binding = requireDevice
+        ? await (deviceService ?? TruckDeviceService(firestore: db, auth: auth))
+              .current()
+        : null;
     await db
         .runTransaction((tx) async {
           final profile = await tx.get(db.collection('usuarios').doc(owner));
@@ -27,6 +38,48 @@ class FirestoreDailyExecution implements DailyExecutionCoordinator {
           final dailyRef = db.doc(execution.path),
               lockRef = db.doc(execution.lockPath);
           final daily = await tx.get(dailyRef), lock = await tx.get(lockRef);
+          final boundTruck =
+              daily.data()?['caminhaoId']?.toString() ?? binding?.truckId;
+          final truckRef = boundTruck == null
+              ? null
+              : db.doc('caminhoes_operacao/$boundTruck');
+          final truckLock = truckRef == null ? null : await tx.get(truckRef);
+          if (requireDevice && !daily.exists && binding == null) {
+            throw StateError(
+              'Identifique este caminhão antes de iniciar a coleta.',
+            );
+          }
+          if (daily.data()?['aparelhoId'] != null &&
+              daily.data()?['aparelhoId'] != binding?.deviceId) {
+            throw StateError(
+              'Retome a coleta no aparelho do caminhão que iniciou o percurso.',
+            );
+          }
+          if (binding != null &&
+              profile.data()?['terminalId'] != binding.terminalId) {
+            throw StateError(
+              'O motorista e o caminhão precisam pertencer ao mesmo terminal.',
+            );
+          }
+          final assignedTruck = scale.data()?['veiculoId']?.toString() ?? '';
+          if (!daily.exists &&
+              binding != null &&
+              assignedTruck.isNotEmpty &&
+              assignedTruck != binding.truckId) {
+            throw StateError(
+              'A escala está atribuída a outro caminhão. Peça à central para revisar.',
+            );
+          }
+          if (truckLock != null &&
+              truckLock.exists &&
+              truckLock.data()?['status'] != 'concluido' &&
+              (truckLock.data()?['execucaoId'] != execution.id ||
+                  truckLock.data()?['sessaoId'] != execution.sessionId ||
+                  truckLock.data()?['motoristaUid'] != owner)) {
+            throw StateError(
+              'Este caminhão já tem uma coleta em andamento ou pausada.',
+            );
+          }
           if (uid != owner ||
               profile.data()?['ativo'] == false ||
               profile.data()?['arquivado'] == true ||
@@ -69,12 +122,19 @@ class FirestoreDailyExecution implements DailyExecutionCoordinator {
               'veiculoId': execution.route.veiculo,
               'diaOperacao': execution.day,
               'iniciadoEm': Timestamp.fromDate(execution.start),
+              if (binding != null) ...binding.executionFields,
+              if (binding != null)
+                'motoristaNome': profile.data()?['nome'] ?? 'Motorista',
+              if (binding != null) 'percursoNome': execution.route.bairro,
             },
             'status': 'coletando',
             'atualizadoEm': FieldValue.serverTimestamp(),
           };
           tx.set(dailyRef, data);
           tx.set(lockRef, data);
+          if (data['caminhaoId'] != null && truckRef != null) {
+            tx.set(truckRef, data);
+          }
         })
         .timeout(const Duration(seconds: 15));
   }
@@ -105,6 +165,9 @@ class FirestoreDailyExecution implements DailyExecutionCoordinator {
           };
           tx.set(dailyRef, data);
           tx.set(lockRef, data);
+          if (data['caminhaoId'] != null) {
+            tx.set(db.doc('caminhoes_operacao/${data['caminhaoId']}'), data);
+          }
         })
         .timeout(const Duration(seconds: 12));
   }
@@ -145,6 +208,18 @@ class FirestoreDailyExecution implements DailyExecutionCoordinator {
         if (owner.isEmpty) {
           revoked();
           return;
+        }
+        if (requireDevice) {
+          unawaited(() async {
+            try {
+              final binding = await (deviceService ?? TruckDeviceService(firestore: db, auth: auth)).current();
+              if (binding != null && !controller.isClosed) {
+                listen('aparelhos_caminhoes/${binding.deviceId}', (d) => d['ativo'] == true && d['caminhaoId'] == binding.truckId);
+              }
+            } catch (_) {
+              // Falha transitória não revoga uma coleta: as gravações continuam protegidas pelo servidor.
+            }
+          }());
         }
         listen(
           'usuarios/$owner',

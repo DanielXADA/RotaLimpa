@@ -2,7 +2,7 @@ name: coleta_gps
 description: "Aplicativo Rota Limpa"
 publish_to: 'none'
 
-version: 1.2.6+10
+version: 1.2.7+11
 
 environment:
   sdk: ">=3.11.0 <4.0.0"
@@ -33,6 +33,7 @@ dependencies:
   qr_flutter: ^4.1.0
   mobile_scanner: ^7.4.2
 
+  shared_preferences: ^2.5.6
 dev_dependencies:
   flutter_test:
     sdk: flutter

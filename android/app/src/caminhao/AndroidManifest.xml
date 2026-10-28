@@ -1,0 +1,4 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- A identidade da instalação não deve ser restaurada em outro aparelho. -->
+    <application android:allowBackup="false" android:dataExtractionRules="@xml/truck_data_extraction_rules" />
+</manifest>

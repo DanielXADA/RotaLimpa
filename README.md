@@ -11,14 +11,14 @@ Plataforma de coleta urbana composta por três produtos:
 | Produto | Versão disponível | Abrir ou baixar |
 | --- | --- | --- |
 | **Rota Limpa** — morador | 1.2.4 · código 8 | [Baixar APK](https://github.com/DanielXADA/RotaLimpa/releases/download/validacao-2026-10-28/RotaLimpa-1.2.4-8.apk) |
-| **GPSColetaRT** — motorista | 1.2.5 · código 9 | [Baixar APK](https://github.com/DanielXADA/RotaLimpa/releases/download/v1.2.5/GPSColetaRT-1.2.5-9.apk) |
-| **Plataforma administrativa** — web | 1.2.6 · código 10, conferida online | [Acessar administração](https://rota-limpa-gps.web.app/) |
+| **GPSColetaRT** — motorista | 1.2.7 · código 11 | [Baixar APK](https://github.com/DanielXADA/RotaLimpa/releases/download/v1.2.7/GPSColetaRT-1.2.7-11.apk) |
+| **Plataforma administrativa** — web | 1.2.7 · código 11, conferida online | [Acessar administração](https://rota-limpa-gps.web.app/) |
 
-Os APKs estão na [versão de validação 1.2.5](https://github.com/DanielXADA/RotaLimpa/releases/tag/v1.2.5), junto das notas e do arquivo [SHA256SUMS.txt](https://github.com/DanielXADA/RotaLimpa/releases/download/v1.2.5/SHA256SUMS.txt) para conferir a integridade. Como o repositório é privado, entre no GitHub com uma conta que tenha acesso para baixar os anexos.
+Os APKs estão na [versão de validação 1.2.7](https://github.com/DanielXADA/RotaLimpa/releases/tag/v1.2.7), junto das notas e do arquivo [SHA256SUMS.txt](https://github.com/DanielXADA/RotaLimpa/releases/download/v1.2.7/SHA256SUMS.txt) para conferir a integridade. O APK do morador permanece 1.2.4. Como o repositório é privado, entre no GitHub com uma conta que tenha acesso para baixar os anexos.
 
 **Instalação para avaliação:** Android 7.0 ou superior. Os pacotes usam assinatura de desenvolvimento. Para preservar os dados existentes, instale como atualização sobre o mesmo aplicativo e assinatura. A administração exige uma conta administrativa autorizada; os links não concedem acesso às contas.
 
-A administração web 1.2.6 acrescenta a impressão de crachás à área protegida de credenciais. O GPSColetaRT permanece na versão 1.2.5 e o aplicativo do morador na revisão visual 1.2.4. Os arquivos compilados ficam nos anexos da versão, sem aumentar o histórico das fontes com APKs. Para entender o que está pronto e as validações ainda pendentes, consulte [Estado do projeto](docs/ESTADO-DO-PROJETO.md).
+A administração e o GPSColetaRT 1.2.7 acrescentam o vínculo de aparelho fixo por caminhão, com identificação simples, escolha de escala pelo motorista e reserva de uso no servidor. A impressão de crachás continua disponível. O aplicativo do morador permanece na revisão visual 1.2.4. Os arquivos compilados ficam nos anexos da versão, sem aumentar o histórico das fontes com APKs. Para configurar o primeiro aparelho, consulte [Aparelho fixo por caminhão](docs/APARELHO-FIXO-CAMINHAO-2026-10-28.md); para o estado geral, consulte [Estado do projeto](docs/ESTADO-DO-PROJETO.md).
 
 ## Desenvolvimento
 

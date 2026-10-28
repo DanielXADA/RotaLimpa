@@ -10,6 +10,8 @@ import '../models/driver_offer.dart';
 import '../features/tracking/presentation/widgets/app_drawer.dart';
 import 'route_map_screen.dart';
 import 'weekly_routes_screen.dart';
+import '../services/truck_device_service.dart';
+import 'truck_device_screen.dart';
 
 /// Entrada do motorista: escala, caminhão e etapas de atendimento.
 class DriverMapScreen extends StatefulWidget {
@@ -19,6 +21,8 @@ class DriverMapScreen extends StatefulWidget {
   final DateTime Function()? agora;
   final ScheduleProgressService progressService;
   final DriverOfferService offerService;
+  final bool requireDevice;
+  final TruckDeviceService? truckDeviceService;
   DriverMapScreen({
     super.key,
     this.emailUsuario,
@@ -27,6 +31,8 @@ class DriverMapScreen extends StatefulWidget {
     this.agora,
     ScheduleProgressService? progressService,
     DriverOfferService? offerService,
+    this.requireDevice = true,
+    this.truckDeviceService,
   }) : routeService = routeService ?? RouteService(),
        progressService = progressService ?? ScheduleProgressService(),
        offerService = offerService ?? DriverOfferService();
@@ -45,6 +51,10 @@ class _DriverOverview {
 class _DriverMapScreenState extends State<DriverMapScreen> {
   Future<_DriverOverview>? _escalas;
   String? claiming;
+  TruckBinding? binding;
+  bool truckBusy = false;
+  TruckDeviceService get deviceService =>
+      widget.truckDeviceService ?? TruckDeviceService();
   String get _email {
     final args = ModalRoute.of(context)?.settings.arguments;
     return widget.emailUsuario ??
@@ -71,6 +81,18 @@ class _DriverMapScreenState extends State<DriverMapScreen> {
     final dia = _hoje;
     if (email.trim().isEmpty) {
       throw StateError('Entre na sua conta para consultar a escala.');
+    }
+    if (widget.requireDevice) {
+      binding = await deviceService.current();
+      if (binding != null) {
+        final lock = await deviceService.db
+            .doc('caminhoes_operacao/${binding!.truckId}')
+            .get();
+        truckBusy =
+            lock.exists &&
+            lock.data()?['status'] != 'concluido' &&
+            lock.data()?['motoristaUid'] != uid;
+      }
     }
     final rotas = await widget.routeService.listarRotasDoMotorista(email);
     final progresso = await widget.progressService.carregar(rotas, uid, dia);
@@ -108,6 +130,7 @@ class _DriverMapScreenState extends State<DriverMapScreen> {
 
   Future<void> _claim(DriverOffer offer) async {
     if (claiming != null) return;
+    if (widget.requireDevice && (binding == null || truckBusy)) return;
     setState(() => claiming = offer.id);
     try {
       await widget.offerService.claim(offer.id);
@@ -128,6 +151,7 @@ class _DriverMapScreenState extends State<DriverMapScreen> {
   }
 
   Future<void> _abrirEtapa(CollectionRouteModel rota) async {
+    if (widget.requireDevice && (binding == null || truckBusy)) return;
     await Navigator.push(
       context,
       MaterialPageRoute(builder: (_) => RouteMapScreen(rotaInicialModel: rota)),
@@ -240,6 +264,51 @@ class _DriverMapScreenState extends State<DriverMapScreen> {
           );
         }
         final overview = snapshot.data ?? _DriverOverview([], {}, [], []);
+        if (widget.requireDevice && (binding == null || truckBusy)) {
+          return Center(
+            child: Padding(
+              padding: const EdgeInsets.all(24),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(
+                    truckBusy
+                        ? Icons.lock_outline
+                        : Icons.local_shipping_outlined,
+                    size: 56,
+                  ),
+                  const SizedBox(height: 16),
+                  Text(
+                    truckBusy
+                        ? '${binding!.name} está em operação'
+                        : 'Identifique este caminhão',
+                    style: Theme.of(context).textTheme.titleLarge,
+                  ),
+                  const SizedBox(height: 12),
+                  Text(
+                    truckBusy
+                        ? 'Outro motorista tem uma coleta em andamento ou pausada neste caminhão. A central precisa conferir o encerramento.'
+                        : 'Este aparelho ficará vinculado ao caminhão, mesmo quando o motorista sair da conta.',
+                    textAlign: TextAlign.center,
+                  ),
+                  if (!truckBusy)
+                    FilledButton.icon(
+                      onPressed: () async {
+                        await showTruckPairing(context, deviceService);
+                        if (mounted) _atualizar();
+                      },
+                      icon: const Icon(Icons.link),
+                      label: const Text('Identificar este caminhão'),
+                    ),
+                  TextButton(
+                    onPressed: _atualizar,
+                    child: const Text('Conferir vínculo e atualizar'),
+                  ),
+                ],
+              ),
+            ),
+          );
+        }
         final escalas = overview.escalas;
         if (escalas.isEmpty) {
           return SingleChildScrollView(
@@ -248,6 +317,11 @@ class _DriverMapScreenState extends State<DriverMapScreen> {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
+                  if (binding != null)
+                    Text(
+                      'Caminhão: ${binding!.name}',
+                      style: Theme.of(context).textTheme.titleLarge,
+                    ),
                   ..._pendencias(overview),
                   Icon(
                     overview.ofertas.isEmpty
@@ -310,6 +384,12 @@ class _DriverMapScreenState extends State<DriverMapScreen> {
         return ListView(
           padding: const EdgeInsets.all(16),
           children: [
+            if (binding != null)
+              ListTile(
+                leading: const Icon(Icons.local_shipping),
+                title: Text(binding!.name),
+                subtitle: const Text('Aparelho fixo identificado'),
+              ),
             Text(
               '${escalas.first.data.day.toString().padLeft(2, '0')}/${escalas.first.data.month.toString().padLeft(2, '0')}/${escalas.first.data.year}',
               style: Theme.of(context).textTheme.titleLarge,

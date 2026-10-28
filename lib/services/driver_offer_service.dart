@@ -5,6 +5,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 
 import '../models/driver_offer.dart';
 import '../models/driver_shift_configuration.dart';
+import 'truck_device_service.dart';
 
 class DriverOfferException implements Exception {
   const DriverOfferException(this.message);
@@ -127,6 +128,15 @@ class DriverOfferService {
       );
     }
     final instant = now;
+    final binding = await TruckDeviceService(
+      firestore: db,
+      auth: auth,
+    ).current();
+    if (binding == null) {
+      throw const DriverOfferException(
+        'Identifique este caminhão antes de escolher um percurso.',
+      );
+    }
     try {
       await db.runTransaction((tx) async {
         final profileRef = db.collection('usuarios').doc(user.uid);

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../utils/app_colors.dart';
+import '../../../../widgets/truck_identity_text.dart';
 import '../cubit/tracking_cubit.dart';
 import '../cubit/tracking_state.dart';
 
@@ -88,8 +89,8 @@ class DriverHeaderCard extends StatelessWidget {
                             color: Colors.grey.shade700,
                           ),
                         ),
-                        Text(
-                          'Veículo: ${data.veiculo}',
+                        TruckIdentityText(
+                          fallback: data.veiculo,
                           style: TextStyle(
                             fontSize: 12,
                             color: Colors.grey.shade700,

@@ -14,6 +14,7 @@ import 'admin_course_screen.dart';
 import 'admin_operation_screen.dart';
 import 'admin_point_program_screen.dart';
 import 'admin_vehicle_form.dart';
+import 'truck_device_screen.dart';
 import 'admin_driver_form.dart';
 import 'admin_driver_credentials_dialog.dart';
 import '../widgets/admin_shift_settings.dart';
@@ -23,7 +24,7 @@ const _titles = [
   'Painel operacional',
   'Escalas de coleta',
   'Percursos e testes',
-  'Veículos',
+  'Caminhões e aparelhos',
   'Motoristas',
   'Programação por ponto',
   'Central de alertas',
@@ -812,7 +813,7 @@ class _AdminWorkspaceScreenState extends State<AdminWorkspaceScreen> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         heading(
-          drivers ? 'Motoristas e operadores' : 'Gestão de veículos',
+          drivers ? 'Motoristas e operadores' : 'Caminhões e aparelhos',
           drivers
               ? 'Contas cadastradas e suas atribuições de coleta'
               : 'Frota integrada às escalas e ao aplicativo do caminhão',
@@ -826,12 +827,14 @@ class _AdminWorkspaceScreenState extends State<AdminWorkspaceScreen> {
                   label: const Text('Cadastrar motorista'),
                 )
               : FilledButton.icon(
-                  onPressed: () => showDialog<void>(
-                    context: context,
-                    builder: (_) => const AdminVehicleForm(),
+                  onPressed: () => Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => const TruckDevicesScreen(),
+                    ),
                   ),
-                  icon: const Icon(Icons.add),
-                  label: const Text('Cadastrar veículo'),
+                  icon: const Icon(Icons.link),
+                  label: const Text('Gerenciar aparelhos'),
                 ),
         ),
         TextField(

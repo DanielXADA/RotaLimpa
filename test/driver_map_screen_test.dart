@@ -126,6 +126,7 @@ void main() {
       await tester.pumpWidget(
         MaterialApp(
           home: DriverMapScreen(
+            requireDevice: false,
             emailUsuario: 'motorista@empresa.com',
             agora: () => terca,
             routeService: FakeRoutes([
@@ -149,6 +150,7 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         home: DriverMapScreen(
+          requireDevice: false,
           emailUsuario: 'motorista@empresa.com',
           agora: () => DateTime(2026, 10, 4),
           routeService: FakeRoutes([etapa('São Brás')]),

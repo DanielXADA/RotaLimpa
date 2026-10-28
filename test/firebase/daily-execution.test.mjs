@@ -17,6 +17,8 @@ beforeEach(async()=>{
  await env.withSecurityRulesDisabled(async c=>{
   const db=c.firestore();
   for(const [path,value] of Object.entries({
+   // Compatibility contract for explicitly authorized legacy installations.
+   'configuracao_administrativa/migracao_aparelhos':{permitirLegado:true},
    'usuarios/driver':{uid:'driver',tipo:'motorista',email,ativo:true,fonteEscalas:'uid',escalaAtualId:'s1'},
    'usuarios/other':{tipo:'motorista',email:'other@example.com',ativo:true,fonteEscalas:'uid',escalaAtualId:'s2'},
    'usuarios/citizen':{tipo:'cidadao'},

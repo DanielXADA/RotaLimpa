@@ -22,6 +22,7 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         home: DriverMapScreen(
+          requireDevice: false,
           emailUsuario: fixture.route.emailMotorista,
           uidUsuario: 'a',
           agora: () => fixture.day,
@@ -68,6 +69,7 @@ void main() {
       await tester.pumpWidget(
         MaterialApp(
           home: DriverMapScreen(
+            requireDevice: false,
             emailUsuario: fixture.route.emailMotorista,
             uidUsuario: 'a',
             agora: () => fixture.day,

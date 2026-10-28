@@ -1,6 +1,89 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
+    // Fixed installation -> truck; no citizen access and no public pairing directory.
+    function truckFree(id) {
+      return !exists(/databases/$(database)/documents/caminhoes_operacao/$(id))
+        || get(/databases/$(database)/documents/caminhoes_operacao/$(id)).data.status == 'concluido';
+    }
+    function validTruckExecution(d) {
+      let b = get(/databases/$(database)/documents/aparelhos_caminhoes/$(d.aparelhoId)).data;
+      let v = get(/databases/$(database)/documents/veiculos/$(d.caminhaoId)).data;
+      let s = get(/databases/$(database)/documents/escalas/$(d.escalaId)).data;
+      return b.ativo == true && b.caminhaoId == d.caminhaoId && b.nome == d.caminhaoNome
+        && b.terminalId == profile().terminalId && s.terminalId == b.terminalId
+        && v.ativo == true && v.get('arquivado', false) == false
+        && v.aparelhoId == d.aparelhoId && v.terminalId == b.terminalId
+        && (s.get('veiculoId', '') == '' || s.veiculoId == d.caminhaoId)
+        && d.motoristaNome == profile().nome && d.percursoNome is string
+        && getAfter(/databases/$(database)/documents/caminhoes_operacao/$(d.caminhaoId)).data == d;
+    }
+    function truckPair(d) {
+      return !('aparelhoId' in d) || validTruckExecution(d);
+    }
+    function truckStart(d) {
+      return ('aparelhoId' in d && validTruckExecution(d) && truckFree(d.caminhaoId))
+        || (!('aparelhoId' in d)
+          && exists(/databases/$(database)/documents/configuracao_administrativa/migracao_aparelhos)
+          && get(/databases/$(database)/documents/configuracao_administrativa/migracao_aparelhos).data.get('permitirLegado', false) == true);
+    }
+    match /solicitacoes_aparelhos/{id} {
+      allow get: if recentAdmin() || (driver() && resource.data.motoristaUid == request.auth.uid);
+      allow list: if false;
+      allow create, update: if driver() && id.matches('^[A-F0-9]{48}$')
+        && request.resource.data.keys().hasOnly(['motoristaUid','terminalId','solicitadoEm','expiraEm'])
+        && request.resource.data.motoristaUid == request.auth.uid
+        && request.resource.data.terminalId == profile().terminalId
+        && request.resource.data.solicitadoEm == request.time
+        && request.resource.data.expiraEm > request.time
+        && request.resource.data.expiraEm <= request.time + duration.value(16, 'm');
+      allow delete: if recentAdmin();
+    }
+    function pairedDevice(id, d) {
+      let r = get(/databases/$(database)/documents/solicitacoes_aparelhos/$(id)).data;
+      let v = getAfter(/databases/$(database)/documents/veiculos/$(d.caminhaoId)).data;
+      return id.matches('^[A-F0-9]{48}$') && d.keys().hasOnly(['caminhaoId','nome','terminalId','ativo','vinculadoEm','autorUid'])
+        && d.caminhaoId is string && d.caminhaoId.size() > 0
+        && d.nome is string && d.nome.size() > 0 && d.nome.size() <= 100
+        && d.ativo == true && d.autorUid == request.auth.uid && d.vinculadoEm == request.time
+        && r.expiraEm > request.time && r.terminalId == d.terminalId
+        && v.aparelhoId == id && v.nome == d.nome && v.terminalId == d.terminalId && v.ativo == true
+        && truckFree(d.caminhaoId)
+        && (!exists(/databases/$(database)/documents/veiculos_ativos/$(v.nome))
+          || get(/databases/$(database)/documents/veiculos_ativos/$(v.nome)).data.status == 'concluido')
+        && (v.get('escalaAtualId', '') == '' || executionFree(v.escalaAtualId))
+        && (!exists(/databases/$(database)/documents/veiculos/$(d.caminhaoId))
+          || get(/databases/$(database)/documents/veiculos/$(d.caminhaoId)).data.get('aparelhoId', '') == '');
+    }
+    match /aparelhos_caminhoes/{id} {
+      allow get: if admin() || driver();
+      allow list: if admin();
+      allow create: if recentAdmin() && pairedDevice(id, request.resource.data);
+      allow update: if recentAdmin() && ((resource.data.ativo == false && pairedDevice(id, request.resource.data))
+        || (resource.data.ativo == true && request.resource.data.ativo == false
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['ativo','revogadoEm'])
+          && request.resource.data.revogadoEm == request.time && truckFree(resource.data.caminhaoId)
+          && getAfter(/databases/$(database)/documents/veiculos/$(resource.data.caminhaoId)).data.aparelhoId == ''));
+      allow delete: if false;
+    }
+    match /caminhoes_operacao/{id} {
+      allow get: if admin() || (driver() && get(/databases/$(database)/documents/veiculos/$(id)).data.terminalId == profile().terminalId);
+      allow list: if admin();
+      allow create, update: if driver() && executionPayload(request.resource.data)
+        && executionAssignment(request.resource.data) && validTruckExecution(request.resource.data)
+        && request.resource.data.caminhaoId == id
+        && getAfter(/databases/$(database)/documents/execucoes_diarias/$(request.resource.data.execucaoId)).data == request.resource.data
+        && (!exists(/databases/$(database)/documents/caminhoes_operacao/$(id)) || resource.data.status == 'concluido'
+          || (resource.data.execucaoId == request.resource.data.execucaoId
+            && resource.data.sessaoId == request.resource.data.sessaoId
+            && resource.data.motoristaUid == request.auth.uid));
+      allow delete: if false;
+    }
+    match /configuracao_administrativa/migracao_aparelhos {
+      allow get: if admin();
+      allow write: if recentAdmin() && request.resource.data.keys().hasOnly(['permitirLegado'])
+        && request.resource.data.permitirLegado is bool;
+    }
     // Daily ledger and per-scale execution mutex. No citizen/fleet queries.
     function executionFree(scaleId) {
       return !exists(/databases/$(database)/documents/escalas/$(scaleId)/controle/execucao)
@@ -25,7 +108,7 @@ service cloud.firestore {
     }
     function executionPayload(d) {
       return d.keys().hasOnly(['execucaoId','sessaoId','escalaId','rotaId','motoristaUid','veiculoId',
-          'diaOperacao','iniciadoEm','atualizadoEm','status','reciboId'])
+          'diaOperacao','iniciadoEm','atualizadoEm','status','reciboId','aparelhoId','caminhaoId','caminhaoNome','motoristaNome','percursoNome'])
         && d.execucaoId is string && d.execucaoId.size() <= 256
         && d.rotaId is string && d.rotaId.size() > 0 && d.rotaId.size() <= 128
         && d.escalaId is string && d.escalaId.size() > 0
@@ -37,7 +120,7 @@ service cloud.firestore {
         && d.atualizadoEm == request.time && d.status in ['coletando','pausado','concluido'];
     }
     function executionPair(d) {
-      return getAfter(/databases/$(database)/documents/escalas/$(d.escalaId)/controle/execucao).data == d;
+      return getAfter(/databases/$(database)/documents/escalas/$(d.escalaId)/controle/execucao).data == d && truckPair(d);
     }
     function executionTransition(before, after) {
       return before.status in ['coletando','pausado']
@@ -59,7 +142,7 @@ service cloud.firestore {
         && request.resource.data.diaOperacao == executionDay()
         && request.resource.data.iniciadoEm >= request.time - duration.value(24, 'h')
         && belemWeekday() in get(/databases/$(database)/documents/escalas/$(request.resource.data.escalaId)).data.diasSemana
-        && executionAssignment(request.resource.data) && executionFree(request.resource.data.escalaId)
+        && executionAssignment(request.resource.data) && executionFree(request.resource.data.escalaId) && truckStart(request.resource.data)
         && executionPair(request.resource.data);
       allow update: if executionPayload(request.resource.data) && executionAssignment(request.resource.data)
         && executionTransition(resource.data, request.resource.data) && executionPair(request.resource.data);
@@ -794,7 +877,9 @@ service cloud.firestore {
       allow get: if admin() || (driver() && migrated() && ownSchedule() && id == schedule().veiculoId);
       allow list: if admin();
       allow create: if admin() && request.resource.data.ativo == true && request.resource.data.get('arquivado', false) == false && request.resource.data.get('escalaAtualId', '') == '';
-      allow update: if recentAdmin() || routineAdminUpdate(['placa', 'modelo', 'capacidade', 'atualizadoEm']);
+      allow update: if (recentAdmin() && (truckFree(id)
+        || request.resource.data.diff(resource.data).affectedKeys().hasOnly(['placa','modelo','capacidade','atualizadoEm'])))
+        || routineAdminUpdate(['placa', 'modelo', 'capacidade', 'atualizadoEm']);
       allow delete: if false;
     }
     match /veiculos_ativos/{id} {

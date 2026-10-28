@@ -115,6 +115,18 @@ class AdminManagementService {
     await db.runTransaction((tx) async {
       final current = await tx.get(ref);
       if (!current.exists) throw StateError('O cadastro não foi encontrado.');
+      if (collection == 'veiculos' &&
+          !restore &&
+          (current.data()?['aparelhoId'] ?? '') != '') {
+        final operation = await tx.get(
+          db.collection('caminhoes_operacao').doc(id),
+        );
+        if (operation.exists && operation.data()?['status'] != 'concluido') {
+          throw StateError(
+            'Este caminhão tem coleta em andamento ou pausada. Encerre a operação antes de arquivar.',
+          );
+        }
+      }
       final scaleValues = <Map<String, dynamic>>[];
       final assigned = current.data()?['escalaAtualId'];
       if (assigned is String && assigned.isNotEmpty) {

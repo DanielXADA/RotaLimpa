@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../utils/app_colors.dart';
+import '../../../../widgets/truck_identity_text.dart';
 import '../cubit/tracking_cubit.dart';
 import '../cubit/tracking_state.dart';
 import 'map_action_buttons.dart';
@@ -368,8 +369,13 @@ class RouteBottomSummary extends StatelessWidget {
                     horizontal: 16,
                     vertical: 8,
                   ),
-                  child: Text(
-                    '${state.motorista}\nVeículo: ${state.veiculo} • Turno: ${state.turno}',
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(state.motorista),
+                      TruckIdentityText(fallback: state.veiculo),
+                      Text('Turno: ${state.turno}'),
+                    ],
                   ),
                 ),
               ),

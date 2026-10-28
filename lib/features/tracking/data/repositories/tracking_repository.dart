@@ -132,6 +132,14 @@ class TrackingRepository implements ITrackingRepository {
       if (execution != null && completedExecution != null) {
         txn.set(_firestore.doc(execution.path), completedExecution);
         txn.set(_firestore.doc(execution.lockPath), completedExecution);
+        if (completedExecution['caminhaoId'] != null) {
+          txn.set(
+            _firestore.doc(
+              'caminhoes_operacao/${completedExecution['caminhaoId']}',
+            ),
+            completedExecution,
+          );
+        }
       }
       if (active.exists) {
         final data = active.data()!;

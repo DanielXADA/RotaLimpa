@@ -7,17 +7,17 @@ Esta revisão reúne o estado local atual do Rota Limpa, preservando o históric
 | Produto | Situação conferida |
 | --- | --- |
 | Rota Limpa, morador | APK 1.2.4, código 8, instalado no MuMu; frontend revisado |
-| GPSColetaRT, motorista | APK 1.2.5, código 9, instalado no MuMu; área de credenciais e resolução de novo ID |
-| Administração web | Hosting publicado em https://rota-limpa-gps.web.app/, impressão de crachá 1.2.6/10 publicada e conferida |
+| GPSColetaRT, motorista | APK 1.2.7, código 11; vínculo de aparelho fixo por caminhão. Instalação desta versão no MuMu pendente: aparelho desligado na verificação |
+| Administração web | Hosting publicado em https://rota-limpa-gps.web.app/, vínculo de aparelhos 1.2.7/11 publicado e conferido |
 
-A versão declarada nas fontes é 1.2.6+10 (última entrega da administração web). APKs, arquivos compilados, caches, dados locais e credenciais de serviço ficam fora do commit.
+A versão declarada nas fontes é 1.2.7+11. APKs, arquivos compilados, caches, dados locais e credenciais de serviço ficam fora do commit.
 
 ## Downloads para revisão
 
 - [Rota Limpa 1.2.4/8 — APK](https://github.com/DanielXADA/RotaLimpa/releases/download/validacao-2026-10-28/RotaLimpa-1.2.4-8.apk).
-- [GPSColetaRT 1.2.5/9 — APK](https://github.com/DanielXADA/RotaLimpa/releases/download/v1.2.5/GPSColetaRT-1.2.5-9.apk).
+- [GPSColetaRT 1.2.7/11 — APK](https://github.com/DanielXADA/RotaLimpa/releases/download/v1.2.7/GPSColetaRT-1.2.7-11.apk).
 - [Plataforma administrativa online](https://rota-limpa-gps.web.app/).
-- [Notas da versão e integridade dos arquivos](https://github.com/DanielXADA/RotaLimpa/releases/tag/v1.2.5).
+- [Notas da versão e integridade dos arquivos](https://github.com/DanielXADA/RotaLimpa/releases/tag/v1.2.7).
 
 Os APKs são pacotes de desenvolvimento para avaliação em Android 7.0 ou superior. O download exige uma conta com acesso ao repositório privado; a plataforma mantém sua autenticação administrativa.
 
@@ -35,8 +35,9 @@ Os APKs são pacotes de desenvolvimento para avaliação em Android 7.0 ou super
 
 ## Evidências e limites
 
-- Última suíte Flutter completa: **412 testes aprovados**, análise estática sem problemas (28/10/2026). Impressão local: quatro testes JavaScript adicionais aprovados.
-- Última bateria das regras de segurança: **117 testes aprovados**, incluindo proteção das credenciais e integração local entre Auth e Firestore.
+- Última suíte Flutter completa: **415 testes aprovados**, análise estática sem problemas (28/10/2026). Impressão local: quatro testes JavaScript adicionais aprovados na entrega anterior.
+- Última bateria das regras atuais: **129 testes aprovados**, incluindo aparelho/caminhão, credenciais, escalas, execução diária, administração e reservas. Integração entre Auth e Firestore foi validada na bateria anterior de 117 testes; não foi repetida nesta entrega.
+- Aparelho fixo por caminhão e reserva atômica implementados. Primeiro vínculo físico e instalação da atualização no MuMu pendentes; ver [configuração e limites](APARELHO-FIXO-CAMINHAO-2026-10-28.md).
 - Ciclo diário exercitado no MuMu com Auth/Firestore locais e contas fictícias: reserva anterior ao GPS, concorrência bloqueada, retomada preservada, quatro avisos Android, recibo único e feedback confirmado no servidor isolado.
 - Esse ensaio não comprova a operação com GPS físico e os dois aplicativos de produção. Notificações com o aplicativo fechado não foram entregues como funcionalidade pronta.
 - Recuperação administrativa de execuções abandonadas e persistência das etapas de alerta continuam pendentes.
