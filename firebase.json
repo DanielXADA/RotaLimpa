@@ -78,6 +78,15 @@
             "value": "no-cache"
           }
         ]
+      },
+      {
+        "source": "/driver-badge-print.js",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "no-cache"
+          }
+        ]
       }
     ]
   }

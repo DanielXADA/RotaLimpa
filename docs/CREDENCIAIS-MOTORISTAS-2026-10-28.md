@@ -10,6 +10,10 @@ Em **Motoristas → Credenciais e QR Code**, o administrador confirma a própria
 
 **Cadastro antigo sem senha conhecida ou sem ID atual:** recuperação assistida. O Firebase Authentication não devolve senhas antigas. Não foram extraídas senhas nem redefinidas automaticamente as contas de produção nesta entrega. A recuperação deve ser feita em ambiente confiável por um responsável com acesso administrativo ao projeto Firebase, preservando o UID e conferindo as atribuições; depois a credencial atual pode ser vinculada pela plataforma. Não enviar senhas pelo histórico do projeto ou pelo GitHub.
 
+## Imprimir crachá
+
+Na administração 1.2.6, o botão Imprimir crachá abre uma folha com nome, ID, senha e QR Code. A leitura do cofre é refeita no servidor antes da impressão; pendência de renovação impede gerar o crachá. O navegador permite imprimir ou salvar em PDF, sem trocar a credencial. Veja [a impressão e seus limites](IMPRESSAO-CRACHA-2026-10-28.md).
+
 ## Renovação
 
 - O administrador pode manter o ID ou escolher outro no formato RL-XXXXXXXXXXXX e definir/gerar outra senha. A nova senha precisa diferir da anterior.

@@ -6,6 +6,8 @@ import 'package:qr_flutter/qr_flutter.dart';
 import '../models/driver_credentials.dart';
 import '../models/saved_driver_access.dart';
 import '../services/driver_credential_service.dart';
+import '../services/driver_badge_document.dart';
+import '../core/platform/driver_badge_printer.dart';
 import 'admin_confirmation_dialog.dart';
 
 Future<void> openDriverCredentials(
@@ -39,11 +41,13 @@ class AdminDriverCredentialsDialog extends StatefulWidget {
     this.loginId,
     this.service,
     this.adminSession,
+    this.badgePrinter,
   });
   final String uid, name;
   final String? loginId;
   final DriverCredentialService? service;
   final Stream<String?>? adminSession;
+  final DriverBadgePrinter? badgePrinter;
   @override
   State<AdminDriverCredentialsDialog> createState() =>
       _AdminDriverCredentialsDialogState();
@@ -53,6 +57,7 @@ class _AdminDriverCredentialsDialogState
     extends State<AdminDriverCredentialsDialog>
     with WidgetsBindingObserver {
   late final service = widget.service ?? DriverCredentialService();
+  late final badgePrinter = widget.badgePrinter ?? createDriverBadgePrinter();
   final oldPassword = TextEditingController(),
       newId = TextEditingController(),
       newPassword = TextEditingController();
@@ -183,6 +188,33 @@ class _AdminDriverCredentialsDialogState
       () =>
           service.renew(widget.uid, id: newId.text, password: newPassword.text),
     );
+  }
+
+  Future<void> printBadge() async {
+    if (busy || expired || !badgePrinter.supported) return;
+    setState(() => visible = false);
+    await perform(() async {
+      // Revalida no servidor para não imprimir um QR que acabou de ser renovado.
+      final saved = await service.reveal(widget.uid);
+      if (!mounted || expired) {
+        throw StateError('Reabra a consulta para imprimir.');
+      }
+      if (saved == null) {
+        throw StateError('Vincule a credencial atual antes de imprimir.');
+      }
+      if (saved.pending != null) {
+        throw StateError('Conclua a renovação pendente antes de imprimir.');
+      }
+      final html = buildDriverBadgeHtml(name: widget.name, access: saved);
+      try {
+        await badgePrinter.printHtml(html);
+      } catch (_) {
+        throw StateError(
+          'Não foi possível concluir a janela de impressão. Recarregue a plataforma e tente novamente.',
+        );
+      }
+      return saved;
+    });
   }
 
   @override
@@ -322,6 +354,22 @@ class _AdminDriverCredentialsDialogState
                             : 'Exibir senha e QR Code',
                       ),
                     ),
+                    const SizedBox(height: 10),
+                    if (badgePrinter.supported) ...[
+                      FilledButton.icon(
+                        onPressed: busy ? null : printBadge,
+                        icon: const Icon(Icons.print_outlined),
+                        label: const Text('Imprimir crachá'),
+                      ),
+                      const SizedBox(height: 6),
+                      const Text(
+                        'O crachá inclui ID, senha e QR Code. Você poderá escolher a impressora ou salvar em PDF. Entregue somente ao motorista.',
+                        style: TextStyle(fontSize: 12),
+                      ),
+                    ] else
+                      const Text(
+                        'Para imprimir o crachá, abra a plataforma web.',
+                      ),
                     if (visible) ...[
                       const SizedBox(height: 12),
                       SelectableText(

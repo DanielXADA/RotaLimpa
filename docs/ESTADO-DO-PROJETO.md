@@ -8,9 +8,9 @@ Esta revisão reúne o estado local atual do Rota Limpa, preservando o históric
 | --- | --- |
 | Rota Limpa, morador | APK 1.2.4, código 8, instalado no MuMu; frontend revisado |
 | GPSColetaRT, motorista | APK 1.2.5, código 9, instalado no MuMu; área de credenciais e resolução de novo ID |
-| Administração web | Hosting publicado em https://rota-limpa-gps.web.app/, atualização de credenciais 1.2.5/9 publicada e conferida |
+| Administração web | Hosting publicado em https://rota-limpa-gps.web.app/, impressão de crachá 1.2.6/10 publicada e conferida |
 
-A versão declarada nas fontes é 1.2.5+9. APKs, arquivos compilados, caches, dados locais e credenciais de serviço ficam fora do commit.
+A versão declarada nas fontes é 1.2.6+10 (última entrega da administração web). APKs, arquivos compilados, caches, dados locais e credenciais de serviço ficam fora do commit.
 
 ## Downloads para revisão
 
@@ -30,11 +30,12 @@ Os APKs são pacotes de desenvolvimento para avaliação em Android 7.0 ou super
 - Quatro etapas de aviso ao morador em primeiro plano, retirada do acompanhamento após passagem e feedback.
 - Correção de rejeição intermitente do GPS público por pequena diferença entre relógios, com espera limitada no leitor.
 - Frontend do morador com programação semanal, atalhos e estados visuais mais claros.
+- Impressão de crachá na administração, com ID, senha e QR Code, em folha A4 ou PDF; ver [detalhes](IMPRESSAO-CRACHA-2026-10-28.md).
 - Área protegida de credenciais dos motoristas: consulta, reexibição de QR, vínculo conhecido e renovação com retomada de falha. Contas antigas sem senha conhecida exigem recuperação assistida. Ver [fluxo das credenciais](CREDENCIAIS-MOTORISTAS-2026-10-28.md).
 
 ## Evidências e limites
 
-- Última suíte Flutter completa: **405 testes aprovados**, análise estática sem problemas (28/10/2026).
+- Última suíte Flutter completa: **412 testes aprovados**, análise estática sem problemas (28/10/2026). Impressão local: quatro testes JavaScript adicionais aprovados.
 - Última bateria das regras de segurança: **117 testes aprovados**, incluindo proteção das credenciais e integração local entre Auth e Firestore.
 - Ciclo diário exercitado no MuMu com Auth/Firestore locais e contas fictícias: reserva anterior ao GPS, concorrência bloqueada, retomada preservada, quatro avisos Android, recibo único e feedback confirmado no servidor isolado.
 - Esse ensaio não comprova a operação com GPS físico e os dois aplicativos de produção. Notificações com o aplicativo fechado não foram entregues como funcionalidade pronta.
