@@ -1,23 +1,23 @@
 # Estado do projeto — 28/10/2026
 
-Esta revisão reúne o estado local atual do Rota Limpa, preservando o histórico anterior do repositório. O desenvolvimento recente ocorreu fora do Git; este commit consolida essas entregas e não reconstrói artificialmente commits por etapa.
+Esta revisão reúne o estado local atual do Rota Limpa, preservando o histórico anterior do repositório. A base foi consolidada em 28/10/2026 a partir do desenvolvimento que ocorreu fora do Git. As novas entregas agora são versionadas diretamente na main, conforme orientação do responsável.
 
 ## Produtos
 
 | Produto | Situação conferida |
 | --- | --- |
 | Rota Limpa, morador | APK 1.2.4, código 8, instalado no MuMu; frontend revisado |
-| GPSColetaRT, motorista | APK 1.2.3, código 7, instalado no MuMu |
-| Administração web | Hosting publicado em https://rota-limpa-gps.web.app/, última entrega conferida 1.2.3/7 |
+| GPSColetaRT, motorista | APK 1.2.5, código 9, instalado no MuMu; área de credenciais e resolução de novo ID |
+| Administração web | Hosting publicado em https://rota-limpa-gps.web.app/, atualização de credenciais 1.2.5/9 publicada e conferida |
 
-A versão declarada nas fontes é 1.2.4+8. APKs, arquivos compilados, caches, dados locais e credenciais de serviço ficam fora do commit.
+A versão declarada nas fontes é 1.2.5+9. APKs, arquivos compilados, caches, dados locais e credenciais de serviço ficam fora do commit.
 
 ## Downloads para revisão
 
 - [Rota Limpa 1.2.4/8 — APK](https://github.com/DanielXADA/RotaLimpa/releases/download/validacao-2026-10-28/RotaLimpa-1.2.4-8.apk).
-- [GPSColetaRT 1.2.3/7 — APK](https://github.com/DanielXADA/RotaLimpa/releases/download/validacao-2026-10-28/GPSColetaRT-1.2.3-7.apk).
+- [GPSColetaRT 1.2.5/9 — APK](https://github.com/DanielXADA/RotaLimpa/releases/download/v1.2.5/GPSColetaRT-1.2.5-9.apk).
 - [Plataforma administrativa online](https://rota-limpa-gps.web.app/).
-- [Notas da versão e integridade dos arquivos](https://github.com/DanielXADA/RotaLimpa/releases/tag/validacao-2026-10-28).
+- [Notas da versão e integridade dos arquivos](https://github.com/DanielXADA/RotaLimpa/releases/tag/v1.2.5).
 
 Os APKs são pacotes de desenvolvimento para avaliação em Android 7.0 ou superior. O download exige uma conta com acesso ao repositório privado; a plataforma mantém sua autenticação administrativa.
 
@@ -30,11 +30,12 @@ Os APKs são pacotes de desenvolvimento para avaliação em Android 7.0 ou super
 - Quatro etapas de aviso ao morador em primeiro plano, retirada do acompanhamento após passagem e feedback.
 - Correção de rejeição intermitente do GPS público por pequena diferença entre relógios, com espera limitada no leitor.
 - Frontend do morador com programação semanal, atalhos e estados visuais mais claros.
+- Área protegida de credenciais dos motoristas: consulta, reexibição de QR, vínculo conhecido e renovação com retomada de falha. Contas antigas sem senha conhecida exigem recuperação assistida. Ver [fluxo das credenciais](CREDENCIAIS-MOTORISTAS-2026-10-28.md).
 
 ## Evidências e limites
 
-- Última suíte Flutter completa: **391 testes aprovados**, análise estática sem problemas (27/10/2026).
-- Última bateria das regras de segurança: **104 testes aprovados**, antes da revisão exclusivamente visual do morador.
+- Última suíte Flutter completa: **405 testes aprovados**, análise estática sem problemas (28/10/2026).
+- Última bateria das regras de segurança: **117 testes aprovados**, incluindo proteção das credenciais e integração local entre Auth e Firestore.
 - Ciclo diário exercitado no MuMu com Auth/Firestore locais e contas fictícias: reserva anterior ao GPS, concorrência bloqueada, retomada preservada, quatro avisos Android, recibo único e feedback confirmado no servidor isolado.
 - Esse ensaio não comprova a operação com GPS físico e os dois aplicativos de produção. Notificações com o aplicativo fechado não foram entregues como funcionalidade pronta.
 - Recuperação administrativa de execuções abandonadas e persistência das etapas de alerta continuam pendentes.

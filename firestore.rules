@@ -332,7 +332,7 @@ service cloud.firestore {
         && request.resource.data.autorUid == request.auth.uid
         && request.resource.data.cadastro in ['veiculos', 'usuarios', 'percursos', 'escalas', 'cronogramas_publicos', 'terminais', 'linhas']
         && request.resource.data.recursoId is string && request.resource.data.recursoId.size() <= 128
-        && request.resource.data.acao in ['arquivar', 'restaurar', 'cancelar', 'liberar', 'atribuir', 'disponibilizar', 'publicar', 'retirar', 'cadastrar', 'editar']
+        && request.resource.data.acao in ['arquivar', 'restaurar', 'cancelar', 'liberar', 'atribuir', 'disponibilizar', 'publicar', 'retirar', 'cadastrar', 'editar', 'consultar_credenciais', 'vincular_credenciais', 'renovar_credenciais']
         && request.resource.data.campos is list && request.resource.data.campos.size() <= 20
         && request.resource.data.criadoEm == request.time)
         || (driver()
@@ -522,7 +522,10 @@ service cloud.firestore {
     function ownUser(uid) { return signedIn() && request.auth.uid == uid; }
     function driver() {
       return signedIn() && get(/databases/$(database)/documents/usuarios/$(request.auth.uid)).data.tipo == 'motorista'
-        && profile().get('ativo', true) == true && profile().get('arquivado', false) == false;
+        && profile().get('ativo', true) == true && profile().get('arquivado', false) == false
+        && profile().get('credencialEmAtualizacao', false) == false
+        && (!('credenciaisRevogadasEm' in profile())
+          || timestamp.value(request.auth.token.get('auth_time', 0) * 1000) > profile().credenciaisRevogadasEm);
     }
     function ownEmail(email) { return signedIn() && email == request.auth.token.get('email', ''); }
     function profile() {
@@ -673,6 +676,54 @@ service cloud.firestore {
         && !(request.resource.data.get('arquivado', false) == true && request.resource.data.publicado == true); }
       allow delete: if false;
     }
+    function credentialId(id) { return id is string && id.matches('^RL-[A-F0-9]{12}$'); }
+    function credentialEmail(email) { return email is string && email.matches('^rl-[a-f0-9]{12}@motoristas[.]rotalimpa[.]internal$'); }
+    function credentialPassword(password) { return password is string && (password.matches('^[A-HJ-NP-Z2-9]{8}$') || password.matches('^[0-9]{8,12}$')); }
+    function validDriverCredential(uid, d) {
+      let p = getAfter(/databases/$(database)/documents/usuarios/$(uid)).data;
+      let pending = d.get('pendente', {});
+      return d.keys().hasAll(['motoristaUid','loginId','senha','emailAuth','versao','atualizadoPor','atualizadoEm'])
+        && d.keys().hasOnly(['motoristaUid','loginId','senha','emailAuth','versao','atualizadoPor','atualizadoEm','pendente'])
+        && d.motoristaUid == uid && credentialId(d.loginId) && credentialPassword(d.senha)
+        && credentialEmail(d.emailAuth) && d.versao is int && d.versao >= 1
+        && d.atualizadoPor == request.auth.uid && d.atualizadoEm == request.time
+        && p.tipo == 'motorista' && p.email == d.emailAuth && p.loginId == d.loginId
+        && (pending == {} || (pending is map && pending.keys().hasAll(['operacaoId','loginId','senha'])
+          && pending.keys().hasOnly(['operacaoId','loginId','senha'])
+          && pending.operacaoId is string && pending.operacaoId.size() > 0 && pending.operacaoId.size() <= 128
+          && credentialId(pending.loginId) && credentialPassword(pending.senha) && pending.senha != d.senha
+          && p.get('credencialEmAtualizacao', false) == true && p.credencialOperacaoId == pending.operacaoId
+          && p.get('escalaAtualId', '') == '' && p.get('ativo', true) == true && p.get('arquivado', false) == false));
+    }
+    match /credenciais_motoristas/{uid} {
+      allow get: if recentAdmin();
+      allow list, delete: if false;
+      allow create: if recentAdmin() && request.resource.data.versao == 1
+        && !('pendente' in request.resource.data) && validDriverCredential(uid, request.resource.data);
+      allow update: if recentAdmin() && validDriverCredential(uid, request.resource.data)
+        && request.resource.data.emailAuth == resource.data.emailAuth
+        && ((request.resource.data.versao == resource.data.versao
+            && request.resource.data.loginId == resource.data.loginId && request.resource.data.senha == resource.data.senha
+            && (!('pendente' in resource.data) || request.resource.data.get('pendente', {}) == resource.data.pendente))
+          || (request.resource.data.versao == resource.data.versao + 1 && 'pendente' in resource.data
+            && !('pendente' in request.resource.data) && request.resource.data.loginId == resource.data.pendente.loginId
+            && request.resource.data.senha == resource.data.pendente.senha
+            && getAfter(/databases/$(database)/documents/usuarios/$(uid)).data.credencialEmAtualizacao == false
+            && getAfter(/databases/$(database)/documents/usuarios/$(uid)).data.get('escalaAtualId', '') == ''
+            && getAfter(/databases/$(database)/documents/usuarios/$(uid)).data.credenciaisRevogadasEm == request.time));
+    }
+    // Apenas endereço interno sintético, sem senha, QR, nome ou e-mail pessoal.
+    // A leitura pontual antes do login permite trocar o ID sem trocar o UID.
+    match /acessos_motoristas/{id} {
+      allow get: if credentialId(id);
+      allow list, delete: if false;
+      allow create, update: if recentAdmin() && credentialId(id)
+        && request.resource.data.keys().hasAll(['emailAuth','ativo'])
+        && request.resource.data.keys().hasOnly(['emailAuth','ativo'])
+        && credentialEmail(request.resource.data.emailAuth) && request.resource.data.ativo is bool
+        && (!exists(/databases/$(database)/documents/acessos_motoristas/$(id))
+          || request.resource.data.emailAuth == resource.data.emailAuth);
+    }
     match /usuarios/{uid} {
       allow read: if ownUser(uid) || admin();
       allow create: if recentAdmin() || (ownUser(uid)
@@ -728,7 +779,7 @@ service cloud.firestore {
       allow update: if (resource.data.get('modoAtribuicao', '') == 'reivindicacao'
         && request.resource.data.status in ['Cancelada','Arquivada']
         ? (cancelledDriverOffer(id) || archivedDriverOffer())
-        : (((recentAdmin() && (request.resource.data.status != 'Ativa' || (getAfter(/databases/$(database)/documents/usuarios/$(request.resource.data.motoristaUid)).data.get('ativo', true) == true && getAfter(/databases/$(database)/documents/usuarios/$(request.resource.data.motoristaUid)).data.get('arquivado', false) == false && getAfter(/databases/$(database)/documents/veiculos/$(request.resource.data.veiculoId)).data.ativo == true))) || (admin() && resource.data.status == 'Rascunho' && request.resource.data.status == 'Rascunho' && request.resource.data.get('arquivado', false) == resource.data.get('arquivado', false))) && weeklyScale(id) && weeklyImmutable())
+        : (((recentAdmin() && (request.resource.data.status != 'Ativa' || (getAfter(/databases/$(database)/documents/usuarios/$(request.resource.data.motoristaUid)).data.get('ativo', true) == true && getAfter(/databases/$(database)/documents/usuarios/$(request.resource.data.motoristaUid)).data.get('credencialEmAtualizacao', false) == false && getAfter(/databases/$(database)/documents/usuarios/$(request.resource.data.motoristaUid)).data.get('arquivado', false) == false && getAfter(/databases/$(database)/documents/veiculos/$(request.resource.data.veiculoId)).data.ativo == true))) || (admin() && resource.data.status == 'Rascunho' && request.resource.data.status == 'Rascunho' && request.resource.data.get('arquivado', false) == resource.data.get('arquivado', false))) && weeklyScale(id) && weeklyImmutable())
         || claimedScale(id));
       allow delete: if false;
     }

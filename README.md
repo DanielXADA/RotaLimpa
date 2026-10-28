@@ -11,14 +11,14 @@ Plataforma de coleta urbana composta por três produtos:
 | Produto | Versão disponível | Abrir ou baixar |
 | --- | --- | --- |
 | **Rota Limpa** — morador | 1.2.4 · código 8 | [Baixar APK](https://github.com/DanielXADA/RotaLimpa/releases/download/validacao-2026-10-28/RotaLimpa-1.2.4-8.apk) |
-| **GPSColetaRT** — motorista | 1.2.3 · código 7 | [Baixar APK](https://github.com/DanielXADA/RotaLimpa/releases/download/validacao-2026-10-28/GPSColetaRT-1.2.3-7.apk) |
-| **Plataforma administrativa** — web | 1.2.3 · código 7, conferida online | [Acessar administração](https://rota-limpa-gps.web.app/) |
+| **GPSColetaRT** — motorista | 1.2.5 · código 9 | [Baixar APK](https://github.com/DanielXADA/RotaLimpa/releases/download/v1.2.5/GPSColetaRT-1.2.5-9.apk) |
+| **Plataforma administrativa** — web | 1.2.5 · código 9, conferida online | [Acessar administração](https://rota-limpa-gps.web.app/) |
 
-Os APKs estão na [versão de validação de 28/10/2026](https://github.com/DanielXADA/RotaLimpa/releases/tag/validacao-2026-10-28), junto das notas e do arquivo [SHA256SUMS.txt](https://github.com/DanielXADA/RotaLimpa/releases/download/validacao-2026-10-28/SHA256SUMS.txt) para conferir a integridade. Como o repositório é privado, entre no GitHub com uma conta que tenha acesso para baixar os anexos.
+Os APKs estão na [versão de validação 1.2.5](https://github.com/DanielXADA/RotaLimpa/releases/tag/v1.2.5), junto das notas e do arquivo [SHA256SUMS.txt](https://github.com/DanielXADA/RotaLimpa/releases/download/v1.2.5/SHA256SUMS.txt) para conferir a integridade. Como o repositório é privado, entre no GitHub com uma conta que tenha acesso para baixar os anexos.
 
 **Instalação para avaliação:** Android 7.0 ou superior. Os pacotes usam assinatura de desenvolvimento. Para preservar os dados existentes, instale como atualização sobre o mesmo aplicativo e assinatura. A administração exige uma conta administrativa autorizada; os links não concedem acesso às contas.
 
-As versões diferem porque a última revisão visual atualizou somente o aplicativo do morador. Os arquivos compilados ficam nos anexos da versão, sem aumentar o histórico das fontes com APKs. Para entender o que está pronto e as validações ainda pendentes, consulte [Estado do projeto](docs/ESTADO-DO-PROJETO.md).
+A versão 1.2.5 atualiza a administração e o GPSColetaRT para a área protegida de credenciais; o aplicativo do morador permanece na última revisão visual 1.2.4. Os arquivos compilados ficam nos anexos da versão, sem aumentar o histórico das fontes com APKs. Para entender o que está pronto e as validações ainda pendentes, consulte [Estado do projeto](docs/ESTADO-DO-PROJETO.md).
 
 ## Desenvolvimento
 
@@ -51,6 +51,10 @@ Não execute uma publicação geral de regras. Use somente os scripts de `script
 ## Distribuição Android
 
 Os APKs locais ainda usam a chave de desenvolvimento. Antes de distribuir nas lojas ou fora do ambiente de teste, crie um cofre de assinatura de produção, configure `android/key.properties`, restrinja as chaves do Google Maps por pacote e SHA-1/SHA-256 e incremente `version` em `pubspec.yaml`.
+
+## Credenciais dos motoristas
+
+Na administração, abra **Motoristas → Credenciais e QR Code** e confirme sua senha administrativa. Novos cadastros guardam ID e senha em uma área exclusiva da administração, permitindo reexibir o QR e renovar o acesso. Senhas antigas não armazenadas precisam ser vinculadas quando conhecidas ou recuperadas de forma assistida. A troca de ID exige GPSColetaRT 1.2.5 ou superior. O plano gratuito foi mantido. Consulte [o fluxo e seus limites](docs/CREDENCIAIS-MOTORISTAS-2026-10-28.md).
 
 ## Documentação
 

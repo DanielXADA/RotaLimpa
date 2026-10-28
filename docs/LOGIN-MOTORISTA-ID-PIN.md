@@ -1,3 +1,5 @@
+> Atualização de 28/10/2026: este documento descreve o login original. Para consulta persistente de senha/QR, alteração de ID e renovação protegida, veja [Credenciais dos motoristas](CREDENCIAIS-MOTORISTAS-2026-10-28.md). A senha não fica no perfil comum; o novo fluxo usa uma área administrativa separada.
+
 # GPSColetaRT — acesso e escala
 
 Novos motoristas recebem ID aleatório RL- seguido de 12 caracteres hexadecimais. O administrador informa um PIN individual de 8 a 12 dígitos. As credenciais aparecem após salvar, para entrega ao motorista. O PIN é verificado pelo Firebase Auth; não é armazenado no documento do cadastro. O e-mail de contato é separado do identificador interno de autenticação. Não há pesquisa pública de contas ou acesso apenas por ID.

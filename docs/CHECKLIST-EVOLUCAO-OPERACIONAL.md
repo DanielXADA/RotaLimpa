@@ -4,6 +4,8 @@
 
 ## Situação atual
 
+- [x] Área protegida de credenciais dos motoristas: persistência para novos cadastros, vínculo de senha conhecida, reexibição de QR, renovação de ID/senha com mesmo UID, retomada de falha e auditoria sem segredos; contas antigas sem senha exigem recuperação assistida. Validação: 405 testes Flutter e 117 de segurança/integração. Ver CREDENCIAIS-MOTORISTAS-2026-10-28.md.
+
 - [x] Revisar o frontend do morador: hierarquia visual, programação semanal por ponto, ações de acesso rápido e estados de acompanhamento; telas pequenas, fonte ampliada e navegação verificadas. Suíte atual: 391 testes aprovados e análise sem problemas. Rota Limpa 1.2.4 (código 8) instalado no MuMu. Ver FRONTEND-MORADOR-2026-10-27.md.
 
 - [x] Navegação mais limpa no GPSColetaRT: orientação compacta, faixa inferior com ações essenciais e detalhes sob demanda.

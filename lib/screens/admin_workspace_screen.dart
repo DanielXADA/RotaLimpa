@@ -15,6 +15,7 @@ import 'admin_operation_screen.dart';
 import 'admin_point_program_screen.dart';
 import 'admin_vehicle_form.dart';
 import 'admin_driver_form.dart';
+import 'admin_driver_credentials_dialog.dart';
 import '../widgets/admin_shift_settings.dart';
 
 const _green = AppColors.primary, _nav = AppColors.navy;
@@ -901,7 +902,7 @@ class _AdminWorkspaceScreenState extends State<AdminWorkspaceScreen> {
                               ),
                               subtitle: Text(
                                 drivers
-                                    ? r.text('email')
+                                    ? '${r.text('loginId', 'ID não configurado')} • ${r.text('emailContato', r.text('email'))}'
                                     : '${r.text('placa', 'Placa não informada')} • ${r.text('modelo', 'Modelo não informado')}',
                               ),
                             ),
@@ -912,6 +913,18 @@ class _AdminWorkspaceScreenState extends State<AdminWorkspaceScreen> {
                                   : 'Cadastro: ${r.data['ativo'] == true ? 'Ativo' : 'Inativo'}',
                             ),
                             const SizedBox(height: 8),
+                            if (drivers &&
+                                r.data['credencialEmAtualizacao'] == true)
+                              const Padding(
+                                padding: EdgeInsets.only(bottom: 8),
+                                child: Text(
+                                  'Renovação de acesso pendente. Abra Credenciais e QR Code para continuar.',
+                                  style: TextStyle(
+                                    fontWeight: FontWeight.w700,
+                                    color: Color(0xFF915000),
+                                  ),
+                                ),
+                              ),
                             Text(
                               failures.contains('escalas')
                                   ? 'Não foi possível consultar as atribuições.'
@@ -932,6 +945,27 @@ class _AdminWorkspaceScreenState extends State<AdminWorkspaceScreen> {
                                 'Gerenciar atribuição nas escalas',
                               ),
                             ),
+                            if (drivers) ...[
+                              OutlinedButton.icon(
+                                onPressed: () => openDriverCredentials(
+                                  context,
+                                  uid: r.id,
+                                  name: r.text('nome', 'Motorista'),
+                                  loginId: r.data['loginId'] as String?,
+                                ),
+                                icon: const Icon(Icons.badge_outlined),
+                                label: const Text('Credenciais e QR Code'),
+                              ),
+                              TextButton.icon(
+                                onPressed: () => showDialog<void>(
+                                  context: context,
+                                  builder: (_) =>
+                                      AdminDriverForm(id: r.id, data: r.data),
+                                ),
+                                icon: const Icon(Icons.edit_outlined),
+                                label: const Text('Editar motorista'),
+                              ),
+                            ],
                             if (!drivers)
                               TextButton.icon(
                                 onPressed: () => showDialog<void>(

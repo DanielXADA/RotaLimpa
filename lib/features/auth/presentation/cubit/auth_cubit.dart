@@ -113,6 +113,39 @@ class AuthCubit extends Cubit<AuthState> {
           tipoUsuario = dados?['tipo']?.toString().toLowerCase() ?? 'cidadao';
           nome = dados?['nome']?.toString();
           if (tipoUsuario == 'motorista' &&
+              dados?['credencialEmAtualizacao'] == true) {
+            await _authService.sair();
+            if (!isClosed) {
+              emit(
+                const AuthFailure(
+                  errorMessage:
+                      'O acesso está sendo renovado pela administração. Aguarde o novo crachá.',
+                ),
+              );
+            }
+            return;
+          }
+          if (tipoUsuario == 'motorista' &&
+              dados?['credenciaisRevogadasEm'] is Timestamp) {
+            final revoked = (dados!['credenciaisRevogadasEm'] as Timestamp)
+                .toDate();
+            final authTime = (await usuario.getIdTokenResult()).authTime;
+            if (dados['credencialEmAtualizacao'] == true ||
+                authTime == null ||
+                !authTime.isAfter(revoked)) {
+              await _authService.sair();
+              if (!isClosed) {
+                emit(
+                  const AuthFailure(
+                    errorMessage:
+                        'O acesso do motorista foi renovado. Entre novamente com o crachá atual.',
+                  ),
+                );
+              }
+              return;
+            }
+          }
+          if (tipoUsuario == 'motorista' &&
               (dados?['ativo'] == false || dados?['arquivado'] == true)) {
             await _authService.sair();
             if (isClosed) return;

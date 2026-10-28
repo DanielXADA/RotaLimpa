@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 import 'admin_confirmation_dialog.dart';
 import '../models/driver_credentials.dart';
+import '../services/driver_credential_service.dart';
 
 class AdminDriverForm extends StatefulWidget {
   const AdminDriverForm({super.key, this.id, this.data});
@@ -87,7 +88,8 @@ class _AdminDriverFormState extends State<AdminDriverForm> {
             throw StateError('Cadastro não é de motorista.');
           }
           final currentTerminal = current.data()?['terminalId']?.toString();
-          final activeScale = current.data()?['escalaAtualId']?.toString() ?? '';
+          final activeScale =
+              current.data()?['escalaAtualId']?.toString() ?? '';
           if (activeScale.isNotEmpty && currentTerminal != terminalId) {
             throw StateError(
               'Conclua a escala atual antes de trocar o terminal.',
@@ -113,22 +115,27 @@ class _AdminDriverFormState extends State<AdminDriverForm> {
         if (created == null) {
           throw StateError('Não foi possível criar a conta.');
         }
-        await db.collection('usuarios').doc(created.uid).set({
-          'uid': created.uid,
-          'nome': name.text.trim(),
-          'email': created.email,
-          'emailContato': email.text.trim(),
-          'loginId': loginId,
-          'telefone': phone.text.trim(),
-          'terminalId': terminalId,
-          'tipo': 'motorista',
-          'ativo': true,
-          'status': 'ativo',
-          'fonteEscalas': 'uid',
-          'escalaAtualId': '',
-          'qrLoginVersao': 1,
-          'criadoEm': FieldValue.serverTimestamp(),
-        });
+        await DriverCredentialService().createProfile(
+          created.uid,
+          {
+            'uid': created.uid,
+            'nome': name.text.trim(),
+            'email': created.email,
+            'emailContato': email.text.trim(),
+            'loginId': loginId,
+            'telefone': phone.text.trim(),
+            'terminalId': terminalId,
+            'tipo': 'motorista',
+            'ativo': true,
+            'status': 'ativo',
+            'fonteEscalas': 'uid',
+            'escalaAtualId': '',
+            'qrLoginVersao': 1,
+            'criadoEm': FieldValue.serverTimestamp(),
+          },
+          loginId,
+          password.text,
+        );
         profileSaved = true;
       }
       if (mounted && widget.id == null && profileSaved) {
@@ -154,7 +161,7 @@ class _AdminDriverFormState extends State<AdminDriverForm> {
                 ),
                 const SizedBox(height: 12),
                 const Text(
-                  'Entregue este QR Code e as credenciais somente ao motorista. A senha e o conteúdo do QR não serão exibidos novamente. Se o crachá for perdido, gere uma nova credencial.',
+                  'As credenciais ficaram guardadas na área Credenciais e QR Code deste motorista, com acesso exclusivo aos administradores. Entregue o crachá somente ao motorista. Em caso de perda, renove a senha e o QR Code.',
                 ),
               ],
             ),
@@ -177,18 +184,6 @@ class _AdminDriverFormState extends State<AdminDriverForm> {
         );
       }
     } catch (exception) {
-      if (created != null && !profileSaved) {
-        try {
-          await created.delete();
-        } catch (_) {
-          if (mounted) {
-            setState(
-              () => error =
-                  'A conta foi criada, mas o cadastro falhou. Confira a conta no Firebase antes de tentar novamente.',
-            );
-          }
-        }
-      }
       if (mounted && error == null) {
         setState(
           () => error = exception is StateError
@@ -197,6 +192,29 @@ class _AdminDriverFormState extends State<AdminDriverForm> {
         );
       }
     } finally {
+      if (created != null && !profileSaved) {
+        try {
+          final saved = await FirebaseFirestore.instance
+              .collection('usuarios')
+              .doc(created.uid)
+              .get(const GetOptions(source: Source.server));
+          if (!saved.exists) {
+            await created.delete();
+          } else if (mounted) {
+            setState(
+              () => error =
+                  'O cadastro existe no servidor. Reabra o motorista na lista antes de tentar criar outra conta.',
+            );
+          }
+        } catch (_) {
+          if (mounted) {
+            setState(
+              () => error =
+                  'Não foi possível confirmar o cadastro. Confira o motorista na lista antes de tentar novamente. Nenhuma conta foi apagada sem confirmação.',
+            );
+          }
+        }
+      }
       password.clear();
       if (app != null) {
         try {

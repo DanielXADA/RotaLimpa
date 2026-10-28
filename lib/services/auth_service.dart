@@ -1,6 +1,8 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'cpf_login_client.dart';
+import 'driver_login_resolver.dart';
+import '../models/driver_credentials.dart';
 
 /// Exceção de autenticação com mensagem humanizada pronta para exibição ao usuário.
 class AuthException implements Exception {
@@ -37,13 +39,26 @@ class AuthService {
         final token = await CpfLoginClient().authenticate(email, senha);
         return (await _auth.signInWithCustomToken(token)).user;
       }
+      var accountEmail = email.trim();
+      if (accountEmail.toLowerCase().endsWith('@${DriverCredentials.domain}')) {
+        final id = accountEmail.split('@').first.toUpperCase();
+        accountEmail = await DriverLoginResolver(
+          firestore: _firestore,
+        ).resolve(id);
+      }
       final credencial = await _auth.signInWithEmailAndPassword(
-        email: email.trim(),
+        email: accountEmail,
         password: senha,
       );
       return credencial.user;
     } on FirebaseAuthException {
       rethrow;
+    } on FormatException catch (e) {
+      throw AuthException(e.message, code: 'invalid-driver-id');
+    } on FirebaseException {
+      throw const AuthException(
+        'Não foi possível conferir o ID do motorista. Verifique a conexão e tente novamente.',
+      );
     } catch (e) {
       if (e is AuthException) rethrow;
       throw AuthException('Erro inesperado ao realizar login: $e');
