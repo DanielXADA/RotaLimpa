@@ -12,6 +12,15 @@ Esta revisão reúne o estado local atual do Rota Limpa, preservando o históric
 
 A versão declarada nas fontes é 1.2.4+8. APKs, arquivos compilados, caches, dados locais e credenciais de serviço ficam fora do commit.
 
+## Downloads para revisão
+
+- [Rota Limpa 1.2.4/8 — APK](https://github.com/DanielXADA/RotaLimpa/releases/download/validacao-2026-10-28/RotaLimpa-1.2.4-8.apk).
+- [GPSColetaRT 1.2.3/7 — APK](https://github.com/DanielXADA/RotaLimpa/releases/download/validacao-2026-10-28/GPSColetaRT-1.2.3-7.apk).
+- [Plataforma administrativa online](https://rota-limpa-gps.web.app/).
+- [Notas da versão e integridade dos arquivos](https://github.com/DanielXADA/RotaLimpa/releases/tag/validacao-2026-10-28).
+
+Os APKs são pacotes de desenvolvimento para avaliação em Android 7.0 ou superior. O download exige uma conta com acesso ao repositório privado; a plataforma mantém sua autenticação administrativa.
+
 ## Entregas principais presentes nas fontes
 
 - Produtos separados para administração, motorista e morador.

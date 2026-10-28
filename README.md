@@ -6,6 +6,20 @@ Plataforma de coleta urbana composta por três produtos:
 - **GPSColetaRT:** aplicativo Android do motorista, com escala, navegação e transmissão mínima da operação.
 - **Administração:** aplicação web para terminais, linhas, percursos, frota, motoristas, escalas e planejamento.
 
+## Downloads e acesso à plataforma — 28/10/2026
+
+| Produto | Versão disponível | Abrir ou baixar |
+| --- | --- | --- |
+| **Rota Limpa** — morador | 1.2.4 · código 8 | [Baixar APK](https://github.com/DanielXADA/RotaLimpa/releases/download/validacao-2026-10-28/RotaLimpa-1.2.4-8.apk) |
+| **GPSColetaRT** — motorista | 1.2.3 · código 7 | [Baixar APK](https://github.com/DanielXADA/RotaLimpa/releases/download/validacao-2026-10-28/GPSColetaRT-1.2.3-7.apk) |
+| **Plataforma administrativa** — web | 1.2.3 · código 7, conferida online | [Acessar administração](https://rota-limpa-gps.web.app/) |
+
+Os APKs estão na [versão de validação de 28/10/2026](https://github.com/DanielXADA/RotaLimpa/releases/tag/validacao-2026-10-28), junto das notas e do arquivo [SHA256SUMS.txt](https://github.com/DanielXADA/RotaLimpa/releases/download/validacao-2026-10-28/SHA256SUMS.txt) para conferir a integridade. Como o repositório é privado, entre no GitHub com uma conta que tenha acesso para baixar os anexos.
+
+**Instalação para avaliação:** Android 7.0 ou superior. Os pacotes usam assinatura de desenvolvimento. Para preservar os dados existentes, instale como atualização sobre o mesmo aplicativo e assinatura. A administração exige uma conta administrativa autorizada; os links não concedem acesso às contas.
+
+As versões diferem porque a última revisão visual atualizou somente o aplicativo do morador. Os arquivos compilados ficam nos anexos da versão, sem aumentar o histórico das fontes com APKs. Para entender o que está pronto e as validações ainda pendentes, consulte [Estado do projeto](docs/ESTADO-DO-PROJETO.md).
+
 ## Desenvolvimento
 
 Copie `.env.example` para `.env` e preencha os valores do ambiente. No Android, configure também `MAPS_API_KEY` em `android/local.properties` ou como propriedade do Gradle. Os arquivos locais de ambiente e assinatura são ignorados pelo controle de versão.
