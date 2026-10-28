@@ -32,3 +32,11 @@ O vínculo é com a instalação autorizada. Cópia por ferramentas com acesso p
 - Pendente: autorizar o primeiro aparelho com a identificação física confirmada pelo operador e validar o percurso real. O plano gratuito foi mantido; não foram adicionadas Functions.
 
 Evidências locais: `build/truck-device-*.log`. Publicação e integridade devem ser conferidas nos recibos `build/truck-device-publication.json` e `build/truck-device-hosting-verification.json`.
+
+## Entrega conferida
+
+- Fontes da funcionalidade: commit `02eb16252bc4a741d345dfe388840d439e2bf4c8`, enviado à `main`.
+- [APKs e somas de verificação](https://github.com/DanielXADA/RotaLimpa/releases/tag/v1.2.7) publicados no repositório privado. GPSColetaRT 1.2.7/11: SHA256 `2603db514dbbc74bb634b709edf1f15be278cd04477146845e4622b8fb142b88`. Rota Limpa permanece 1.2.4/8.
+- Hosting 1.2.7/11 confirmado por leitura pública; `main.dart.js` corresponde ao compilado local, SHA256 `670ae3572faa822e5167792e88803d7b3514f4b10136e69f4afbda103d40907e`.
+- Regras publicadas e relidas: `projects/rota-limpa-gps/rulesets/bb48a63d-0ce8-4982-b7a1-d5c1c44d4c18`, SHA256 `fc2bff74a4b75d00818df4c0c0715a43c5a7ee6e02325fb6c3dfa41642fe87b8`. A publicação verificou que a base ativa continuava sendo a revisão conhecida.
+- MuMu: instância RotaLimpa encontrada, Android desligado e nenhum aparelho ADB conectado. Nenhuma instalação ou vinculação de caminhão real foi anunciada como concluída.

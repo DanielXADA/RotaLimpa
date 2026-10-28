@@ -1,10 +1,11 @@
 # Evolução operacional — iniciado em 23/10/2026
 
-Última atualização: 28/10/2026, na entrega da impressão de crachás administrativos.
+Última atualização: 28/10/2026, na entrega do vínculo de aparelho fixo por caminhão.
 
 ## Situação atual
 
 - [x] Implementar aparelho fixo por caminhão, vínculo administrativo com identificação mínima, exibição do caminhão no GPSColetaRT e acompanhamento da operação por aparelho. Reserva atômica no servidor, pausa mantém bloqueio, recibo libera e revogação/arquivamento não interrompem coleta. Ver APARELHO-FIXO-CAMINHAO-2026-10-28.md.
+- [x] Publicar administração e APK GPSColetaRT 1.2.7/11, conferir integridade online e publicar regras compiladas sobre a base conhecida. Validação: 415 testes Flutter e 129 de segurança; análise sem problemas.
 - [ ] Vincular o primeiro aparelho ao caminhão confirmado pelo operador e validar a operação física após a atualização.
 
 - [x] Imprimir crachá pela área protegida de credenciais: nome, ID, senha e QR vetorial, com impressão ou PDF pelo navegador. Administração web 1.2.6/10; APKs e regras inalterados. Validação: 412 testes Flutter, quatro JavaScript, análise sem problemas e revisão visual do PDF A4 com dados fictícios. Ver IMPRESSAO-CRACHA-2026-10-28.md.
