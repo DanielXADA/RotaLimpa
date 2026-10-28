@@ -1,6 +1,5 @@
 # Miscellaneous
 *.class
-*.lock
 *.log
 *.pyc
 *.swp
@@ -122,3 +121,24 @@ app.*.symbols
 .env
 .env.*
 !.env.example
+# Firebase security tests
+**/node_modules/
+test/firebase/.firebase/
+test/firebase/*-debug.log
+!test/firebase/package-lock.json
+
+# Arquivos locais e históricos de distribuição
+.idea/
+*.iml
+.firebase/
+backups/
+publicacao-*.zip
+# Cópias locais, assinatura e credenciais de serviço
+*.bak
+*.keystore
+*.p12
+*.pfx
+*.pem
+**/service-account*.json
+**/*firebase-adminsdk*.json
+.secrets/

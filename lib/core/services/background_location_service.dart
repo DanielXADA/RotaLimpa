@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:flutter/foundation.dart';
 import 'package:geolocator/geolocator.dart';
 
 /// Interface para gerenciar o serviço de localização contínua em segundo plano
@@ -36,34 +37,51 @@ class BackgroundLocationService implements IBackgroundLocationService {
   Future<void> startService() async {
     if (_isRunning) return;
 
-    final permission = await Geolocator.checkPermission();
-    if (permission == LocationPermission.denied) {
-      final requested = await Geolocator.requestPermission();
-      if (requested == LocationPermission.denied ||
-          requested == LocationPermission.deniedForever) {
-        throw Exception('Permissão de GPS negada.');
-      }
+    if (!await Geolocator.isLocationServiceEnabled()) {
+      throw Exception('Ative a localização do aparelho para iniciar a rota.');
     }
-
-    const locationSettings = LocationSettings(
-      accuracy: LocationAccuracy.high,
-      distanceFilter: 5, // Notifica a cada 5 metros
-    );
-
-    _subscription = Geolocator.getPositionStream(
-      locationSettings: locationSettings,
-    ).listen(
-      (position) {
-        if (!_controller.isClosed) {
-          _controller.add(position);
-        }
-      },
-      onError: (error) {
-        if (!_controller.isClosed) {
-          _controller.addError(error);
-        }
-      },
-    );
+    var permission = await Geolocator.checkPermission();
+    if (permission == LocationPermission.denied) {
+      permission = await Geolocator.requestPermission();
+    }
+    if (permission == LocationPermission.denied ||
+        permission == LocationPermission.deniedForever) {
+      throw Exception(
+        'Permissão de GPS negada. Autorize a localização nas configurações do aplicativo.',
+      );
+    }
+    final LocationSettings locationSettings =
+        !kIsWeb && defaultTargetPlatform == TargetPlatform.android
+        ? AndroidSettings(
+            accuracy: LocationAccuracy.high,
+            distanceFilter: 5,
+            intervalDuration: const Duration(seconds: 5),
+            foregroundNotificationConfig: const ForegroundNotificationConfig(
+              notificationTitle: 'Rota Limpa — rota em andamento',
+              notificationText:
+                  'Localização ativa durante o percurso. Pause ou finalize a rota para encerrar.',
+              notificationChannelName: 'Rastreamento da coleta',
+              enableWakeLock: true,
+              setOngoing: true,
+            ),
+          )
+        : const LocationSettings(
+            accuracy: LocationAccuracy.high,
+            distanceFilter: 5,
+          );
+    _subscription =
+        Geolocator.getPositionStream(locationSettings: locationSettings).listen(
+          (position) {
+            if (!_controller.isClosed) {
+              _controller.add(position);
+            }
+          },
+          onError: (error) {
+            if (!_controller.isClosed) {
+              _controller.addError(error);
+            }
+          },
+        );
 
     _isRunning = true;
   }

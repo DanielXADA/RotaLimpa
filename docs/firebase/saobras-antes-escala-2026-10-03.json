@@ -1,0 +1,78 @@
+{
+  "id": "rota_sao_bras_001",
+  "bairro": "São Brás",
+  "dia": "Rota de hoje",
+  "emailMotorista": "saobras@empresa.com",
+  "motorista": "Motorista São Brás",
+  "status": "Pendente",
+  "tempoEstimado": "3h",
+  "turno": "Manhã",
+  "veiculo": "Caminhão 05",
+  "pontos": [
+    {
+      "latitude": -1.44708,
+      "concluido": false,
+      "longitude": -48.46895
+    },
+    {
+      "latitude": -1.4482,
+      "concluido": false,
+      "longitude": -48.4687
+    },
+    {
+      "latitude": -1.4493,
+      "concluido": false,
+      "longitude": -48.4681
+    },
+    {
+      "latitude": -1.45191,
+      "concluido": false,
+      "longitude": -48.46787
+    },
+    {
+      "latitude": -1.453,
+      "concluido": false,
+      "longitude": -48.4672
+    },
+    {
+      "latitude": -1.4563,
+      "concluido": false,
+      "longitude": -48.46571
+    },
+    {
+      "latitude": -1.4554,
+      "concluido": false,
+      "longitude": -48.4663
+    },
+    {
+      "latitude": -1.4542,
+      "concluido": false,
+      "longitude": -48.4671
+    },
+    {
+      "latitude": -1.4528,
+      "concluido": false,
+      "longitude": -48.468
+    },
+    {
+      "latitude": -1.4515,
+      "concluido": false,
+      "longitude": -48.4688
+    },
+    {
+      "latitude": -1.4502,
+      "concluido": false,
+      "longitude": -48.4693
+    },
+    {
+      "latitude": -1.4489,
+      "concluido": false,
+      "longitude": -48.4691
+    },
+    {
+      "latitude": -1.4478,
+      "concluido": false,
+      "longitude": -48.4689
+    }
+  ]
+}

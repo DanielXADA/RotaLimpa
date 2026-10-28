@@ -1,9 +1,13 @@
+import '../app/product_scope.dart';
+import '../core/config/env.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../app/app_routes.dart';
 import '../features/auth/auth.dart';
 import '../utils/app_colors.dart';
+import 'driver_qr_login_screen.dart';
 
 /// Tela de Login Mobile corporativa com Design System fluido e amigável,
 /// separação clara entre Modo Login e Modo Registo, orquestrada via [AuthCubit].
@@ -12,10 +16,7 @@ class LoginScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider(
-      create: (_) => AuthCubit(),
-      child: const _LoginView(),
-    );
+    return BlocProvider(create: (_) => AuthCubit(), child: const _LoginView());
   }
 }
 
@@ -58,12 +59,46 @@ class _LoginViewState extends State<_LoginView> {
     final email = _emailController.text;
     final senha = _senhaController.text;
 
-    cubit.login(email: email, senha: senha);
+    cubit.login(
+      email: email,
+      senha: senha,
+      allowDriverId: ProductScope.of(context) == AppAudience.driver,
+      requireProfile: ProductScope.of(context) != AppAudience.admin,
+      allowCpf:
+          ProductScope.of(context) == AppAudience.citizen &&
+          Env.cpfLoginEndpoint.isNotEmpty,
+    );
   }
 
-  /// TAREFA 2: Exibe feedback visual provisório para recuperação de senha
-  void _exibirEsqueciSenha(BuildContext context) {
+  Future<void> _entrarComQr(BuildContext context) async {
     _limparSnackBarSeAberto();
+    final payload = await Navigator.of(context).push<String>(
+      MaterialPageRoute(builder: (_) => const DriverQrLoginScreen()),
+    );
+    if (!context.mounted || payload == null) return;
+    context.read<AuthCubit>().loginWithDriverQr(payload);
+  }
+
+  Future<void> _exibirEsqueciSenha(BuildContext context) async {
+    _limparSnackBarSeAberto();
+    final email = _emailController.text.trim();
+    String mensagem;
+    if (!email.contains('@')) {
+      mensagem = 'Informe o e-mail da sua conta para redefinir a senha.';
+    } else {
+      try {
+        await FirebaseAuth.instance.sendPasswordResetEmail(email: email);
+        mensagem =
+            'Se este e-mail estiver cadastrado, você receberá as instruções para criar uma nova senha.';
+      } on FirebaseAuthException catch (error) {
+        mensagem = error.code == 'network-request-failed'
+            ? 'Não foi possível enviar agora. Confira a conexão e tente novamente.'
+            : 'Não foi possível solicitar a redefinição da senha.';
+      } catch (_) {
+        mensagem = 'Não foi possível solicitar a redefinição da senha.';
+      }
+    }
+    if (!context.mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         backgroundColor: AppColors.navy,
@@ -71,9 +106,7 @@ class _LoginViewState extends State<_LoginView> {
         elevation: 4,
         margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(14),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
         duration: const Duration(seconds: 4),
         content: Row(
           children: [
@@ -90,10 +123,10 @@ class _LoginViewState extends State<_LoginView> {
               ),
             ),
             const SizedBox(width: 12),
-            const Expanded(
+            Expanded(
               child: Text(
-                'Funcionalidade de recuperação de senha em desenvolvimento',
-                style: TextStyle(
+                mensagem,
+                style: const TextStyle(
                   color: Colors.white,
                   fontWeight: FontWeight.w500,
                   fontSize: 13.5,
@@ -116,9 +149,7 @@ class _LoginViewState extends State<_LoginView> {
         elevation: 4,
         margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(14),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
         duration: const Duration(seconds: 4),
         content: Row(
           children: [
@@ -160,7 +191,11 @@ class _LoginViewState extends State<_LoginView> {
         child: BlocConsumer<AuthCubit, AuthState>(
           listener: (context, state) {
             if (state is AuthSuccess) {
-              if (state.isCidadao) {
+              if (ProductScope.of(context) == AppAudience.admin) {
+                Navigator.of(
+                  context,
+                ).pushNamedAndRemoveUntil(AppRoutes.admin, (_) => false);
+              } else if (!state.isMotorista) {
                 Navigator.of(context).pushNamedAndRemoveUntil(
                   AppRoutes.citizenDashboard,
                   (route) => false,
@@ -247,7 +282,10 @@ class _LoginViewState extends State<_LoginView> {
                                 Center(
                                   child: Text(
                                     _isLogin
-                                        ? 'Acompanhe a coleta do seu bairro em tempo real'
+                                        ? (ProductScope.of(context) ==
+                                                  AppAudience.combined
+                                              ? 'Acompanhe a coleta do seu bairro em tempo real'
+                                              : ProductScope.of(context).title)
                                         : 'Cadastro de Novo Motorista',
                                     textAlign: TextAlign.center,
                                     style: const TextStyle(
@@ -269,7 +307,21 @@ class _LoginViewState extends State<_LoginView> {
                                     children: [
                                       // Campo: E-mail Corporativo
                                       Text(
-                                        'E-MAIL CORPORATIVO',
+                                        ProductScope.of(context) ==
+                                                    AppAudience.driver ||
+                                                ProductScope.of(context) ==
+                                                    AppAudience.combined
+                                            ? (ProductScope.of(context) ==
+                                                      AppAudience.driver
+                                                  ? 'ID DO MOTORISTA OU E-MAIL'
+                                                  : 'E-MAIL CORPORATIVO')
+                                            : (ProductScope.of(context) ==
+                                                          AppAudience.citizen &&
+                                                      Env
+                                                          .cpfLoginEndpoint
+                                                          .isNotEmpty
+                                                  ? 'E-MAIL OU CPF'
+                                                  : 'E-MAIL'),
                                         style: TextStyle(
                                           fontSize: 12,
                                           fontWeight: FontWeight.w700,
@@ -283,6 +335,13 @@ class _LoginViewState extends State<_LoginView> {
                                       TextField(
                                         controller: _emailController,
                                         enabled: !isCarregando,
+                                        autofillHints:
+                                            ProductScope.of(context) ==
+                                                AppAudience.admin
+                                            ? const <String>[]
+                                            : const [AutofillHints.username],
+                                        autocorrect: false,
+                                        enableSuggestions: false,
                                         keyboardType:
                                             TextInputType.emailAddress,
                                         textInputAction: TextInputAction.next,
@@ -294,7 +353,15 @@ class _LoginViewState extends State<_LoginView> {
                                         ),
                                         decoration: InputDecoration(
                                           hintText:
-                                              'motorista@urbanalimpa.com',
+                                              ProductScope.of(context) ==
+                                                  AppAudience.citizen
+                                              ? (Env.cpfLoginEndpoint.isNotEmpty
+                                                    ? 'E-mail ou CPF'
+                                                    : 'seuemail@exemplo.com')
+                                              : (ProductScope.of(context) ==
+                                                        AppAudience.driver
+                                                    ? 'RL-XXXXXXXXXXXX'
+                                                    : 'seuemail@empresa.com'),
                                           hintStyle: const TextStyle(
                                             color: AppColors.borderMedium,
                                             fontSize: 14,
@@ -307,17 +374,19 @@ class _LoginViewState extends State<_LoginView> {
                                           ),
                                           filled: true,
                                           fillColor: isCarregando
-                                              ? AppColors.background
-                                                  .withValues(alpha: 0.5)
+                                              ? AppColors.background.withValues(
+                                                  alpha: 0.5,
+                                                )
                                               : AppColors.background,
                                           contentPadding:
                                               const EdgeInsets.symmetric(
-                                            horizontal: 16,
-                                            vertical: 16,
-                                          ),
+                                                horizontal: 16,
+                                                vertical: 16,
+                                              ),
                                           border: OutlineInputBorder(
-                                            borderRadius:
-                                                BorderRadius.circular(14),
+                                            borderRadius: BorderRadius.circular(
+                                              14,
+                                            ),
                                             borderSide: BorderSide(
                                               color: AppColors.borderLight
                                                   .withValues(alpha: 0.8),
@@ -325,8 +394,9 @@ class _LoginViewState extends State<_LoginView> {
                                             ),
                                           ),
                                           enabledBorder: OutlineInputBorder(
-                                            borderRadius:
-                                                BorderRadius.circular(14),
+                                            borderRadius: BorderRadius.circular(
+                                              14,
+                                            ),
                                             borderSide: BorderSide(
                                               color: AppColors.borderLight
                                                   .withValues(alpha: 0.8),
@@ -334,16 +404,18 @@ class _LoginViewState extends State<_LoginView> {
                                             ),
                                           ),
                                           focusedBorder: OutlineInputBorder(
-                                            borderRadius:
-                                                BorderRadius.circular(14),
+                                            borderRadius: BorderRadius.circular(
+                                              14,
+                                            ),
                                             borderSide: const BorderSide(
                                               color: AppColors.primary,
                                               width: 2.0,
                                             ),
                                           ),
                                           disabledBorder: OutlineInputBorder(
-                                            borderRadius:
-                                                BorderRadius.circular(14),
+                                            borderRadius: BorderRadius.circular(
+                                              14,
+                                            ),
                                             borderSide: BorderSide(
                                               color: AppColors.borderLight
                                                   .withValues(alpha: 0.4),
@@ -352,11 +424,32 @@ class _LoginViewState extends State<_LoginView> {
                                           ),
                                         ),
                                       ),
+                                      if (ProductScope.of(context) ==
+                                          AppAudience.driver) ...[
+                                        const SizedBox(height: 12),
+                                        SizedBox(
+                                          height: 50,
+                                          child: OutlinedButton.icon(
+                                            onPressed: isCarregando
+                                                ? null
+                                                : () => _entrarComQr(context),
+                                            icon: const Icon(
+                                              Icons.qr_code_scanner_rounded,
+                                            ),
+                                            label: const Text(
+                                              'Escanear QR Code do crachá',
+                                            ),
+                                          ),
+                                        ),
+                                      ],
                                       const SizedBox(height: 18),
 
                                       // Campo: Senha de Acesso
                                       Text(
-                                        'SENHA DE ACESSO',
+                                        ProductScope.of(context) ==
+                                                AppAudience.driver
+                                            ? 'PIN OU SENHA DE ACESSO'
+                                            : 'SENHA DE ACESSO',
                                         style: TextStyle(
                                           fontSize: 12,
                                           fontWeight: FontWeight.w700,
@@ -370,14 +463,20 @@ class _LoginViewState extends State<_LoginView> {
                                       TextField(
                                         controller: _senhaController,
                                         enabled: !isCarregando,
+                                        autofillHints:
+                                            ProductScope.of(context) ==
+                                                AppAudience.admin
+                                            ? const <String>[]
+                                            : const [AutofillHints.password],
                                         obscureText: _ocultarSenha,
                                         textInputAction: TextInputAction.done,
                                         onChanged: (_) =>
                                             _limparSnackBarSeAberto(),
                                         onSubmitted: isCarregando
                                             ? null
-                                            : (_) =>
-                                                _executarAutenticacao(context),
+                                            : (_) => _executarAutenticacao(
+                                                context,
+                                              ),
                                         style: const TextStyle(
                                           color: AppColors.textDark,
                                           fontSize: 15,
@@ -399,7 +498,7 @@ class _LoginViewState extends State<_LoginView> {
                                               _ocultarSenha
                                                   ? Icons.visibility_outlined
                                                   : Icons
-                                                      .visibility_off_outlined,
+                                                        .visibility_off_outlined,
                                               color: isCarregando
                                                   ? AppColors.borderMedium
                                                   : AppColors.navy,
@@ -415,17 +514,19 @@ class _LoginViewState extends State<_LoginView> {
                                           ),
                                           filled: true,
                                           fillColor: isCarregando
-                                              ? AppColors.background
-                                                  .withValues(alpha: 0.5)
+                                              ? AppColors.background.withValues(
+                                                  alpha: 0.5,
+                                                )
                                               : AppColors.background,
                                           contentPadding:
                                               const EdgeInsets.symmetric(
-                                            horizontal: 16,
-                                            vertical: 16,
-                                          ),
+                                                horizontal: 16,
+                                                vertical: 16,
+                                              ),
                                           border: OutlineInputBorder(
-                                            borderRadius:
-                                                BorderRadius.circular(14),
+                                            borderRadius: BorderRadius.circular(
+                                              14,
+                                            ),
                                             borderSide: BorderSide(
                                               color: AppColors.borderLight
                                                   .withValues(alpha: 0.8),
@@ -433,8 +534,9 @@ class _LoginViewState extends State<_LoginView> {
                                             ),
                                           ),
                                           enabledBorder: OutlineInputBorder(
-                                            borderRadius:
-                                                BorderRadius.circular(14),
+                                            borderRadius: BorderRadius.circular(
+                                              14,
+                                            ),
                                             borderSide: BorderSide(
                                               color: AppColors.borderLight
                                                   .withValues(alpha: 0.8),
@@ -442,16 +544,18 @@ class _LoginViewState extends State<_LoginView> {
                                             ),
                                           ),
                                           focusedBorder: OutlineInputBorder(
-                                            borderRadius:
-                                                BorderRadius.circular(14),
+                                            borderRadius: BorderRadius.circular(
+                                              14,
+                                            ),
                                             borderSide: const BorderSide(
                                               color: AppColors.primary,
                                               width: 2.0,
                                             ),
                                           ),
                                           disabledBorder: OutlineInputBorder(
-                                            borderRadius:
-                                                BorderRadius.circular(14),
+                                            borderRadius: BorderRadius.circular(
+                                              14,
+                                            ),
                                             borderSide: BorderSide(
                                               color: AppColors.borderLight
                                                   .withValues(alpha: 0.4),
@@ -461,7 +565,7 @@ class _LoginViewState extends State<_LoginView> {
                                         ),
                                       ),
 
-                                      // TAREFA 2: Botão discreto "Esqueceu a senha?" (Apenas no Modo Login)
+                                      // Recuperação de senha disponível apenas no modo de login.
                                       if (_isLogin) ...[
                                         const SizedBox(height: 8),
                                         Align(
@@ -470,15 +574,16 @@ class _LoginViewState extends State<_LoginView> {
                                             onPressed: isCarregando
                                                 ? null
                                                 : () => _exibirEsqueciSenha(
-                                                    context),
+                                                    context,
+                                                  ),
                                             style: TextButton.styleFrom(
                                               foregroundColor:
                                                   AppColors.primary,
                                               padding:
                                                   const EdgeInsets.symmetric(
-                                                horizontal: 4,
-                                                vertical: 4,
-                                              ),
+                                                    horizontal: 4,
+                                                    vertical: 4,
+                                                  ),
                                               minimumSize: Size.zero,
                                               tapTargetSize:
                                                   MaterialTapTargetSize
@@ -518,19 +623,18 @@ class _LoginViewState extends State<_LoginView> {
                                           onPressed: isCarregando
                                               ? null
                                               : () => _executarAutenticacao(
-                                                  context),
+                                                  context,
+                                                ),
                                           child: isCarregando
                                               ? const SizedBox(
                                                   width: 22,
                                                   height: 22,
-                                                  child:
-                                                      CircularProgressIndicator(
+                                                  child: CircularProgressIndicator(
                                                     strokeWidth: 2.5,
                                                     valueColor:
                                                         AlwaysStoppedAnimation<
-                                                            Color>(
-                                                      Colors.white,
-                                                    ),
+                                                          Color
+                                                        >(Colors.white),
                                                   ),
                                                 )
                                               : const Text(
@@ -545,49 +649,57 @@ class _LoginViewState extends State<_LoginView> {
                                       ),
                                       const SizedBox(height: 18),
 
-                                      // Link para o novo fluxo de Cadastro Multi-Step
-                                      Center(
-                                        child: TextButton(
-                                          onPressed: isCarregando
-                                              ? null
-                                              : () {
-                                                  _limparSnackBarSeAberto();
-                                                  Navigator.of(context)
-                                                      .pushNamed(AppRoutes.register);
-                                                },
-                                          style: TextButton.styleFrom(
-                                            padding: const EdgeInsets.symmetric(
-                                              horizontal: 12,
-                                              vertical: 8,
-                                            ),
-                                            shape: RoundedRectangleBorder(
-                                              borderRadius:
-                                                  BorderRadius.circular(12),
-                                            ),
-                                          ),
-                                          child: const Text.rich(
-                                            TextSpan(
-                                              style: TextStyle(
-                                                fontSize: 14,
-                                                color: AppColors.textMuted,
-                                              ),
-                                              children: [
-                                                TextSpan(
-                                                  text: 'Não tem conta? ',
-                                                ),
-                                                TextSpan(
-                                                  text: 'Cadastre-se',
-                                                  style: TextStyle(
-                                                    fontWeight: FontWeight.bold,
-                                                    color: AppColors.primary,
+                                      // Cadastro disponível somente para cidadãos.
+                                      if (ProductScope.of(
+                                        context,
+                                      ).allowsRegistration)
+                                        Center(
+                                          child: TextButton(
+                                            onPressed: isCarregando
+                                                ? null
+                                                : () {
+                                                    _limparSnackBarSeAberto();
+                                                    Navigator.of(
+                                                      context,
+                                                    ).pushNamed(
+                                                      AppRoutes.register,
+                                                    );
+                                                  },
+                                            style: TextButton.styleFrom(
+                                              padding:
+                                                  const EdgeInsets.symmetric(
+                                                    horizontal: 12,
+                                                    vertical: 8,
                                                   ),
-                                                ),
-                                              ],
+                                              shape: RoundedRectangleBorder(
+                                                borderRadius:
+                                                    BorderRadius.circular(12),
+                                              ),
                                             ),
-                                            textAlign: TextAlign.center,
+                                            child: const Text.rich(
+                                              TextSpan(
+                                                style: TextStyle(
+                                                  fontSize: 14,
+                                                  color: AppColors.textMuted,
+                                                ),
+                                                children: [
+                                                  TextSpan(
+                                                    text: 'Não tem conta? ',
+                                                  ),
+                                                  TextSpan(
+                                                    text: 'Cadastre-se',
+                                                    style: TextStyle(
+                                                      fontWeight:
+                                                          FontWeight.bold,
+                                                      color: AppColors.primary,
+                                                    ),
+                                                  ),
+                                                ],
+                                              ),
+                                              textAlign: TextAlign.center,
+                                            ),
                                           ),
                                         ),
-                                      ),
                                     ],
                                   ),
                                 ),

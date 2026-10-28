@@ -1,12 +1,16 @@
 {
-    "name": "coleta_gps",
-    "short_name": "coleta_gps",
-    "start_url": ".",
+    "name": "Rota Limpa • Administração",
+    "short_name": "Rota Limpa",
+    "id": "/admin",
+    "start_url": "/#/admin",
+    "scope": "/",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
-    "orientation": "portrait-primary",
+    "background_color": "#F3F6FA",
+    "theme_color": "#06234B",
+    "description": "Plataforma de administração da coleta urbana de Belém.",
+    "orientation": "any",
+    "lang": "pt-BR",
+    "categories": ["business", "productivity", "utilities"],
     "prefer_related_applications": false,
     "icons": [
         {

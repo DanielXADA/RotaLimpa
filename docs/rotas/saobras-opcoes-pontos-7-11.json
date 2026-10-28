@@ -1,0 +1,35 @@
+{
+  "operacional": false,
+  "alternatives": [
+    {
+      "ponto": 7,
+      "atual": "Vila Cardoso de Brito",
+      "ajusteOSRMMetros": 40.5,
+      "opcaoLocal": {
+        "via": "Avenida Conselheiro Furtado",
+        "osmId": "344887353",
+        "distanciaDoOriginalMetros": 55.8,
+        "coordenadaIndicativa": [
+          -48.46627517767442,
+          -1.455900883629737
+        ]
+      },
+      "decisao": "Pendente: alternativa geométrica, não confirma o local de coleta nem acesso para caminhão"
+    },
+    {
+      "ponto": 11,
+      "atual": "Via sem nome",
+      "ajusteOSRMMetros": 30.2,
+      "opcaoLocal": {
+        "via": "Avenida José Bonifácio",
+        "osmId": "207073946",
+        "distanciaDoOriginalMetros": 33,
+        "coordenadaIndicativa": [
+          -48.46900351191314,
+          -1.4501923965809203
+        ]
+      },
+      "decisao": "Pendente: alternativa geométrica, não confirma o local de coleta nem acesso para caminhão"
+    }
+  ]
+}

@@ -1,95 +1,98 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-
-import '../../../../utils/app_colors.dart';
 import '../cubit/tracking_cubit.dart';
 import '../cubit/tracking_state.dart';
+import 'navigation_instruction.dart';
 
-class _StatusBannerData {
-  final bool foraDaRota;
-  final bool calculandoRotaReal;
-
-  const _StatusBannerData({
-    required this.foraDaRota,
-    required this.calculandoRotaReal,
-  });
-
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is _StatusBannerData &&
-          runtimeType == other.runtimeType &&
-          foraDaRota == other.foraDaRota &&
-          calculandoRotaReal == other.calculandoRotaReal;
-
-  @override
-  int get hashCode => Object.hash(foraDaRota, calculandoRotaReal);
-}
-
+/// Routine status stays in details; only navigation and warnings cover the map.
 class RouteStatusBanner extends StatelessWidget {
-  const RouteStatusBanner({super.key});
-
+  const RouteStatusBanner({super.key, required this.onOpenDrawer});
+  final VoidCallback onOpenDrawer;
   @override
-  Widget build(BuildContext context) {
-    return Positioned(
-      top: MediaQuery.of(context).padding.top + 92,
-      left: 16,
-      right: 16,
-      child: BlocSelector<TrackingCubit, TrackingState, _StatusBannerData>(
-        selector: (state) => _StatusBannerData(
-          foraDaRota: state.desvioDetectado,
-          calculandoRotaReal: state.calculandoRotaReal,
-        ),
-        builder: (context, data) {
-          final isDeviated = data.foraDaRota;
-          final isCalculating = data.calculandoRotaReal;
-
-          return Container(
-            padding: const EdgeInsets.symmetric(
-              horizontal: 14,
-              vertical: 10,
-            ),
-            decoration: BoxDecoration(
-              color: (isDeviated ? Colors.orange.shade100 : Colors.green.shade50)
-                  .withValues(alpha: .96),
-              borderRadius: BorderRadius.circular(18),
-              border: Border.all(
-                color: isDeviated ? Colors.orange : AppColors.primary,
-              ),
-            ),
-            child: Row(
+  Widget build(BuildContext context) => Positioned(
+    top: 0,
+    left: 12,
+    right: 12,
+    child: SafeArea(
+      bottom: false,
+      child: Padding(
+        padding: const EdgeInsets.only(top: 8),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Icon(
-                  isDeviated
-                      ? Icons.warning_amber_rounded
-                      : isCalculating
-                          ? Icons.sync
-                          : Icons.check_circle,
-                  color: isDeviated
-                      ? Colors.orange.shade900
-                      : AppColors.primary,
+                Expanded(
+                  child: Material(
+                    elevation: 3,
+                    borderRadius: BorderRadius.circular(16),
+                    clipBehavior: Clip.antiAlias,
+                    child: const NavigationInstruction(),
+                  ),
                 ),
                 const SizedBox(width: 8),
-                Expanded(
-                  child: Text(
-                    isDeviated
-                        ? 'Veículo fora da rota planejada'
-                        : isCalculating
-                            ? 'Calculando rota pelas ruas...'
-                            : 'Veículo dentro da rota planejada',
-                    style: TextStyle(
-                      fontWeight: FontWeight.bold,
-                      color: isDeviated
-                          ? Colors.orange.shade900
-                          : AppColors.primary,
+                Material(
+                  color: Colors.white,
+                  shape: const CircleBorder(),
+                  elevation: 3,
+                  child: IconButton(
+                    tooltip: 'Abrir menu',
+                    onPressed: onOpenDrawer,
+                    icon: const Icon(Icons.menu),
+                    constraints: const BoxConstraints(
+                      minWidth: 48,
+                      minHeight: 48,
                     ),
                   ),
                 ),
               ],
             ),
-          );
-        },
+            BlocBuilder<TrackingCubit, TrackingState>(
+              buildWhen: (a, b) =>
+                  a.desvioDetectado != b.desvioDetectado ||
+                  a.calculandoRotaReal != b.calculandoRotaReal,
+              builder: (context, state) {
+                if (!state.desvioDetectado && !state.calculandoRotaReal) {
+                  return const SizedBox.shrink();
+                }
+                return Container(
+                  margin: const EdgeInsets.only(top: 6),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 8,
+                  ),
+                  decoration: BoxDecoration(
+                    color: state.desvioDetectado
+                        ? const Color(0xffffe6ba)
+                        : Colors.white,
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Row(
+                    children: [
+                      Icon(
+                        state.desvioDetectado
+                            ? Icons.warning_amber_rounded
+                            : Icons.sync,
+                        size: 20,
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          state.desvioDetectado
+                              ? 'Fora do percurso • confira o trajeto'
+                              : 'Calculando percurso…',
+                          style: const TextStyle(fontWeight: FontWeight.w600),
+                        ),
+                      ),
+                    ],
+                  ),
+                );
+              },
+            ),
+          ],
+        ),
       ),
-    );
-  }
+    ),
+  );
 }

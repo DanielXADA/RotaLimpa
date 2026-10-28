@@ -48,10 +48,7 @@ class GeoRoutingService {
         fim.longitude,
       );
 
-      final passos = math.max(
-        1,
-        (distancia / intervaloMetros).ceil(),
-      );
+      final passos = math.max(1, (distancia / intervaloMetros).ceil());
 
       for (var passo = 0; passo < passos; passo++) {
         final fator = passo / passos;
@@ -157,10 +154,7 @@ class GeoRoutingService {
   }
 
   /// Gera rotas de teste baseadas nas coordenadas iniciais e no bairro.
-  List<LatLng> gerarRotaTestePorBairro(
-    LatLng base,
-    String bairro,
-  ) {
+  List<LatLng> gerarRotaTestePorBairro(LatLng base, String bairro) {
     final nome = bairro.toLowerCase();
 
     if (nome.contains('cidade')) {

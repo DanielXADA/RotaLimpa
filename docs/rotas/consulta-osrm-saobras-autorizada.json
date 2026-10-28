@@ -1,0 +1,10 @@
+{
+  "executada": true,
+  "data": "2026-10-04",
+  "destino": "https://routing.openstreetmap.de/routed-car/route/v1/driving/",
+  "pontosEnviados": 13,
+  "autorizacaoUsuario": "Autorizo enviar os 13 pontos de São Brás ao OSRM para calcular o percurso pelas ruas.",
+  "finalidade": "Proposta de percurso para revisão, sem substituir a rota ativa",
+  "resposta": "saobras-osrm-revisao-2026-10-04.json",
+  "bloqueioAnterior": "Resolvido mediante autorização explícita do usuário"
+}

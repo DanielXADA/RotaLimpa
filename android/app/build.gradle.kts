@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
@@ -10,6 +12,17 @@ plugins {
     // the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
 }
+
+val localProperties = Properties().apply {
+    val file = rootProject.file("local.properties")
+    if (file.exists()) file.inputStream().use(::load)
+}
+
+val mapsApiKey =
+    (project.findProperty("MAPS_API_KEY") as? String)
+        ?: localProperties.getProperty("MAPS_API_KEY")
+        ?: System.getenv("MAPS_API_KEY")
+        ?: error("Defina MAPS_API_KEY em android/local.properties, no Gradle ou no ambiente.")
 
 android {
     namespace = "com.example.coleta_gps"
@@ -35,7 +48,20 @@ android {
         versionCode = flutter.versionCode
         versionName = flutter.versionName
 
-        manifestPlaceholders["MAPS_API_KEY"] = (project.findProperty("MAPS_API_KEY") as? String) ?: "AIzaSyDedjeDsdM09l8AKSq2nzdVw6_2k66xxJU"
+        manifestPlaceholders["MAPS_API_KEY"] = mapsApiKey
+    }
+
+    flavorDimensions += "produto"
+    productFlavors {
+        create("legacy") { dimension = "produto" }
+        create("caminhao") {
+            dimension = "produto"
+            applicationId = "br.com.rotalimpa.caminhao"
+        }
+        create("cidadao") {
+            dimension = "produto"
+            applicationId = "br.com.rotalimpa.cidadao"
+        }
     }
 
     buildTypes {

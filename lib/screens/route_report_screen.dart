@@ -98,6 +98,17 @@ class RouteReportScreen extends StatelessWidget {
 
             const SizedBox(height: 24),
 
+            if (dados != null) ...[
+              SizedBox(
+                width: double.infinity,
+                child: OutlinedButton.icon(
+                  onPressed: () => Navigator.pop(context),
+                  icon: const Icon(Icons.map),
+                  label: const Text('Voltar ao mapa'),
+                ),
+              ),
+              const SizedBox(height: 12),
+            ],
             SizedBox(
               width: double.infinity,
               child: ElevatedButton.icon(

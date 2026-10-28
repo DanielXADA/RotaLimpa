@@ -1,13 +1,12 @@
 /// Classe responsável por gerenciar e expor as variáveis de ambiente
 /// injetadas via `--dart-define-from-file=.env` ou `--dart-define`.
 class Env {
-  Env._();
-
-  // Google Maps
-  static const String googleMapsApiKey = String.fromEnvironment(
-    'GOOGLE_MAPS_API_KEY',
-    defaultValue: 'AIzaSyDedjeDsdM09l8AKSq2nzdVw6_2k66xxJU',
+  static const cpfLoginEndpoint = String.fromEnvironment(
+    'CPF_LOGIN_ENDPOINT',
+    defaultValue:
+        'https://southamerica-east1-rota-limpa-gps.cloudfunctions.net/cpfLogin',
   );
+  Env._();
 
   // Firebase Web
   static const String firebaseApiKeyWeb = String.fromEnvironment(

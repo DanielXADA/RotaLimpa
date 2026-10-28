@@ -1,0 +1,606 @@
+{
+  "consultadoEm": "2026-10-04T11:24:15.3913363-03:00",
+  "perfilLigacao": "automóvel",
+  "aptoParaOperacao": false,
+  "trechos": [
+    {
+      "ordem": 1,
+      "rua": "Travessa Vileta",
+      "segmentos": 46,
+      "segmentosComSentidoCompativel": 46,
+      "distanciaMetros": 2099,
+      "problemas": []
+    },
+    {
+      "ordem": 2,
+      "rua": "Avenida João Paulo II",
+      "segmentos": 19,
+      "segmentosComSentidoCompativel": 19,
+      "distanciaMetros": 723,
+      "problemas": []
+    },
+    {
+      "ordem": 3,
+      "rua": "Avenida Ceará",
+      "segmentos": 2,
+      "segmentosComSentidoCompativel": 2,
+      "distanciaMetros": 85,
+      "problemas": []
+    },
+    {
+      "ordem": 4,
+      "rua": "Travessa Guerra Passos",
+      "segmentos": 1,
+      "segmentosComSentidoCompativel": 1,
+      "distanciaMetros": 161,
+      "problemas": []
+    },
+    {
+      "ordem": 5,
+      "rua": "Avenida Cipriano Santos",
+      "segmentos": 3,
+      "segmentosComSentidoCompativel": 3,
+      "distanciaMetros": 268,
+      "problemas": []
+    },
+    {
+      "ordem": 6,
+      "rua": "Travessa Francisco Monteiro",
+      "segmentos": 2,
+      "segmentosComSentidoCompativel": 2,
+      "distanciaMetros": 314,
+      "problemas": []
+    },
+    {
+      "ordem": 7,
+      "rua": "Rua Doutor Silva Rosado",
+      "segmentos": 2,
+      "segmentosComSentidoCompativel": 2,
+      "distanciaMetros": 135,
+      "problemas": []
+    },
+    {
+      "ordem": 8,
+      "rua": "Travessa Segunda de Queluz",
+      "segmentos": 3,
+      "segmentosComSentidoCompativel": 3,
+      "distanciaMetros": 317,
+      "problemas": []
+    }
+  ],
+  "continuidade": [
+    {
+      "entre": [
+        1,
+        2
+      ],
+      "metros": 0
+    },
+    {
+      "entre": [
+        2,
+        3
+      ],
+      "metros": 0
+    },
+    {
+      "entre": [
+        3,
+        4
+      ],
+      "metros": 0
+    },
+    {
+      "entre": [
+        4,
+        5
+      ],
+      "metros": 0
+    },
+    {
+      "entre": [
+        5,
+        6
+      ],
+      "metros": 0
+    },
+    {
+      "entre": [
+        6,
+        7
+      ],
+      "metros": 0
+    },
+    {
+      "entre": [
+        7,
+        8
+      ],
+      "metros": 0
+    }
+  ],
+  "distanciaBaseMetros": 4102,
+  "ligacao": {
+    "distanciaMetros": 1397.9,
+    "tempoMotorSegundos": 149.5,
+    "tempoColetaValidado": false,
+    "ajusteSaidaMetros": 0.05559746333005067,
+    "ajusteEntradaSaoBrasMetros": 15.68334215099872,
+    "ruas": [
+      {
+        "rua": "Avenida Cipriano Santos",
+        "distanciaMetros": 134.1
+      },
+      {
+        "rua": "Travessa Francisco Monteiro",
+        "distanciaMetros": 159.6
+      },
+      {
+        "rua": "Avenida Ceará",
+        "distanciaMetros": 681.5
+      },
+      {
+        "rua": "Avenida Governador José Malcher",
+        "distanciaMetros": 280.8
+      },
+      {
+        "rua": "Avenida José Bonifácio",
+        "distanciaMetros": 141.9
+      }
+    ]
+  },
+  "vias": [
+    {
+      "id": "993972992",
+      "rua": "Avenida Governador José Malcher",
+      "restricoes": {
+        "oneway": "yes"
+      }
+    },
+    {
+      "id": "993984122",
+      "rua": "Avenida José Bonifácio",
+      "restricoes": {
+        "oneway": "yes"
+      }
+    },
+    {
+      "id": "428833204",
+      "rua": "Avenida Cipriano Santos",
+      "restricoes": {
+        "oneway": "yes"
+      }
+    },
+    {
+      "id": "742452633",
+      "rua": "Avenida José Bonifácio",
+      "restricoes": {
+        "oneway": "yes"
+      }
+    },
+    {
+      "id": "439834641",
+      "rua": "Avenida José Bonifácio",
+      "restricoes": {
+        "oneway": "yes"
+      }
+    },
+    {
+      "id": "266005051",
+      "rua": "Avenida Ceará",
+      "restricoes": {
+        "oneway": "yes"
+      }
+    },
+    {
+      "id": "664871812",
+      "rua": "Avenida João Paulo II",
+      "restricoes": {
+        "oneway": "yes"
+      }
+    },
+    {
+      "id": "344887361",
+      "rua": "Avenida José Bonifácio",
+      "restricoes": {
+        "oneway": "yes"
+      }
+    },
+    {
+      "id": "355559259",
+      "rua": "Avenida Governador José Malcher",
+      "restricoes": {
+        "oneway": "yes"
+      }
+    },
+    {
+      "id": "361060425",
+      "rua": "Avenida José Bonifácio",
+      "restricoes": {
+        "oneway": "yes"
+      }
+    },
+    {
+      "id": "32922594",
+      "rua": "Travessa Francisco Monteiro",
+      "restricoes": {}
+    },
+    {
+      "id": "25171569",
+      "rua": "Avenida Governador José Malcher",
+      "restricoes": {
+        "oneway": "yes"
+      }
+    },
+    {
+      "id": "651988121",
+      "rua": "Avenida Governador José Malcher",
+      "restricoes": {
+        "oneway": "yes"
+      }
+    },
+    {
+      "id": "359919354",
+      "rua": "Avenida José Bonifácio",
+      "restricoes": {
+        "oneway": "yes"
+      }
+    },
+    {
+      "id": "1379006537",
+      "rua": "Travessa Vileta",
+      "restricoes": {
+        "oneway": "yes"
+      }
+    },
+    {
+      "id": "40532304",
+      "rua": "Travessa Francisco Monteiro",
+      "restricoes": {}
+    },
+    {
+      "id": "575598417",
+      "rua": "Travessa Vileta",
+      "restricoes": {
+        "oneway": "yes"
+      }
+    },
+    {
+      "id": "222091387",
+      "rua": "Travessa Vileta",
+      "restricoes": {
+        "oneway": "yes"
+      }
+    },
+    {
+      "id": "1355337003",
+      "rua": "Avenida Cipriano Santos",
+      "restricoes": {
+        "oneway": "yes"
+      }
+    },
+    {
+      "id": "32866092",
+      "rua": "Avenida Ceará",
+      "restricoes": {}
+    },
+    {
+      "id": "143173613",
+      "rua": "Avenida João Paulo II",
+      "restricoes": {
+        "oneway": "yes"
+      }
+    },
+    {
+      "id": "235369291",
+      "rua": "Travessa Vileta",
+      "restricoes": {
+        "oneway": "yes"
+      }
+    },
+    {
+      "id": "207232262",
+      "rua": "Travessa Guerra Passos",
+      "restricoes": {
+        "oneway": "yes"
+      }
+    },
+    {
+      "id": "354917976",
+      "rua": "Avenida Governador José Malcher",
+      "restricoes": {
+        "oneway": "yes"
+      }
+    },
+    {
+      "id": "361060452",
+      "rua": "Travessa Francisco Monteiro",
+      "restricoes": {}
+    },
+    {
+      "id": "355559253",
+      "rua": "Avenida Cipriano Santos",
+      "restricoes": {
+        "oneway": "yes"
+      }
+    },
+    {
+      "id": "742452635",
+      "rua": "Avenida José Bonifácio",
+      "restricoes": {
+        "oneway": "yes"
+      }
+    },
+    {
+      "id": "344930477",
+      "rua": "Avenida Ceará",
+      "restricoes": {}
+    },
+    {
+      "id": "40553951",
+      "rua": "Travessa Segunda de Queluz",
+      "restricoes": {}
+    },
+    {
+      "id": "32866096",
+      "rua": "Avenida João Paulo II",
+      "restricoes": {
+        "oneway": "yes"
+      }
+    },
+    {
+      "id": "40553946",
+      "rua": "Travessa Francisco Monteiro",
+      "restricoes": {}
+    },
+    {
+      "id": "207232264",
+      "rua": "Avenida Ceará",
+      "restricoes": {}
+    },
+    {
+      "id": "651978028",
+      "rua": "Avenida Ceará",
+      "restricoes": {
+        "oneway": "yes"
+      }
+    },
+    {
+      "id": "695496331",
+      "rua": "Avenida José Bonifácio",
+      "restricoes": {
+        "oneway": "yes"
+      }
+    },
+    {
+      "id": "143173614",
+      "rua": "Avenida João Paulo II",
+      "restricoes": {
+        "oneway": "yes"
+      }
+    },
+    {
+      "id": "344887351",
+      "rua": "Avenida Ceará",
+      "restricoes": {
+        "oneway": "yes"
+      }
+    },
+    {
+      "id": "222091386",
+      "rua": "Travessa Vileta",
+      "restricoes": {
+        "oneway": "yes"
+      }
+    },
+    {
+      "id": "361060420",
+      "rua": "Avenida Cipriano Santos",
+      "restricoes": {}
+    },
+    {
+      "id": "992802651",
+      "rua": "Avenida José Bonifácio",
+      "restricoes": {
+        "oneway": "yes"
+      }
+    },
+    {
+      "id": "992915224",
+      "rua": "Travessa Vileta",
+      "restricoes": {
+        "oneway": "yes"
+      }
+    },
+    {
+      "id": "207073967",
+      "rua": "Avenida José Bonifácio",
+      "restricoes": {
+        "oneway": "yes"
+      }
+    },
+    {
+      "id": "32866093",
+      "rua": "Avenida Cipriano Santos",
+      "restricoes": {
+        "oneway": "yes"
+      }
+    },
+    {
+      "id": "742452636",
+      "rua": "Avenida José Bonifácio",
+      "restricoes": {
+        "oneway": "yes"
+      }
+    },
+    {
+      "id": "344887357",
+      "rua": "Avenida José Bonifácio",
+      "restricoes": {
+        "oneway": "yes"
+      }
+    },
+    {
+      "id": "207073946",
+      "rua": "Avenida José Bonifácio",
+      "restricoes": {
+        "oneway": "yes"
+      }
+    },
+    {
+      "id": "536910327",
+      "rua": "Rua Doutor Silva Rosado",
+      "restricoes": {
+        "oneway": "no"
+      }
+    },
+    {
+      "id": "695496330",
+      "rua": "Avenida José Bonifácio",
+      "restricoes": {
+        "oneway": "yes"
+      }
+    },
+    {
+      "id": "361060450",
+      "rua": "Travessa Francisco Monteiro",
+      "restricoes": {}
+    },
+    {
+      "id": "651973562",
+      "rua": "Travessa Vileta",
+      "restricoes": {
+        "oneway": "yes"
+      }
+    },
+    {
+      "id": "361060451",
+      "rua": "Travessa Francisco Monteiro",
+      "restricoes": {}
+    },
+    {
+      "id": "695496332",
+      "rua": "Avenida José Bonifácio",
+      "restricoes": {
+        "oneway": "yes"
+      }
+    },
+    {
+      "id": "546119923",
+      "rua": "Avenida Ceará",
+      "restricoes": {
+        "oneway": "yes"
+      }
+    },
+    {
+      "id": "344930476",
+      "rua": "Avenida Ceará",
+      "restricoes": {}
+    },
+    {
+      "id": "355559251",
+      "rua": "Avenida Ceará",
+      "restricoes": {
+        "oneway": "yes"
+      }
+    },
+    {
+      "id": "355200992",
+      "rua": "Avenida José Bonifácio",
+      "restricoes": {
+        "oneway": "yes"
+      }
+    },
+    {
+      "id": "536910325",
+      "rua": "Travessa Francisco Monteiro",
+      "restricoes": {}
+    },
+    {
+      "id": "142656332",
+      "rua": "Avenida Cipriano Santos",
+      "restricoes": {
+        "oneway": "no"
+      }
+    },
+    {
+      "id": "355559252",
+      "rua": "Avenida Ceará",
+      "restricoes": {
+        "oneway": "yes"
+      }
+    },
+    {
+      "id": "428833207",
+      "rua": "Avenida Cipriano Santos",
+      "restricoes": {
+        "oneway": "yes"
+      }
+    },
+    {
+      "id": "1354556449",
+      "rua": "Travessa Francisco Monteiro",
+      "restricoes": {
+        "oneway": "yes"
+      }
+    }
+  ],
+  "restricoesConversaoParaRevisao": [
+    {
+      "tags": {
+        "restriction": "no_left_turn",
+        "type": "restriction"
+      },
+      "members": [
+        {
+          "type": "way",
+          "role": "from",
+          "ref": "993990501"
+        },
+        {
+          "type": "way",
+          "role": "to",
+          "ref": "575598417"
+        },
+        {
+          "type": "node",
+          "role": "via",
+          "ref": "492643863"
+        }
+      ],
+      "id": "13343085"
+    },
+    {
+      "tags": {
+        "restriction": "no_left_turn",
+        "type": "restriction"
+      },
+      "members": [
+        {
+          "type": "way",
+          "role": "from",
+          "ref": "145341875"
+        },
+        {
+          "type": "way",
+          "role": "to",
+          "ref": "992915224"
+        },
+        {
+          "type": "node",
+          "role": "via",
+          "ref": "492644112"
+        }
+      ],
+      "id": "13328297"
+    }
+  ],
+  "pendencias": [
+    "Medidas e peso máximo do Caminhão 05",
+    "Conferir restrições de conversão e exceções para coleta",
+    "Conferir sinalização e obras em campo",
+    "Confirmar entrada de São Brás: ponto cadastrado afastado da via",
+    "Referência não comprova cobertura integral dos bairros",
+    "Confirmar divisão dos trechos por bairro e pontos de coleta"
+  ]
+}

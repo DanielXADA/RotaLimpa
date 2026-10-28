@@ -20,6 +20,8 @@ class TrackingState extends Equatable {
   final double distanciaTotalMetros;
   final bool desvioDetectado;
   final int pingsOfflinePendentes;
+  final bool isSyncing;
+  final String? syncErrorMessage;
   final String? errorMessage;
 
   // Dados da Rota e Telemetria
@@ -29,7 +31,12 @@ class TrackingState extends Equatable {
   final double progresso;
   final bool calculandoRotaReal;
   final bool isSimulando;
+  final bool isPercursoTeste;
   final bool isFinalizando;
+  final bool sessaoRecuperada;
+  final bool finalizacaoPendente;
+  final bool autorizacaoRevogada;
+  final bool iniciando;
   final int pontosGpsRegistrados;
   final DateTime? inicioRota;
   final DateTime? fimRota;
@@ -37,6 +44,7 @@ class TrackingState extends Equatable {
   // Metadados da Operação
   final String bairro;
   final String motorista;
+  final String motoristaEmail;
   final String veiculo;
   final String turno;
   final String tempoEstimado;
@@ -54,6 +62,8 @@ class TrackingState extends Equatable {
     this.distanciaTotalMetros = 0.0,
     this.desvioDetectado = false,
     this.pingsOfflinePendentes = 0,
+    this.isSyncing = false,
+    this.syncErrorMessage,
     this.errorMessage,
     this.rotaDetalhada = const [],
     this.pontosConcluidos = const [],
@@ -61,12 +71,18 @@ class TrackingState extends Equatable {
     this.progresso = 0.0,
     this.calculandoRotaReal = false,
     this.isSimulando = false,
+    this.isPercursoTeste = false,
     this.isFinalizando = false,
+    this.sessaoRecuperada = false,
+    this.finalizacaoPendente = false,
+    this.autorizacaoRevogada = false,
+    this.iniciando = false,
     this.pontosGpsRegistrados = 0,
     this.inicioRota,
     this.fimRota,
     this.bairro = 'Centro',
     this.motorista = 'Motorista',
+    this.motoristaEmail = '',
     this.veiculo = 'Caminhão',
     this.turno = 'Turno',
     this.tempoEstimado = '2h30min',
@@ -113,6 +129,9 @@ class TrackingState extends Equatable {
     double? distanciaTotalMetros,
     bool? desvioDetectado,
     int? pingsOfflinePendentes,
+    bool? isSyncing,
+    String? syncErrorMessage,
+    bool clearSyncError = false,
     String? errorMessage,
     List<LatLng>? rotaDetalhada,
     List<bool>? pontosConcluidos,
@@ -120,12 +139,19 @@ class TrackingState extends Equatable {
     double? progresso,
     bool? calculandoRotaReal,
     bool? isSimulando,
+    bool? isPercursoTeste,
+    bool limparFimRota = false,
     bool? isFinalizando,
+    bool? sessaoRecuperada,
+    bool? finalizacaoPendente,
+    bool? autorizacaoRevogada,
+    bool? iniciando,
     int? pontosGpsRegistrados,
     DateTime? inicioRota,
     DateTime? fimRota,
     String? bairro,
     String? motorista,
+    String? motoristaEmail,
     String? veiculo,
     String? turno,
     String? tempoEstimado,
@@ -142,21 +168,29 @@ class TrackingState extends Equatable {
       desvioDetectado: desvioDetectado ?? this.desvioDetectado,
       pingsOfflinePendentes:
           pingsOfflinePendentes ?? this.pingsOfflinePendentes,
+      isSyncing: isSyncing ?? this.isSyncing,
+      syncErrorMessage: clearSyncError
+          ? null
+          : syncErrorMessage ?? this.syncErrorMessage,
       errorMessage: errorMessage,
       rotaDetalhada: rotaDetalhada ?? this.rotaDetalhada,
       pontosConcluidos: pontosConcluidos ?? this.pontosConcluidos,
-      ultimoIndiceValidado:
-          ultimoIndiceValidado ?? this.ultimoIndiceValidado,
+      ultimoIndiceValidado: ultimoIndiceValidado ?? this.ultimoIndiceValidado,
       progresso: progresso ?? this.progresso,
       calculandoRotaReal: calculandoRotaReal ?? this.calculandoRotaReal,
       isSimulando: isSimulando ?? this.isSimulando,
+      isPercursoTeste: isPercursoTeste ?? this.isPercursoTeste,
       isFinalizando: isFinalizando ?? this.isFinalizando,
-      pontosGpsRegistrados:
-          pontosGpsRegistrados ?? this.pontosGpsRegistrados,
+      sessaoRecuperada: sessaoRecuperada ?? this.sessaoRecuperada,
+      finalizacaoPendente: finalizacaoPendente ?? this.finalizacaoPendente,
+      autorizacaoRevogada: autorizacaoRevogada ?? this.autorizacaoRevogada,
+      iniciando: iniciando ?? this.iniciando,
+      pontosGpsRegistrados: pontosGpsRegistrados ?? this.pontosGpsRegistrados,
       inicioRota: inicioRota ?? this.inicioRota,
-      fimRota: fimRota ?? this.fimRota,
+      fimRota: limparFimRota ? null : fimRota ?? this.fimRota,
       bairro: bairro ?? this.bairro,
       motorista: motorista ?? this.motorista,
+      motoristaEmail: motoristaEmail ?? this.motoristaEmail,
       veiculo: veiculo ?? this.veiculo,
       turno: turno ?? this.turno,
       tempoEstimado: tempoEstimado ?? this.tempoEstimado,
@@ -167,31 +201,39 @@ class TrackingState extends Equatable {
 
   @override
   List<Object?> get props => [
-        status,
-        posicaoAtual,
-        posicaoAnterior,
-        speed,
-        heading,
-        distanciaTotalMetros,
-        desvioDetectado,
-        pingsOfflinePendentes,
-        errorMessage,
-        rotaDetalhada,
-        pontosConcluidos,
-        ultimoIndiceValidado,
-        progresso,
-        calculandoRotaReal,
-        isSimulando,
-        isFinalizando,
-        pontosGpsRegistrados,
-        inicioRota,
-        fimRota,
-        bairro,
-        motorista,
-        veiculo,
-        turno,
-        tempoEstimado,
-        rotaId,
-        cameraFollowTick,
-      ];
+    status,
+    posicaoAtual,
+    posicaoAnterior,
+    speed,
+    heading,
+    distanciaTotalMetros,
+    desvioDetectado,
+    pingsOfflinePendentes,
+    isSyncing,
+    syncErrorMessage,
+    errorMessage,
+    rotaDetalhada,
+    pontosConcluidos,
+    ultimoIndiceValidado,
+    progresso,
+    calculandoRotaReal,
+    isSimulando,
+    isPercursoTeste,
+    isFinalizando,
+    sessaoRecuperada,
+    finalizacaoPendente,
+    autorizacaoRevogada,
+    iniciando,
+    pontosGpsRegistrados,
+    inicioRota,
+    fimRota,
+    bairro,
+    motorista,
+    motoristaEmail,
+    veiculo,
+    turno,
+    tempoEstimado,
+    rotaId,
+    cameraFollowTick,
+  ];
 }

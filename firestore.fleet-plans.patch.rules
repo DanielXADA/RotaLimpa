@@ -1,0 +1,51 @@
+    // Immutable administrative snapshots; never assignments or live tracking.
+    function fleetPlanAdmin() {
+      return request.auth != null && request.auth.token.admin == true;
+    }
+    function fleetPlanRecentAdmin() {
+      return fleetPlanAdmin() && request.auth.token.auth_time is int
+        && request.time.toMillis() / 1000 - request.auth.token.auth_time < 300
+        && request.time.toMillis() / 1000 >= request.auth.token.auth_time;
+    }
+    match /planos_frota/{planId} {
+      allow read: if fleetPlanAdmin();
+      allow create: if fleetPlanRecentAdmin()
+        && request.resource.data.keys().hasOnly(['nome', 'versao', 'status', 'bairros', 'objetivo', 'estrategia', 'setores', 'quantidadeEtapas', 'trechosObrigatorios', 'metros', 'metrosDeslocamento', 'maiorPercursoMetros', 'autorUid', 'criadoEm'])
+        && request.resource.data.nome is string
+        && request.resource.data.nome.size() > 0 && request.resource.data.nome.size() <= 100
+        && request.resource.data.versao == 1
+        && request.resource.data.status == 'Rascunho'
+        && request.resource.data.autorUid == request.auth.uid
+        && request.resource.data.criadoEm == request.time
+        && request.resource.data.bairros is list
+        && request.resource.data.bairros.size() > 0 && request.resource.data.bairros.size() <= 3
+        && request.resource.data.objetivo in ['balanceJourneys', 'reduceFleetDistance']
+        && request.resource.data.estrategia is string
+        && request.resource.data.setores is list
+        && request.resource.data.setores.size() > 0 && request.resource.data.setores.size() <= 6
+        && request.resource.data.quantidadeEtapas is int
+        && request.resource.data.quantidadeEtapas > 0 && request.resource.data.quantidadeEtapas <= 360
+        && request.resource.data.trechosObrigatorios is list
+        && request.resource.data.trechosObrigatorios.size() > 0
+        && request.resource.data.metros is number && request.resource.data.metros > 0
+        && request.resource.data.metrosDeslocamento is number && request.resource.data.metrosDeslocamento >= 0
+        && request.resource.data.metrosDeslocamento <= request.resource.data.metros
+        && request.resource.data.maiorPercursoMetros is number && request.resource.data.maiorPercursoMetros > 0;
+      allow update, delete: if false;
+      match /etapas/{stageId} {
+        allow read: if fleetPlanAdmin();
+        allow create: if fleetPlanRecentAdmin()
+          && request.resource.data.keys().hasOnly(['bairro', 'trechosInacessiveis', 'pontosAlternativos', 'trechosSugeridos', 'ruasSugeridas', 'tempoEstimado', 'pontos', 'ruasVizinhas', 'catalogoConferido', 'somenteTeste', 'liberadoOperacao', 'setor', 'ordem'])
+          && !exists(/databases/$(database)/documents/planos_frota/$(planId))
+          && getAfter(/databases/$(database)/documents/planos_frota/$(planId)).data.autorUid == request.auth.uid
+          && getAfter(/databases/$(database)/documents/planos_frota/$(planId)).data.status == 'Rascunho'
+          && request.resource.data.setor is int && request.resource.data.setor >= 1 && request.resource.data.setor <= 6
+          && request.resource.data.ordem is int && request.resource.data.ordem >= 1 && request.resource.data.ordem <= 60
+          && request.resource.data.somenteTeste == true
+          && request.resource.data.liberadoOperacao == false
+          && request.resource.data.catalogoConferido == false
+          && request.resource.data.pontos is list
+          && request.resource.data.pontos.size() >= 2 && request.resource.data.pontos.size() <= 400;
+        allow update, delete: if false;
+      }
+    }

@@ -6,8 +6,8 @@ import '../models/route_history_model.dart';
 class RouteHistoryService {
   RouteHistoryService();
 
-  final FirebaseFirestore _firestore = FirebaseFirestore.instance;
-  final FirebaseAuth _auth = FirebaseAuth.instance;
+  late final FirebaseFirestore _firestore = FirebaseFirestore.instance;
+  late final FirebaseAuth _auth = FirebaseAuth.instance;
 
   CollectionReference<Map<String, dynamic>> get _historicoCollection {
     final usuario = _auth.currentUser;
@@ -30,10 +30,7 @@ class RouteHistoryService {
     return snapshot.docs.map((doc) {
       final dados = doc.data();
 
-      return RouteHistoryModel.fromMap({
-        ...dados,
-        'id': doc.id,
-      });
+      return RouteHistoryModel.fromMap({...dados, 'id': doc.id});
     }).toList();
   }
 

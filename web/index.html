@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html>
+<html lang="pt-BR">
 <head>
   <base href="$FLUTTER_BASE_HREF">
 
@@ -10,20 +10,77 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
-  <meta name="apple-mobile-web-app-title" content="coleta_gps">
+  <meta name="apple-mobile-web-app-title" content="Rota Limpa Administração">
 
   <link rel="apple-touch-icon" href="icons/Icon-192.png">
   <link rel="icon" type="image/png" href="favicon.png">
 
-  <title>coleta_gps</title>
+  <title>Rota Limpa • Administração</title>
 
   <link rel="manifest" href="manifest.json">
 
+  <script>
+    (function () {
+      var installPrompt = null;
+      var updateAvailable = false;
+
+      window.rotaLimpaPwaIsOnline = function () {
+        return navigator.onLine;
+      };
+      window.rotaLimpaPwaCanInstall = function () {
+        return installPrompt !== null;
+      };
+      window.rotaLimpaPwaIsInstalled = function () {
+        return window.matchMedia('(display-mode: standalone)').matches ||
+          window.navigator.standalone === true;
+      };
+      window.rotaLimpaPwaHasUpdate = function () {
+        return updateAvailable;
+      };
+      window.rotaLimpaPwaInstall = async function () {
+        if (!installPrompt) return false;
+        var prompt = installPrompt;
+        installPrompt = null;
+        await prompt.prompt();
+        var choice = await prompt.userChoice;
+        return choice && choice.outcome === 'accepted';
+      };
+      window.rotaLimpaPwaReload = function () {
+        window.location.reload();
+      };
+
+      window.addEventListener('beforeinstallprompt', function (event) {
+        event.preventDefault();
+        installPrompt = event;
+      });
+      window.addEventListener('appinstalled', function () {
+        installPrompt = null;
+      });
+
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.ready.then(function (registration) {
+          registration.addEventListener('updatefound', function () {
+            var worker = registration.installing;
+            if (!worker) return;
+            worker.addEventListener('statechange', function () {
+              if (worker.state === 'installed' && navigator.serviceWorker.controller) {
+                updateAvailable = true;
+              }
+            });
+          });
+          registration.update().catch(function () {});
+        });
+      }
+    })();
+  </script>
+
   <script
-    src="https://maps.googleapis.com/maps/api/js?key=AIzaSyCdtzAe8pDKjBJ73jbu5Sd4_02nWuh1m5c&v=weekly"
+    src="https://maps.googleapis.com/maps/api/js?key=AIzaSyCdtzAe8pDKjBJ73jbu5Sd4_02nWuh1m5c&v=weekly&loading=async"
     async>
   </script>
 </head>
+
+<body>
 
   <script>
     window.rotaLimpaCalcularRota = function(pontosJson) {

@@ -1,0 +1,375 @@
+{
+  "data": "2026-10-04",
+  "fonte": "routing.openstreetmap.de / OSRM",
+  "perfil": "automóvel",
+  "ordemPontos": "Mantida",
+  "operacional": false,
+  "publicadoNoFirebase": false,
+  "distanciaRetasMetros": 2163,
+  "distanciaPelasRuasMetros": 7619.5,
+  "proporcao": 3.52,
+  "pontosGeometria": 230,
+  "ajustes": [
+    {
+      "ponto": 1,
+      "via": "Avenida José Bonifácio",
+      "ajusteMetros": 15.7,
+      "original": [
+        -48.46895,
+        -1.44708
+      ],
+      "ajustado": [
+        -48.469091,
+        -1.447085
+      ],
+      "revisar": false
+    },
+    {
+      "ponto": 2,
+      "via": "Avenida Governador José Malcher",
+      "ajusteMetros": 17.3,
+      "original": [
+        -48.4687,
+        -1.4482
+      ],
+      "ajustado": [
+        -48.468694,
+        -1.448356
+      ],
+      "revisar": false
+    },
+    {
+      "ponto": 3,
+      "via": "Alameda 131",
+      "ajusteMetros": 26.5,
+      "original": [
+        -48.4681,
+        -1.4493
+      ],
+      "ajustado": [
+        -48.468094,
+        -1.44954
+      ],
+      "revisar": false
+    },
+    {
+      "ponto": 4,
+      "via": "Rua Farias de Brito",
+      "ajusteMetros": 4.3,
+      "original": [
+        -48.46787,
+        -1.45191
+      ],
+      "ajustado": [
+        -48.467832,
+        -1.451915
+      ],
+      "revisar": false
+    },
+    {
+      "ponto": 5,
+      "via": "Rua Doutor Américo Santa Rosa",
+      "ajusteMetros": 4.5,
+      "original": [
+        -48.4672,
+        -1.453
+      ],
+      "ajustado": [
+        -48.467194,
+        -1.45296
+      ],
+      "revisar": false
+    },
+    {
+      "ponto": 6,
+      "via": "Travessa Barão de Mamoré",
+      "ajusteMetros": 0.8,
+      "original": [
+        -48.46571,
+        -1.4563
+      ],
+      "ajustado": [
+        -48.465703,
+        -1.4563
+      ],
+      "revisar": false
+    },
+    {
+      "ponto": 7,
+      "via": "Vila Cardoso de Brito",
+      "ajusteMetros": 40.5,
+      "original": [
+        -48.4663,
+        -1.4554
+      ],
+      "ajustado": [
+        -48.466663,
+        -1.455422
+      ],
+      "revisar": true
+    },
+    {
+      "ponto": 8,
+      "via": "Avenida Gentil Bittencourt",
+      "ajusteMetros": 23,
+      "original": [
+        -48.4671,
+        -1.4542
+      ],
+      "ajustado": [
+        -48.467092,
+        -1.454408
+      ],
+      "revisar": false
+    },
+    {
+      "ponto": 9,
+      "via": "Rua Deodoro de Mendonça",
+      "ajusteMetros": 24.1,
+      "original": [
+        -48.468,
+        -1.4528
+      ],
+      "ajustado": [
+        -48.467804,
+        -1.452892
+      ],
+      "revisar": false
+    },
+    {
+      "ponto": 10,
+      "via": "Avenida José Bonifácio",
+      "ajusteMetros": 18.3,
+      "original": [
+        -48.4688,
+        -1.4515
+      ],
+      "ajustado": [
+        -48.468964,
+        -1.451502
+      ],
+      "revisar": false
+    },
+    {
+      "ponto": 11,
+      "via": "Via sem nome",
+      "ajusteMetros": 30.2,
+      "original": [
+        -48.4693,
+        -1.4502
+      ],
+      "ajustado": [
+        -48.469112,
+        -1.450397
+      ],
+      "revisar": true
+    },
+    {
+      "ponto": 12,
+      "via": "Avenida José Bonifácio",
+      "ajusteMetros": 7.1,
+      "original": [
+        -48.4691,
+        -1.4489
+      ],
+      "ajustado": [
+        -48.469036,
+        -1.448898
+      ],
+      "revisar": false
+    },
+    {
+      "ponto": 13,
+      "via": "Avenida José Bonifácio",
+      "ajusteMetros": 18.7,
+      "original": [
+        -48.4689,
+        -1.4478
+      ],
+      "ajustado": [
+        -48.469068,
+        -1.447806
+      ],
+      "revisar": false
+    }
+  ],
+  "trechos": [
+    {
+      "entrePontos": [
+        1,
+        2
+      ],
+      "distanciaMetros": 536.7,
+      "resumo": "Travessa da Feb, Passagem Monte Cristo",
+      "vias": [
+        "Avenida José Bonifácio",
+        "Avenida Rômulo Maiorana",
+        "Travessa da Feb",
+        "Passagem Monte Cristo",
+        "Avenida Governador José Malcher"
+      ]
+    },
+    {
+      "entrePontos": [
+        2,
+        3
+      ],
+      "distanciaMetros": 779.9,
+      "resumo": "Travessa da Feb, Passagem Monte Cristo",
+      "vias": [
+        "Avenida Governador José Malcher",
+        "Avenida José Bonifácio",
+        "Avenida Rômulo Maiorana",
+        "Travessa da Feb",
+        "Passagem Monte Cristo",
+        "Praça da Leitura",
+        "Alameda 131"
+      ]
+    },
+    {
+      "entrePontos": [
+        3,
+        4
+      ],
+      "distanciaMetros": 839.9,
+      "resumo": "Alameda 151, Rua Floriano Peixoto",
+      "vias": [
+        "Alameda 131",
+        "Avenida José Bonifácio",
+        "Alameda 151",
+        "Praça da Leitura",
+        "Avenida Cipriano Santos",
+        "Rua Floriano Peixoto",
+        "Rua Deodoro de Mendonça",
+        "Rua Farias de Brito"
+      ]
+    },
+    {
+      "entrePontos": [
+        4,
+        5
+      ],
+      "distanciaMetros": 240.2,
+      "resumo": "Rua Farias de Brito, Rua Deodoro de Mendonça",
+      "vias": [
+        "Rua Farias de Brito",
+        "Rua Deodoro de Mendonça",
+        "Rua Doutor Américo Santa Rosa"
+      ]
+    },
+    {
+      "entrePontos": [
+        5,
+        6
+      ],
+      "distanciaMetros": 594,
+      "resumo": "Rua Doutor Américo Santa Rosa, Travessa Barão de Mamoré",
+      "vias": [
+        "Rua Doutor Américo Santa Rosa",
+        "Passagem Santo Antônio",
+        "Avenida Gentil Bittencourt",
+        "Travessa Barão de Mamoré"
+      ]
+    },
+    {
+      "entrePontos": [
+        6,
+        7
+      ],
+      "distanciaMetros": 1037.9,
+      "resumo": "Rua dos Mundurucus, Passagem Marcílio Dias",
+      "vias": [
+        "Travessa Barão de Mamoré",
+        "Rua dos Mundurucus",
+        "Passagem Marcílio Dias",
+        "Avenida Conselheiro Furtado",
+        "Vila Cardoso de Brito"
+      ]
+    },
+    {
+      "entrePontos": [
+        7,
+        8
+      ],
+      "distanciaMetros": 1098.8,
+      "resumo": "Vila Cardoso de Brito, Avenida Gentil Bittencourt",
+      "vias": [
+        "Vila Cardoso de Brito",
+        "Avenida Conselheiro Furtado",
+        "Avenida José Bonifácio",
+        "Avenida Gentil Bittencourt"
+      ]
+    },
+    {
+      "entrePontos": [
+        8,
+        9
+      ],
+      "distanciaMetros": 1297.9,
+      "resumo": "Avenida José Bonifácio, Rua Deodoro de Mendonça",
+      "vias": [
+        "Avenida Gentil Bittencourt",
+        "Avenida José Bonifácio",
+        "Avenida Almirante Barroso",
+        "Avenida Cipriano Santos",
+        "Rua Floriano Peixoto",
+        "Rua Deodoro de Mendonça"
+      ]
+    },
+    {
+      "entrePontos": [
+        9,
+        10
+      ],
+      "distanciaMetros": 601.5,
+      "resumo": "Rua Deodoro de Mendonça, Avenida José Bonifácio",
+      "vias": [
+        "Rua Deodoro de Mendonça",
+        "Avenida Gentil Bittencourt",
+        "Avenida José Bonifácio"
+      ]
+    },
+    {
+      "entrePontos": [
+        10,
+        11
+      ],
+      "distanciaMetros": 293.5,
+      "resumo": "Avenida José Bonifácio",
+      "vias": [
+        "Avenida José Bonifácio",
+        "Via sem nome"
+      ]
+    },
+    {
+      "entrePontos": [
+        11,
+        12
+      ],
+      "distanciaMetros": 178.4,
+      "resumo": "Avenida José Bonifácio",
+      "vias": [
+        "Via sem nome",
+        "Avenida José Bonifácio"
+      ]
+    },
+    {
+      "entrePontos": [
+        12,
+        13
+      ],
+      "distanciaMetros": 120.8,
+      "resumo": "Avenida José Bonifácio",
+      "vias": [
+        "Avenida José Bonifácio"
+      ]
+    }
+  ],
+  "pendencias": [
+    "Confirmar se os 13 pontos são pontos reais de coleta ou apenas desenho de teste",
+    "Revisar pontos 7 e 11, ajustados em mais de 30 metros",
+    "Conferir alamedas, passagens, vilas e condições de acesso para caminhão",
+    "Conferir medidas, peso, manobras e sinalização",
+    "Planejar nova versão do percurso sem invalidar operação em andamento"
+  ]
+}

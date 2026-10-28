@@ -36,10 +36,19 @@ class TelemetryPoint extends Equatable {
       speed: (map['speed'] as num?)?.toDouble() ?? 0.0,
       heading: (map['heading'] as num?)?.toDouble() ?? 0.0,
       accuracy: (map['accuracy'] as num?)?.toDouble() ?? 0.0,
-      timestamp: DateTime.tryParse(map['timestamp'] as String? ?? '') ?? DateTime.now(),
+      timestamp:
+          DateTime.tryParse(map['timestamp'] as String? ?? '') ??
+          DateTime.now(),
     );
   }
 
   @override
-  List<Object?> get props => [latitude, longitude, speed, heading, accuracy, timestamp];
+  List<Object?> get props => [
+    latitude,
+    longitude,
+    speed,
+    heading,
+    accuracy,
+    timestamp,
+  ];
 }

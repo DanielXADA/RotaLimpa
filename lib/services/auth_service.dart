@@ -1,5 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'cpf_login_client.dart';
 
 /// Exceção de autenticação com mensagem humanizada pronta para exibição ao usuário.
 class AuthException implements Exception {
@@ -17,11 +18,9 @@ class AuthService {
   final FirebaseAuth? _customAuth;
   final FirebaseFirestore? _customFirestore;
 
-  AuthService({
-    FirebaseAuth? auth,
-    FirebaseFirestore? firestore,
-  })  : _customAuth = auth,
-        _customFirestore = firestore;
+  AuthService({FirebaseAuth? auth, FirebaseFirestore? firestore})
+    : _customAuth = auth,
+      _customFirestore = firestore;
 
   FirebaseAuth get _auth => _customAuth ?? FirebaseAuth.instance;
   FirebaseFirestore get _firestore =>
@@ -32,27 +31,26 @@ class AuthService {
   Stream<User?> get authStateChanges => _auth.authStateChanges();
 
   /// Autentica um usuário existente com e-mail e senha.
-  Future<User?> login({
-    required String email,
-    required String senha,
-  }) async {
+  Future<User?> login({required String email, required String senha}) async {
     try {
+      if (!email.contains('@')) {
+        final token = await CpfLoginClient().authenticate(email, senha);
+        return (await _auth.signInWithCustomToken(token)).user;
+      }
       final credencial = await _auth.signInWithEmailAndPassword(
         email: email.trim(),
-        password: senha.trim(),
+        password: senha,
       );
       return credencial.user;
     } on FirebaseAuthException {
       rethrow;
     } catch (e) {
       if (e is AuthException) rethrow;
-      throw AuthException(
-        'Erro inesperado ao realizar login: $e',
-      );
+      throw AuthException('Erro inesperado ao realizar login: $e');
     }
   }
 
-  /// Cadastra um novo motorista no Firebase Auth e registra perfil no Firestore.
+  /// Cadastra um novo cidadão no Firebase Auth e registra perfil no Firestore.
   Future<User?> cadastrar({
     required String email,
     required String senha,
@@ -60,7 +58,7 @@ class AuthService {
     try {
       final credencial = await _auth.createUserWithEmailAndPassword(
         email: email.trim(),
-        password: senha.trim(),
+        password: senha,
       );
 
       final usuario = credencial.user;
@@ -74,7 +72,7 @@ class AuthService {
       await _firestore.collection('usuarios').doc(usuario.uid).set({
         'uid': usuario.uid,
         'email': usuario.email,
-        'tipo': 'motorista',
+        'tipo': 'cidadao',
         'rotaAtualId': null,
         'criadoEm': FieldValue.serverTimestamp(),
       });
@@ -84,9 +82,7 @@ class AuthService {
       rethrow;
     } catch (e) {
       if (e is AuthException) rethrow;
-      throw AuthException(
-        'Erro inesperado ao cadastrar usuário: $e',
-      );
+      throw AuthException('Erro inesperado ao cadastrar usuário: $e');
     }
   }
 

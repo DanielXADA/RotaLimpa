@@ -1,0 +1,10 @@
+import {initializeApp} from 'firebase-admin/app';
+import {getAuth} from 'firebase-admin/auth';
+import {getFirestore} from 'firebase-admin/firestore';
+process.env.FIRESTORE_EMULATOR_HOST='127.0.0.1:8085';
+process.env.FIREBASE_AUTH_EMULATOR_HOST='127.0.0.1:9095';
+initializeApp({projectId:'demo-rotalimpa-security'});
+await getAuth().createUser({uid:'offline-validation-driver',email:'offline-validation@example.com',password:'SomenteTesteLocal123'});
+await getFirestore().doc('usuarios/offline-validation-driver').set({tipo:'motorista',email:'offline-validation@example.com'});
+await getFirestore().doc('rotas/offline-validation-route').set({emailMotorista:'offline-validation@example.com',veiculo:'Veículo de teste'});
+console.log('Fixtures de teste criadas SOMENTE nos emuladores locais.');

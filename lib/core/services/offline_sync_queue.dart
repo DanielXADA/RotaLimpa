@@ -57,7 +57,7 @@ abstract class IOfflineSyncQueue {
   Future<void> enqueue(OfflinePing ping);
 
   /// Recupera todos os pings pendentes.
-  Future<List<OfflinePing>> getPendingPings();
+  Future<List<OfflinePing>> getPendingPings({int? limit});
 
   /// Remove da fila os pings sincronizados com sucesso.
   Future<void> removePings(List<String> pingIds);
@@ -80,8 +80,8 @@ class InMemoryOfflineSyncQueue implements IOfflineSyncQueue {
   }
 
   @override
-  Future<List<OfflinePing>> getPendingPings() async {
-    return List.unmodifiable(_queue);
+  Future<List<OfflinePing>> getPendingPings({int? limit}) async {
+    return List.unmodifiable(limit == null ? _queue : _queue.take(limit));
   }
 
   @override

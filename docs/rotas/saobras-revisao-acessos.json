@@ -1,0 +1,2202 @@
+{
+  "data": "2026-10-04",
+  "operacional": false,
+  "fonte": "Resposta OSRM autorizada e cópia local OSM",
+  "metodo": "Correspondência geométrica de segmentos com tolerância 1,5 m; projeções nas extremidades permitem pontos ajustados no meio da via",
+  "segmentos": [
+    {
+      "segmento": 1,
+      "status": "matched",
+      "vias": [
+        "695496330"
+      ]
+    },
+    {
+      "segmento": 2,
+      "status": "matched",
+      "vias": [
+        "207073948"
+      ]
+    },
+    {
+      "segmento": 3,
+      "status": "matched",
+      "vias": [
+        "207073948"
+      ]
+    },
+    {
+      "segmento": 4,
+      "status": "matched",
+      "vias": [
+        "207073948"
+      ]
+    },
+    {
+      "segmento": 5,
+      "status": "matched",
+      "vias": [
+        "207073948"
+      ]
+    },
+    {
+      "segmento": 6,
+      "status": "matched",
+      "vias": [
+        "274467575"
+      ]
+    },
+    {
+      "segmento": 7,
+      "status": "matched",
+      "vias": [
+        "265734072"
+      ]
+    },
+    {
+      "segmento": 8,
+      "status": "matched",
+      "vias": [
+        "651988121"
+      ]
+    },
+    {
+      "segmento": 9,
+      "status": "matched",
+      "vias": [
+        "651988121"
+      ]
+    },
+    {
+      "segmento": 10,
+      "status": "matched",
+      "vias": [
+        "651988121"
+      ]
+    },
+    {
+      "segmento": 11,
+      "status": "matched",
+      "vias": [
+        "651988121"
+      ]
+    },
+    {
+      "segmento": 12,
+      "status": "matched",
+      "vias": [
+        "651988121"
+      ]
+    },
+    {
+      "segmento": 13,
+      "status": "matched",
+      "vias": [
+        "695496330"
+      ]
+    },
+    {
+      "segmento": 14,
+      "status": "matched",
+      "vias": [
+        "207073948"
+      ]
+    },
+    {
+      "segmento": 15,
+      "status": "matched",
+      "vias": [
+        "207073948"
+      ]
+    },
+    {
+      "segmento": 16,
+      "status": "matched",
+      "vias": [
+        "207073948"
+      ]
+    },
+    {
+      "segmento": 17,
+      "status": "matched",
+      "vias": [
+        "207073948"
+      ]
+    },
+    {
+      "segmento": 18,
+      "status": "matched",
+      "vias": [
+        "274467575"
+      ]
+    },
+    {
+      "segmento": 19,
+      "status": "matched",
+      "vias": [
+        "265734072"
+      ]
+    },
+    {
+      "segmento": 20,
+      "status": "matched",
+      "vias": [
+        "651988121"
+      ]
+    },
+    {
+      "segmento": 21,
+      "status": "matched",
+      "vias": [
+        "40583337"
+      ]
+    },
+    {
+      "segmento": 22,
+      "status": "matched",
+      "vias": [
+        "40583337"
+      ]
+    },
+    {
+      "segmento": 23,
+      "status": "matched",
+      "vias": [
+        "40583337"
+      ]
+    },
+    {
+      "segmento": 24,
+      "status": "matched",
+      "vias": [
+        "40583337"
+      ]
+    },
+    {
+      "segmento": 25,
+      "status": "matched",
+      "vias": [
+        "40583337"
+      ]
+    },
+    {
+      "segmento": 26,
+      "status": "matched",
+      "vias": [
+        "40583337"
+      ]
+    },
+    {
+      "segmento": 27,
+      "status": "matched",
+      "vias": [
+        "40583337"
+      ]
+    },
+    {
+      "segmento": 28,
+      "status": "matched",
+      "vias": [
+        "265734077"
+      ]
+    },
+    {
+      "segmento": 29,
+      "status": "matched",
+      "vias": [
+        "265734077"
+      ]
+    },
+    {
+      "segmento": 30,
+      "status": "matched",
+      "vias": [
+        "207073946"
+      ]
+    },
+    {
+      "segmento": 31,
+      "status": "matched",
+      "vias": [
+        "839494735"
+      ]
+    },
+    {
+      "segmento": 32,
+      "status": "matched",
+      "vias": [
+        "207073946"
+      ]
+    },
+    {
+      "segmento": 33,
+      "status": "matched",
+      "vias": [
+        "265734075"
+      ]
+    },
+    {
+      "segmento": 34,
+      "status": "matched",
+      "vias": [
+        "40583337"
+      ]
+    },
+    {
+      "segmento": 35,
+      "status": "matched",
+      "vias": [
+        "651988116"
+      ]
+    },
+    {
+      "segmento": 36,
+      "status": "matched",
+      "vias": [
+        "651988116"
+      ]
+    },
+    {
+      "segmento": 37,
+      "status": "matched",
+      "vias": [
+        "651988116"
+      ]
+    },
+    {
+      "segmento": 38,
+      "status": "matched",
+      "vias": [
+        "651988116"
+      ]
+    },
+    {
+      "segmento": 39,
+      "status": "matched",
+      "vias": [
+        "651988116"
+      ]
+    },
+    {
+      "segmento": 40,
+      "status": "matched",
+      "vias": [
+        "651988116"
+      ]
+    },
+    {
+      "segmento": 41,
+      "status": "matched",
+      "vias": [
+        "651988116"
+      ]
+    },
+    {
+      "segmento": 42,
+      "status": "matched",
+      "vias": [
+        "651988116"
+      ]
+    },
+    {
+      "segmento": 43,
+      "status": "matched",
+      "vias": [
+        "651988116"
+      ]
+    },
+    {
+      "segmento": 44,
+      "status": "matched",
+      "vias": [
+        "1355337003"
+      ]
+    },
+    {
+      "segmento": 45,
+      "status": "matched",
+      "vias": [
+        "1355337003"
+      ]
+    },
+    {
+      "segmento": 46,
+      "status": "matched",
+      "vias": [
+        "1355337003"
+      ]
+    },
+    {
+      "segmento": 47,
+      "status": "matched",
+      "vias": [
+        "1355337003"
+      ]
+    },
+    {
+      "segmento": 48,
+      "status": "matched",
+      "vias": [
+        "747977968"
+      ]
+    },
+    {
+      "segmento": 49,
+      "status": "matched",
+      "vias": [
+        "747977968"
+      ]
+    },
+    {
+      "segmento": 50,
+      "status": "matched",
+      "vias": [
+        "747977968"
+      ]
+    },
+    {
+      "segmento": 51,
+      "status": "matched",
+      "vias": [
+        "747977968"
+      ]
+    },
+    {
+      "segmento": 52,
+      "status": "matched",
+      "vias": [
+        "747977968"
+      ]
+    },
+    {
+      "segmento": 53,
+      "status": "matched",
+      "vias": [
+        "747977968"
+      ]
+    },
+    {
+      "segmento": 54,
+      "status": "matched",
+      "vias": [
+        "747977968"
+      ]
+    },
+    {
+      "segmento": 55,
+      "status": "matched",
+      "vias": [
+        "695496328"
+      ]
+    },
+    {
+      "segmento": 56,
+      "status": "matched",
+      "vias": [
+        "695496328"
+      ]
+    },
+    {
+      "segmento": 57,
+      "status": "matched",
+      "vias": [
+        "695496328"
+      ]
+    },
+    {
+      "segmento": 58,
+      "status": "matched",
+      "vias": [
+        "40583338"
+      ]
+    },
+    {
+      "segmento": 59,
+      "status": "matched",
+      "vias": [
+        "40583338"
+      ]
+    },
+    {
+      "segmento": 60,
+      "status": "matched",
+      "vias": [
+        "40583338"
+      ]
+    },
+    {
+      "segmento": 61,
+      "status": "matched",
+      "vias": [
+        "362420675"
+      ]
+    },
+    {
+      "segmento": 62,
+      "status": "matched",
+      "vias": [
+        "362420675"
+      ]
+    },
+    {
+      "segmento": 63,
+      "status": "matched",
+      "vias": [
+        "40583338"
+      ]
+    },
+    {
+      "segmento": 64,
+      "status": "matched",
+      "vias": [
+        "40583338"
+      ]
+    },
+    {
+      "segmento": 65,
+      "status": "matched",
+      "vias": [
+        "40583338"
+      ]
+    },
+    {
+      "segmento": 66,
+      "status": "matched",
+      "vias": [
+        "742452632"
+      ]
+    },
+    {
+      "segmento": 67,
+      "status": "matched",
+      "vias": [
+        "742452632"
+      ]
+    },
+    {
+      "segmento": 68,
+      "status": "matched",
+      "vias": [
+        "40532177"
+      ]
+    },
+    {
+      "segmento": 69,
+      "status": "matched",
+      "vias": [
+        "40532177"
+      ]
+    },
+    {
+      "segmento": 70,
+      "status": "matched",
+      "vias": [
+        "40532177"
+      ]
+    },
+    {
+      "segmento": 71,
+      "status": "matched",
+      "vias": [
+        "40532177"
+      ]
+    },
+    {
+      "segmento": 72,
+      "status": "matched",
+      "vias": [
+        "40532177"
+      ]
+    },
+    {
+      "segmento": 73,
+      "status": "matched",
+      "vias": [
+        "344887378"
+      ]
+    },
+    {
+      "segmento": 74,
+      "status": "matched",
+      "vias": [
+        "971624254"
+      ]
+    },
+    {
+      "segmento": 75,
+      "status": "matched",
+      "vias": [
+        "1459217009"
+      ]
+    },
+    {
+      "segmento": 76,
+      "status": "matched",
+      "vias": [
+        "1459217008"
+      ]
+    },
+    {
+      "segmento": 77,
+      "status": "matched",
+      "vias": [
+        "1459217010"
+      ]
+    },
+    {
+      "segmento": 78,
+      "status": "matched",
+      "vias": [
+        "40532189"
+      ]
+    },
+    {
+      "segmento": 79,
+      "status": "matched",
+      "vias": [
+        "40532189"
+      ]
+    },
+    {
+      "segmento": 80,
+      "status": "matched",
+      "vias": [
+        "344887376"
+      ]
+    },
+    {
+      "segmento": 81,
+      "status": "matched",
+      "vias": [
+        "344887376"
+      ]
+    },
+    {
+      "segmento": 82,
+      "status": "matched",
+      "vias": [
+        "344887376"
+      ]
+    },
+    {
+      "segmento": 83,
+      "status": "matched",
+      "vias": [
+        "345359354"
+      ]
+    },
+    {
+      "segmento": 84,
+      "status": "matched",
+      "vias": [
+        "345359354"
+      ]
+    },
+    {
+      "segmento": 85,
+      "status": "matched",
+      "vias": [
+        "345359354"
+      ]
+    },
+    {
+      "segmento": 86,
+      "status": "matched",
+      "vias": [
+        "345359354"
+      ]
+    },
+    {
+      "segmento": 87,
+      "status": "matched",
+      "vias": [
+        "345359354"
+      ]
+    },
+    {
+      "segmento": 88,
+      "status": "matched",
+      "vias": [
+        "345359354"
+      ]
+    },
+    {
+      "segmento": 89,
+      "status": "matched",
+      "vias": [
+        "40583341"
+      ]
+    },
+    {
+      "segmento": 90,
+      "status": "matched",
+      "vias": [
+        "40583341"
+      ]
+    },
+    {
+      "segmento": 91,
+      "status": "matched",
+      "vias": [
+        "40583341"
+      ]
+    },
+    {
+      "segmento": 92,
+      "status": "matched",
+      "vias": [
+        "40583341"
+      ]
+    },
+    {
+      "segmento": 93,
+      "status": "matched",
+      "vias": [
+        "40583341"
+      ]
+    },
+    {
+      "segmento": 94,
+      "status": "matched",
+      "vias": [
+        "40583341"
+      ]
+    },
+    {
+      "segmento": 95,
+      "status": "matched",
+      "vias": [
+        "40583341"
+      ]
+    },
+    {
+      "segmento": 96,
+      "status": "matched",
+      "vias": [
+        "40583341"
+      ]
+    },
+    {
+      "segmento": 97,
+      "status": "matched",
+      "vias": [
+        "344887376"
+      ]
+    },
+    {
+      "segmento": 98,
+      "status": "matched",
+      "vias": [
+        "344887353"
+      ]
+    },
+    {
+      "segmento": 99,
+      "status": "matched",
+      "vias": [
+        "344887353"
+      ]
+    },
+    {
+      "segmento": 100,
+      "status": "matched",
+      "vias": [
+        "344887353"
+      ]
+    },
+    {
+      "segmento": 101,
+      "status": "matched",
+      "vias": [
+        "344887353"
+      ]
+    },
+    {
+      "segmento": 102,
+      "status": "matched",
+      "vias": [
+        "431588474"
+      ]
+    },
+    {
+      "segmento": 103,
+      "status": "matched",
+      "vias": [
+        "431588474"
+      ]
+    },
+    {
+      "segmento": 104,
+      "status": "matched",
+      "vias": [
+        "431588474"
+      ]
+    },
+    {
+      "segmento": 105,
+      "status": "matched",
+      "vias": [
+        "344887353"
+      ]
+    },
+    {
+      "segmento": 106,
+      "status": "matched",
+      "vias": [
+        "344887353"
+      ]
+    },
+    {
+      "segmento": 107,
+      "status": "matched",
+      "vias": [
+        "344887353"
+      ]
+    },
+    {
+      "segmento": 108,
+      "status": "matched",
+      "vias": [
+        "344887353"
+      ]
+    },
+    {
+      "segmento": 109,
+      "status": "matched",
+      "vias": [
+        "742452633"
+      ]
+    },
+    {
+      "segmento": 110,
+      "status": "matched",
+      "vias": [
+        "742452633"
+      ]
+    },
+    {
+      "segmento": 111,
+      "status": "matched",
+      "vias": [
+        "355200992"
+      ]
+    },
+    {
+      "segmento": 112,
+      "status": "matched",
+      "vias": [
+        "355200992"
+      ]
+    },
+    {
+      "segmento": 113,
+      "status": "matched",
+      "vias": [
+        "355200992"
+      ]
+    },
+    {
+      "segmento": 114,
+      "status": "matched",
+      "vias": [
+        "355200992"
+      ]
+    },
+    {
+      "segmento": 115,
+      "status": "matched",
+      "vias": [
+        "354917975"
+      ]
+    },
+    {
+      "segmento": 116,
+      "status": "matched",
+      "vias": [
+        "354917975"
+      ]
+    },
+    {
+      "segmento": 117,
+      "status": "matched",
+      "vias": [
+        "742869274"
+      ]
+    },
+    {
+      "segmento": 118,
+      "status": "matched",
+      "vias": [
+        "31003449"
+      ]
+    },
+    {
+      "segmento": 119,
+      "status": "not_matched",
+      "vias": []
+    },
+    {
+      "segmento": 120,
+      "status": "matched",
+      "vias": [
+        "31003449"
+      ]
+    },
+    {
+      "segmento": 121,
+      "status": "matched",
+      "vias": [
+        "31003449"
+      ]
+    },
+    {
+      "segmento": 122,
+      "status": "matched",
+      "vias": [
+        "31003449"
+      ]
+    },
+    {
+      "segmento": 123,
+      "status": "matched",
+      "vias": [
+        "31003449"
+      ]
+    },
+    {
+      "segmento": 124,
+      "status": "matched",
+      "vias": [
+        "31003449"
+      ]
+    },
+    {
+      "segmento": 125,
+      "status": "matched",
+      "vias": [
+        "31003449"
+      ]
+    },
+    {
+      "segmento": 126,
+      "status": "matched",
+      "vias": [
+        "31003449"
+      ]
+    },
+    {
+      "segmento": 127,
+      "status": "matched",
+      "vias": [
+        "1459217010"
+      ]
+    },
+    {
+      "segmento": 128,
+      "status": "matched",
+      "vias": [
+        "1459217008"
+      ]
+    },
+    {
+      "segmento": 129,
+      "status": "matched",
+      "vias": [
+        "1459217009"
+      ]
+    },
+    {
+      "segmento": 130,
+      "status": "matched",
+      "vias": [
+        "971624254"
+      ]
+    },
+    {
+      "segmento": 131,
+      "status": "matched",
+      "vias": [
+        "971624254"
+      ]
+    },
+    {
+      "segmento": 132,
+      "status": "matched",
+      "vias": [
+        "971624254"
+      ]
+    },
+    {
+      "segmento": 133,
+      "status": "matched",
+      "vias": [
+        "971624254"
+      ]
+    },
+    {
+      "segmento": 134,
+      "status": "matched",
+      "vias": [
+        "971624254"
+      ]
+    },
+    {
+      "segmento": 135,
+      "status": "matched",
+      "vias": [
+        "971624254"
+      ]
+    },
+    {
+      "segmento": 136,
+      "status": "matched",
+      "vias": [
+        "971624254"
+      ]
+    },
+    {
+      "segmento": 137,
+      "status": "matched",
+      "vias": [
+        "971624254"
+      ]
+    },
+    {
+      "segmento": 138,
+      "status": "matched",
+      "vias": [
+        "971624254"
+      ]
+    },
+    {
+      "segmento": 139,
+      "status": "matched",
+      "vias": [
+        "742869273"
+      ]
+    },
+    {
+      "segmento": 140,
+      "status": "matched",
+      "vias": [
+        "354917975"
+      ]
+    },
+    {
+      "segmento": 141,
+      "status": "matched",
+      "vias": [
+        "354917975"
+      ]
+    },
+    {
+      "segmento": 142,
+      "status": "matched",
+      "vias": [
+        "992802651"
+      ]
+    },
+    {
+      "segmento": 143,
+      "status": "matched",
+      "vias": [
+        "361060425"
+      ]
+    },
+    {
+      "segmento": 144,
+      "status": "matched",
+      "vias": [
+        "361060425"
+      ]
+    },
+    {
+      "segmento": 145,
+      "status": "matched",
+      "vias": [
+        "361060425"
+      ]
+    },
+    {
+      "segmento": 146,
+      "status": "matched",
+      "vias": [
+        "361060425"
+      ]
+    },
+    {
+      "segmento": 147,
+      "status": "matched",
+      "vias": [
+        "361060425"
+      ]
+    },
+    {
+      "segmento": 148,
+      "status": "matched",
+      "vias": [
+        "361060425"
+      ]
+    },
+    {
+      "segmento": 149,
+      "status": "matched",
+      "vias": [
+        "361060425"
+      ]
+    },
+    {
+      "segmento": 150,
+      "status": "matched",
+      "vias": [
+        "992533865"
+      ]
+    },
+    {
+      "segmento": 151,
+      "status": "matched",
+      "vias": [
+        "992533865"
+      ]
+    },
+    {
+      "segmento": 152,
+      "status": "matched",
+      "vias": [
+        "25171650"
+      ]
+    },
+    {
+      "segmento": 153,
+      "status": "matched",
+      "vias": [
+        "25171650"
+      ]
+    },
+    {
+      "segmento": 154,
+      "status": "matched",
+      "vias": [
+        "25171650"
+      ]
+    },
+    {
+      "segmento": 155,
+      "status": "matched",
+      "vias": [
+        "25171650"
+      ]
+    },
+    {
+      "segmento": 156,
+      "status": "matched",
+      "vias": [
+        "25171650"
+      ]
+    },
+    {
+      "segmento": 157,
+      "status": "matched",
+      "vias": [
+        "1355337003"
+      ]
+    },
+    {
+      "segmento": 158,
+      "status": "matched",
+      "vias": [
+        "1355337003"
+      ]
+    },
+    {
+      "segmento": 159,
+      "status": "matched",
+      "vias": [
+        "1355337003"
+      ]
+    },
+    {
+      "segmento": 160,
+      "status": "matched",
+      "vias": [
+        "1355337003"
+      ]
+    },
+    {
+      "segmento": 161,
+      "status": "matched",
+      "vias": [
+        "747977968"
+      ]
+    },
+    {
+      "segmento": 162,
+      "status": "matched",
+      "vias": [
+        "747977968"
+      ]
+    },
+    {
+      "segmento": 163,
+      "status": "matched",
+      "vias": [
+        "747977968"
+      ]
+    },
+    {
+      "segmento": 164,
+      "status": "matched",
+      "vias": [
+        "747977968"
+      ]
+    },
+    {
+      "segmento": 165,
+      "status": "matched",
+      "vias": [
+        "747977968"
+      ]
+    },
+    {
+      "segmento": 166,
+      "status": "matched",
+      "vias": [
+        "747977968"
+      ]
+    },
+    {
+      "segmento": 167,
+      "status": "matched",
+      "vias": [
+        "747977968"
+      ]
+    },
+    {
+      "segmento": 168,
+      "status": "matched",
+      "vias": [
+        "695496328"
+      ]
+    },
+    {
+      "segmento": 169,
+      "status": "matched",
+      "vias": [
+        "695496328"
+      ]
+    },
+    {
+      "segmento": 170,
+      "status": "matched",
+      "vias": [
+        "695496328"
+      ]
+    },
+    {
+      "segmento": 171,
+      "status": "matched",
+      "vias": [
+        "40583338"
+      ]
+    },
+    {
+      "segmento": 172,
+      "status": "matched",
+      "vias": [
+        "40583338"
+      ]
+    },
+    {
+      "segmento": 173,
+      "status": "matched",
+      "vias": [
+        "40583338"
+      ]
+    },
+    {
+      "segmento": 174,
+      "status": "matched",
+      "vias": [
+        "40583338"
+      ]
+    },
+    {
+      "segmento": 175,
+      "status": "matched",
+      "vias": [
+        "40583338"
+      ]
+    },
+    {
+      "segmento": 176,
+      "status": "matched",
+      "vias": [
+        "40583338"
+      ]
+    },
+    {
+      "segmento": 177,
+      "status": "matched",
+      "vias": [
+        "40583338"
+      ]
+    },
+    {
+      "segmento": 178,
+      "status": "matched",
+      "vias": [
+        "40583338"
+      ]
+    },
+    {
+      "segmento": 179,
+      "status": "matched",
+      "vias": [
+        "40583338"
+      ]
+    },
+    {
+      "segmento": 180,
+      "status": "matched",
+      "vias": [
+        "40583338"
+      ]
+    },
+    {
+      "segmento": 181,
+      "status": "matched",
+      "vias": [
+        "40583338"
+      ]
+    },
+    {
+      "segmento": 182,
+      "status": "matched",
+      "vias": [
+        "40583338"
+      ]
+    },
+    {
+      "segmento": 183,
+      "status": "matched",
+      "vias": [
+        "40583338"
+      ]
+    },
+    {
+      "segmento": 184,
+      "status": "matched",
+      "vias": [
+        "40583338"
+      ]
+    },
+    {
+      "segmento": 185,
+      "status": "matched",
+      "vias": [
+        "40583338"
+      ]
+    },
+    {
+      "segmento": 186,
+      "status": "matched",
+      "vias": [
+        "742869273"
+      ]
+    },
+    {
+      "segmento": 187,
+      "status": "matched",
+      "vias": [
+        "354917975"
+      ]
+    },
+    {
+      "segmento": 188,
+      "status": "matched",
+      "vias": [
+        "354917975"
+      ]
+    },
+    {
+      "segmento": 189,
+      "status": "matched",
+      "vias": [
+        "992802651"
+      ]
+    },
+    {
+      "segmento": 190,
+      "status": "matched",
+      "vias": [
+        "361060425"
+      ]
+    },
+    {
+      "segmento": 191,
+      "status": "matched",
+      "vias": [
+        "361060425"
+      ]
+    },
+    {
+      "segmento": 192,
+      "status": "matched",
+      "vias": [
+        "361060425"
+      ]
+    },
+    {
+      "segmento": 193,
+      "status": "matched",
+      "vias": [
+        "361060425"
+      ]
+    },
+    {
+      "segmento": 194,
+      "status": "matched",
+      "vias": [
+        "361060425"
+      ]
+    },
+    {
+      "segmento": 195,
+      "status": "matched",
+      "vias": [
+        "361060425"
+      ]
+    },
+    {
+      "segmento": 196,
+      "status": "matched",
+      "vias": [
+        "361060425"
+      ]
+    },
+    {
+      "segmento": 197,
+      "status": "matched",
+      "vias": [
+        "361060425"
+      ]
+    },
+    {
+      "segmento": 198,
+      "status": "matched",
+      "vias": [
+        "993984122"
+      ]
+    },
+    {
+      "segmento": 199,
+      "status": "matched",
+      "vias": [
+        "993984122"
+      ]
+    },
+    {
+      "segmento": 200,
+      "status": "matched",
+      "vias": [
+        "207073946"
+      ]
+    },
+    {
+      "segmento": 201,
+      "status": "matched",
+      "vias": [
+        "207073946"
+      ]
+    },
+    {
+      "segmento": 202,
+      "status": "matched",
+      "vias": [
+        "207073946"
+      ]
+    },
+    {
+      "segmento": 203,
+      "status": "matched",
+      "vias": [
+        "207073946"
+      ]
+    },
+    {
+      "segmento": 204,
+      "status": "matched",
+      "vias": [
+        "1365139726"
+      ]
+    },
+    {
+      "segmento": 205,
+      "status": "matched",
+      "vias": [
+        "1365139726"
+      ]
+    },
+    {
+      "segmento": 206,
+      "status": "matched",
+      "vias": [
+        "1365139726"
+      ]
+    },
+    {
+      "segmento": 207,
+      "status": "matched",
+      "vias": [
+        "1365139726"
+      ]
+    },
+    {
+      "segmento": 208,
+      "status": "matched",
+      "vias": [
+        "1365139726"
+      ]
+    },
+    {
+      "segmento": 209,
+      "status": "matched",
+      "vias": [
+        "1365139726"
+      ]
+    },
+    {
+      "segmento": 210,
+      "status": "matched",
+      "vias": [
+        "1365139726"
+      ]
+    },
+    {
+      "segmento": 211,
+      "status": "matched",
+      "vias": [
+        "1365139726"
+      ]
+    },
+    {
+      "segmento": 212,
+      "status": "not_matched",
+      "vias": []
+    },
+    {
+      "segmento": 213,
+      "status": "matched",
+      "vias": [
+        "1365139726"
+      ]
+    },
+    {
+      "segmento": 214,
+      "status": "matched",
+      "vias": [
+        "839494734"
+      ]
+    },
+    {
+      "segmento": 215,
+      "status": "matched",
+      "vias": [
+        "839494733"
+      ]
+    },
+    {
+      "segmento": 216,
+      "status": "matched",
+      "vias": [
+        "265734076"
+      ]
+    },
+    {
+      "segmento": 217,
+      "status": "matched",
+      "vias": [
+        "992802650"
+      ]
+    },
+    {
+      "segmento": 218,
+      "status": "matched",
+      "vias": [
+        "992533863"
+      ]
+    },
+    {
+      "segmento": 219,
+      "status": "matched",
+      "vias": [
+        "207073946"
+      ]
+    },
+    {
+      "segmento": 220,
+      "status": "matched",
+      "vias": [
+        "207073946"
+      ]
+    },
+    {
+      "segmento": 221,
+      "status": "matched",
+      "vias": [
+        "207073946"
+      ]
+    },
+    {
+      "segmento": 222,
+      "status": "matched",
+      "vias": [
+        "839494735"
+      ]
+    },
+    {
+      "segmento": 223,
+      "status": "matched",
+      "vias": [
+        "207073946"
+      ]
+    },
+    {
+      "segmento": 224,
+      "status": "matched",
+      "vias": [
+        "207073946"
+      ]
+    },
+    {
+      "segmento": 225,
+      "status": "matched",
+      "vias": [
+        "207073946"
+      ]
+    },
+    {
+      "segmento": 226,
+      "status": "matched",
+      "vias": [
+        "207073946"
+      ]
+    },
+    {
+      "segmento": 227,
+      "status": "matched",
+      "vias": [
+        "207073946"
+      ]
+    },
+    {
+      "segmento": 228,
+      "status": "matched",
+      "vias": [
+        "207073946"
+      ]
+    },
+    {
+      "segmento": 229,
+      "status": "matched",
+      "vias": [
+        "695496330"
+      ]
+    }
+  ],
+  "resumo": {
+    "total": 229,
+    "identificados": 227,
+    "naoIdentificados": 2,
+    "conflitosSentido": 0,
+    "duplicados": 0,
+    "vias": 46,
+    "viasARevisar": 13
+  },
+  "vias": [
+    {
+      "id": "345359354",
+      "nome": "Rua dos Mundurucus",
+      "classe": "tertiary",
+      "dados": {
+        "lanes": "2",
+        "surface": "asphalt",
+        "oneway": "yes"
+      },
+      "revisar": false
+    },
+    {
+      "id": "1365139726",
+      "nome": "Via sem nome",
+      "classe": "service",
+      "dados": {},
+      "revisar": true
+    },
+    {
+      "id": "265734077",
+      "nome": "Alameda 131",
+      "classe": "residential",
+      "dados": {
+        "surface": "asphalt"
+      },
+      "revisar": true
+    },
+    {
+      "id": "40583338",
+      "nome": "Rua Deodoro de Mendonça",
+      "classe": "residential",
+      "dados": {
+        "oneway": "yes"
+      },
+      "revisar": false
+    },
+    {
+      "id": "839494735",
+      "nome": "Via sem nome",
+      "classe": "service",
+      "dados": {
+        "access": "private"
+      },
+      "revisar": true
+    },
+    {
+      "id": "207073948",
+      "nome": "Avenida Rômulo Maiorana",
+      "classe": "tertiary",
+      "dados": {
+        "lanes": "2",
+        "surface": "asphalt",
+        "oneway": "yes"
+      },
+      "revisar": false
+    },
+    {
+      "id": "971624254",
+      "nome": "Avenida Gentil Bittencourt",
+      "classe": "tertiary",
+      "dados": {
+        "lanes": "1",
+        "surface": "paved",
+        "oneway": "yes"
+      },
+      "revisar": false
+    },
+    {
+      "id": "747977968",
+      "nome": "Rua Floriano Peixoto",
+      "classe": "residential",
+      "dados": {
+        "oneway": "yes"
+      },
+      "revisar": false
+    },
+    {
+      "id": "361060425",
+      "nome": "Avenida José Bonifácio",
+      "classe": "secondary",
+      "dados": {
+        "lanes": "4",
+        "surface": "asphalt",
+        "oneway": "yes"
+      },
+      "revisar": false
+    },
+    {
+      "id": "1459217008",
+      "nome": "Travessa Barão de Mamoré",
+      "classe": "tertiary",
+      "dados": {},
+      "revisar": false
+    },
+    {
+      "id": "992802650",
+      "nome": "Via sem nome",
+      "classe": "service",
+      "dados": {
+        "access": "private",
+        "surface": "asphalt"
+      },
+      "revisar": true
+    },
+    {
+      "id": "839494733",
+      "nome": "Via sem nome",
+      "classe": "service",
+      "dados": {
+        "access": "private"
+      },
+      "revisar": true
+    },
+    {
+      "id": "344887376",
+      "nome": "Travessa Barão de Mamoré",
+      "classe": "tertiary",
+      "dados": {
+        "lanes": "2",
+        "surface": "asphalt"
+      },
+      "revisar": false
+    },
+    {
+      "id": "992533863",
+      "nome": "Via sem nome",
+      "classe": "service",
+      "dados": {
+        "surface": "asphalt"
+      },
+      "revisar": true
+    },
+    {
+      "id": "40532189",
+      "nome": "Travessa Barão de Mamoré",
+      "classe": "tertiary",
+      "dados": {
+        "lanes": "2"
+      },
+      "revisar": false
+    },
+    {
+      "id": "362420675",
+      "nome": "Rua Farias de Brito",
+      "classe": "residential",
+      "dados": {
+        "surface": "asphalt",
+        "oneway": "no"
+      },
+      "revisar": false
+    },
+    {
+      "id": "265734072",
+      "nome": "Passagem Monte Cristo",
+      "classe": "residential",
+      "dados": {
+        "oneway": "yes"
+      },
+      "revisar": true
+    },
+    {
+      "id": "207073946",
+      "nome": "Avenida José Bonifácio",
+      "classe": "secondary",
+      "dados": {
+        "lanes": "3",
+        "surface": "asphalt",
+        "oneway": "yes"
+      },
+      "revisar": false
+    },
+    {
+      "id": "344887378",
+      "nome": "Passagem Santo Antônio",
+      "classe": "residential",
+      "dados": {},
+      "revisar": true
+    },
+    {
+      "id": "40583337",
+      "nome": "Praça da Leitura",
+      "classe": "tertiary",
+      "dados": {
+        "lanes": "2",
+        "surface": "asphalt",
+        "oneway": "yes"
+      },
+      "revisar": false
+    },
+    {
+      "id": "1459217010",
+      "nome": "Travessa Barão de Mamoré",
+      "classe": "tertiary",
+      "dados": {},
+      "revisar": false
+    },
+    {
+      "id": "265734075",
+      "nome": "Alameda 151",
+      "classe": "residential",
+      "dados": {
+        "surface": "asphalt"
+      },
+      "revisar": true
+    },
+    {
+      "id": "344887353",
+      "nome": "Avenida Conselheiro Furtado",
+      "classe": "tertiary",
+      "dados": {
+        "lanes": "2",
+        "surface": "asphalt",
+        "oneway": "yes"
+      },
+      "revisar": false
+    },
+    {
+      "id": "992533865",
+      "nome": "Avenida Almirante Barroso",
+      "classe": "primary",
+      "dados": {
+        "lanes": "4",
+        "surface": "asphalt",
+        "oneway": "yes"
+      },
+      "revisar": false
+    },
+    {
+      "id": "31003449",
+      "nome": "Avenida Gentil Bittencourt",
+      "classe": "tertiary",
+      "dados": {
+        "lanes": "1",
+        "surface": "paved",
+        "oneway": "yes"
+      },
+      "revisar": false
+    },
+    {
+      "id": "742869273",
+      "nome": "Avenida Gentil Bittencourt",
+      "classe": "tertiary",
+      "dados": {
+        "lanes": "1",
+        "surface": "paved",
+        "oneway": "yes"
+      },
+      "revisar": false
+    },
+    {
+      "id": "651988116",
+      "nome": "Praça da Leitura",
+      "classe": "tertiary",
+      "dados": {
+        "lanes": "2",
+        "surface": "asphalt",
+        "oneway": "yes"
+      },
+      "revisar": false
+    },
+    {
+      "id": "354917975",
+      "nome": "Avenida Gentil Bittencourt",
+      "classe": "tertiary",
+      "dados": {
+        "access": "yes",
+        "lanes": "2",
+        "surface": "asphalt"
+      },
+      "revisar": false
+    },
+    {
+      "id": "742869274",
+      "nome": "Avenida Gentil Bittencourt",
+      "classe": "tertiary",
+      "dados": {
+        "lanes": "1",
+        "surface": "paved",
+        "oneway": "yes"
+      },
+      "revisar": false
+    },
+    {
+      "id": "40583341",
+      "nome": "Passagem Marcílio Dias",
+      "classe": "residential",
+      "dados": {},
+      "revisar": true
+    },
+    {
+      "id": "355200992",
+      "nome": "Avenida José Bonifácio",
+      "classe": "secondary",
+      "dados": {
+        "lanes": "3",
+        "surface": "asphalt",
+        "oneway": "yes"
+      },
+      "revisar": false
+    },
+    {
+      "id": "993984122",
+      "nome": "Avenida José Bonifácio",
+      "classe": "secondary",
+      "dados": {
+        "lanes": "3",
+        "surface": "asphalt",
+        "oneway": "yes"
+      },
+      "revisar": false
+    },
+    {
+      "id": "265734076",
+      "nome": "Via sem nome",
+      "classe": "service",
+      "dados": {
+        "access": "private",
+        "surface": "asphalt"
+      },
+      "revisar": true
+    },
+    {
+      "id": "742452632",
+      "nome": "Rua Doutor Américo Santa Rosa",
+      "classe": "residential",
+      "dados": {},
+      "revisar": false
+    },
+    {
+      "id": "1355337003",
+      "nome": "Avenida Cipriano Santos",
+      "classe": "primary",
+      "dados": {
+        "lanes": "2",
+        "surface": "asphalt",
+        "oneway": "yes"
+      },
+      "revisar": false
+    },
+    {
+      "id": "839494734",
+      "nome": "Via sem nome",
+      "classe": "service",
+      "dados": {
+        "access": "private"
+      },
+      "revisar": true
+    },
+    {
+      "id": "742452633",
+      "nome": "Avenida José Bonifácio",
+      "classe": "secondary",
+      "dados": {
+        "lanes": "3",
+        "surface": "asphalt",
+        "oneway": "yes"
+      },
+      "revisar": false
+    },
+    {
+      "id": "25171650",
+      "nome": "Avenida Almirante Barroso",
+      "classe": "primary",
+      "dados": {
+        "lanes": "3",
+        "surface": "asphalt",
+        "oneway": "yes"
+      },
+      "revisar": false
+    },
+    {
+      "id": "992802651",
+      "nome": "Avenida José Bonifácio",
+      "classe": "secondary",
+      "dados": {
+        "lanes": "3",
+        "surface": "asphalt",
+        "oneway": "yes"
+      },
+      "revisar": false
+    },
+    {
+      "id": "431588474",
+      "nome": "Vila Cardoso de Brito",
+      "classe": "living_street",
+      "dados": {},
+      "revisar": true
+    },
+    {
+      "id": "40532177",
+      "nome": "Rua Doutor Américo Santa Rosa",
+      "classe": "residential",
+      "dados": {},
+      "revisar": false
+    },
+    {
+      "id": "274467575",
+      "nome": "Travessa da Feb",
+      "classe": "residential",
+      "dados": {
+        "oneway": "no"
+      },
+      "revisar": false
+    },
+    {
+      "id": "695496330",
+      "nome": "Avenida José Bonifácio",
+      "classe": "secondary",
+      "dados": {
+        "lanes": "3",
+        "surface": "asphalt",
+        "oneway": "yes"
+      },
+      "revisar": false
+    },
+    {
+      "id": "695496328",
+      "nome": "Rua Floriano Peixoto",
+      "classe": "residential",
+      "dados": {
+        "oneway": "yes"
+      },
+      "revisar": false
+    },
+    {
+      "id": "1459217009",
+      "nome": "Travessa Barão de Mamoré",
+      "classe": "tertiary",
+      "dados": {},
+      "revisar": false
+    },
+    {
+      "id": "651988121",
+      "nome": "Avenida Governador José Malcher",
+      "classe": "primary",
+      "dados": {
+        "lanes": "3",
+        "surface": "asphalt",
+        "oneway": "yes"
+      },
+      "revisar": false
+    }
+  ],
+  "trechos": [
+    {
+      "de": 1,
+      "para": 2,
+      "metros": 536.7,
+      "vias": [
+        "Avenida José Bonifácio",
+        "Avenida Rômulo Maiorana",
+        "Travessa da Feb",
+        "Passagem Monte Cristo",
+        "Avenida Governador José Malcher"
+      ]
+    },
+    {
+      "de": 2,
+      "para": 3,
+      "metros": 779.9,
+      "vias": [
+        "Avenida Governador José Malcher",
+        "Avenida José Bonifácio",
+        "Avenida Rômulo Maiorana",
+        "Travessa da Feb",
+        "Passagem Monte Cristo",
+        "Praça da Leitura",
+        "Alameda 131"
+      ]
+    },
+    {
+      "de": 3,
+      "para": 4,
+      "metros": 839.9,
+      "vias": [
+        "Alameda 131",
+        "Avenida José Bonifácio",
+        "Alameda 151",
+        "Praça da Leitura",
+        "Avenida Cipriano Santos",
+        "Rua Floriano Peixoto",
+        "Rua Deodoro de Mendonça",
+        "Rua Farias de Brito"
+      ]
+    },
+    {
+      "de": 4,
+      "para": 5,
+      "metros": 240.2,
+      "vias": [
+        "Rua Farias de Brito",
+        "Rua Deodoro de Mendonça",
+        "Rua Doutor Américo Santa Rosa"
+      ]
+    },
+    {
+      "de": 5,
+      "para": 6,
+      "metros": 594,
+      "vias": [
+        "Rua Doutor Américo Santa Rosa",
+        "Passagem Santo Antônio",
+        "Avenida Gentil Bittencourt",
+        "Travessa Barão de Mamoré"
+      ]
+    },
+    {
+      "de": 6,
+      "para": 7,
+      "metros": 1037.9,
+      "vias": [
+        "Travessa Barão de Mamoré",
+        "Rua dos Mundurucus",
+        "Passagem Marcílio Dias",
+        "Avenida Conselheiro Furtado",
+        "Vila Cardoso de Brito"
+      ]
+    },
+    {
+      "de": 7,
+      "para": 8,
+      "metros": 1098.8,
+      "vias": [
+        "Vila Cardoso de Brito",
+        "Avenida Conselheiro Furtado",
+        "Avenida José Bonifácio",
+        "Avenida Gentil Bittencourt"
+      ]
+    },
+    {
+      "de": 8,
+      "para": 9,
+      "metros": 1297.9,
+      "vias": [
+        "Avenida Gentil Bittencourt",
+        "Avenida José Bonifácio",
+        "Avenida Almirante Barroso",
+        "Avenida Cipriano Santos",
+        "Rua Floriano Peixoto",
+        "Rua Deodoro de Mendonça"
+      ]
+    },
+    {
+      "de": 9,
+      "para": 10,
+      "metros": 601.5,
+      "vias": [
+        "Rua Deodoro de Mendonça",
+        "Avenida Gentil Bittencourt",
+        "Avenida José Bonifácio"
+      ]
+    },
+    {
+      "de": 10,
+      "para": 11,
+      "metros": 293.5,
+      "vias": [
+        "Avenida José Bonifácio",
+        "Via sem nome"
+      ]
+    },
+    {
+      "de": 11,
+      "para": 12,
+      "metros": 178.4,
+      "vias": [
+        "Via sem nome",
+        "Avenida José Bonifácio"
+      ]
+    },
+    {
+      "de": 12,
+      "para": 13,
+      "metros": 120.8,
+      "vias": [
+        "Avenida José Bonifácio"
+      ]
+    }
+  ],
+  "limites": [
+    "Corresponder a uma via não libera acesso para caminhão",
+    "Ausência de largura ou limite de peso no OSM não comprova capacidade",
+    "Revisão em campo e medidas do caminhão permanecem pendentes",
+    "Pontos e geometria ativos não foram alterados"
+  ]
+}

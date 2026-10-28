@@ -2,7 +2,7 @@ name: coleta_gps
 description: "Aplicativo Rota Limpa"
 publish_to: 'none'
 
-version: 1.0.0+1
+version: 1.2.4+8
 
 environment:
   sdk: ">=3.11.0 <4.0.0"
@@ -11,6 +11,7 @@ dependencies:
   flutter:
     sdk: flutter
 
+  # Ícones referenciados pelos widgets adaptativos do Flutter na compilação web.
   cupertino_icons: ^1.0.8
 
   # Google Maps e localização
@@ -28,6 +29,9 @@ dependencies:
 
   package_info_plus: ^9.0.1
   http: ^1.6.0
+  sqflite: ^2.4.4
+  qr_flutter: ^4.1.0
+  mobile_scanner: ^7.4.2
 
 dev_dependencies:
   flutter_test:
@@ -35,11 +39,14 @@ dev_dependencies:
 
   flutter_lints: ^6.0.0
   flutter_launcher_icons: ^0.14.3
+  sqflite_common_ffi: ^2.4.3
 
 flutter:
+  default-flavor: legacy
   uses-material-design: true
   assets:
     - assets/images/
+    - assets/maps/
 
 flutter_launcher_icons:
   android: true

@@ -1,0 +1,15 @@
+{
+  "data": "2026-10-04",
+  "hashCoordenadasSha256": "39f31e5fdf3287a2eaade8279980578cf92018d260421a9f6057e2f2603ef968",
+  "simulacao": {
+    "aparelho": "MuMu Android",
+    "pontosDensificados": 69,
+    "progresso": 1,
+    "gpsReal": false,
+    "firebaseInicializado": false,
+    "persistenciaColeta": false
+  },
+  "testesFlutter": 130,
+  "analise": "Sem problemas",
+  "aplicativoNormalRestaurado": true
+}

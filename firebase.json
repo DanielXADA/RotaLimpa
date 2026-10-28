@@ -1,1 +1,84 @@
-"{\"flutter\":{\"platforms\":{\"android\":{\"default\":{\"projectId\":\"rota-limpa-gps\",\"appId\":\"1:28747625167:android:6e8b4a07b3e89987b4fdba\",\"fileOutput\":\"android/app/google-services.json\"}},\"dart\":{\"lib/firebase_options.dart\":{\"projectId\":\"rota-limpa-gps\",\"configurations\":{\"android\":\"1:28747625167:android:6e8b4a07b3e89987b4fdba\",\"ios\":\"1:28747625167:ios:08ecc4c940dfa8a6b4fdba\",\"web\":\"1:28747625167:web:0c118781a33c65d8b4fdba\"}}}}}}"
+{
+  "flutter": {
+    "platforms": {
+      "android": {
+        "default": {
+          "projectId": "rota-limpa-gps",
+          "appId": "1:28747625167:android:6e8b4a07b3e89987b4fdba",
+          "fileOutput": "android/app/google-services.json"
+        }
+      },
+      "dart": {
+        "lib/firebase_options.dart": {
+          "projectId": "rota-limpa-gps",
+          "configurations": {
+            "android": "1:28747625167:android:6e8b4a07b3e89987b4fdba",
+            "ios": "1:28747625167:ios:08ecc4c940dfa8a6b4fdba",
+            "web": "1:28747625167:web:0c118781a33c65d8b4fdba"
+          }
+        }
+      }
+    }
+  },
+  "hosting": {
+    "public": "build/web",
+    "ignore": [
+      "firebase.json",
+      "**/.*",
+      "**/node_modules/**"
+    ],
+    "rewrites": [
+      {
+        "source": "**",
+        "destination": "/index.html"
+      }
+    ],
+    "headers": [
+      {
+        "source": "/",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "no-cache, no-store, must-revalidate"
+          }
+        ]
+      },
+      {
+        "source": "/index.html",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "no-cache, no-store, must-revalidate"
+          }
+        ]
+      },
+      {
+        "source": "/flutter_service_worker.js",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "no-cache"
+          }
+        ]
+      },
+      {
+        "source": "/main.dart.js",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "no-cache"
+          }
+        ]
+      },
+      {
+        "source": "/flutter_bootstrap.js",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "no-cache"
+          }
+        ]
+      }
+    ]
+  }
+}

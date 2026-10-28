@@ -6,6 +6,11 @@ import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   group('Role-Based Routing - Modelagem de Estado', () {
+    test('perfil ausente não concede acesso de motorista', () {
+      const state = AuthSuccess(email: 'novo@example.com', userId: 'novo');
+      expect(state.isMotorista, isFalse);
+      expect(state.isCidadao, isTrue);
+    });
     test('AuthSuccess deve diferenciar motorista e cidadao corretamente', () {
       const stateMotorista = AuthSuccess(
         email: 'motorista@urbana.com',
@@ -28,8 +33,9 @@ void main() {
   });
 
   group('AppDrawer - Design System & Navegação', () {
-    testWidgets('AppDrawer exibe cabeçalho, itens de navegação e rodapé',
-        (tester) async {
+    testWidgets('AppDrawer exibe cabeçalho, itens de navegação e rodapé', (
+      tester,
+    ) async {
       await tester.pumpWidget(
         const MaterialApp(
           home: Scaffold(
@@ -40,8 +46,7 @@ void main() {
       );
 
       // Abre o drawer
-      final scaffoldState =
-          tester.state<ScaffoldState>(find.byType(Scaffold));
+      final scaffoldState = tester.state<ScaffoldState>(find.byType(Scaffold));
       scaffoldState.openDrawer();
       await tester.pumpAndSettle();
 
@@ -52,14 +57,24 @@ void main() {
       expect(find.text('Meu Perfil'), findsOneWidget);
       expect(find.text('Configurações'), findsOneWidget);
       expect(find.text('Histórico de Coletas'), findsOneWidget);
-      expect(find.text('Sair da Conta'), findsOneWidget);
 
-      // Verifica rodapé com Belém - PA
+      expect(find.text('Minha escala'), findsOneWidget);
+      await tester.drag(
+        find.descendant(
+          of: find.byType(AppDrawer),
+          matching: find.byType(ListView),
+        ),
+        const Offset(0, -250),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Sair da Conta'), findsOneWidget);
+      // O rodapé fica abaixo dos itens de navegação em telas pequenas.
       expect(find.textContaining('Belém - PA'), findsOneWidget);
     });
 
-    testWidgets('Clicar em "Meu Perfil" abre modal bottom sheet com detalhes',
-        (tester) async {
+    testWidgets('Clicar em "Meu Perfil" abre modal bottom sheet com detalhes', (
+      tester,
+    ) async {
       await tester.pumpWidget(
         const MaterialApp(
           home: Scaffold(
@@ -69,8 +84,7 @@ void main() {
         ),
       );
 
-      final scaffoldState =
-          tester.state<ScaffoldState>(find.byType(Scaffold));
+      final scaffoldState = tester.state<ScaffoldState>(find.byType(Scaffold));
       scaffoldState.openDrawer();
       await tester.pumpAndSettle();
 
@@ -84,55 +98,66 @@ void main() {
     });
 
     testWidgets(
-        'Clicar em "Configurações" exibe fallback de GPS em Belém do Pará',
-        (tester) async {
-      await tester.pumpWidget(
-        const MaterialApp(
-          home: Scaffold(
-            drawer: AppDrawer(),
-            body: Center(child: Text('Corpo')),
+      'Clicar em "Configurações" exibe fallback de GPS em Belém do Pará',
+      (tester) async {
+        await tester.pumpWidget(
+          const MaterialApp(
+            home: Scaffold(
+              drawer: AppDrawer(),
+              body: Center(child: Text('Corpo')),
+            ),
           ),
-        ),
-      );
+        );
 
-      final scaffoldState =
-          tester.state<ScaffoldState>(find.byType(Scaffold));
-      scaffoldState.openDrawer();
-      await tester.pumpAndSettle();
+        final scaffoldState = tester.state<ScaffoldState>(
+          find.byType(Scaffold),
+        );
+        scaffoldState.openDrawer();
+        await tester.pumpAndSettle();
 
-      await tester.tap(find.text('Configurações'));
-      await tester.pumpAndSettle();
+        await tester.ensureVisible(find.text('Configurações'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Configurações'));
+        await tester.pumpAndSettle();
 
-      expect(find.text('Configurações do Sistema'), findsOneWidget);
-      expect(find.text('Fallback de Localização GPS'), findsOneWidget);
-      expect(
-        find.text('Belém do Pará (-1.4557549, -48.4901799)'),
-        findsOneWidget,
-      );
-      expect(find.text('Concluído'), findsOneWidget);
-    });
+        expect(find.text('Configurações do Sistema'), findsOneWidget);
+        expect(find.text('Fallback de Localização GPS'), findsOneWidget);
+        expect(
+          find.text('Belém do Pará (-1.4557549, -48.4901799)'),
+          findsOneWidget,
+        );
+        expect(find.text('Concluído'), findsOneWidget);
+      },
+    );
   });
 
   group('CitizenDashboardScreen - Minha Coleta', () {
-    testWidgets('Exibe cabeçalho, próxima coleta e dicas de descarte consciente',
-        (tester) async {
-      await tester.pumpWidget(
-        const MaterialApp(
-          home: CitizenDashboardScreen(
-            nome: 'Maria Silva',
-            email: 'maria.silva@belem.pa.gov.br',
+    testWidgets(
+      'Exibe identificação, programação indisponível e dicas de descarte',
+      (tester) async {
+        await tester.pumpWidget(
+          const MaterialApp(
+            home: CitizenDashboardScreen(
+              nome: 'Maria Silva',
+              email: 'maria.silva@belem.pa.gov.br',
+            ),
           ),
-        ),
-      );
-      await tester.pumpAndSettle();
+        );
+        await tester.pumpAndSettle();
 
-      expect(find.text('Minha Coleta'), findsOneWidget);
-      expect(find.text('Olá, Maria Silva'), findsOneWidget);
-      expect(find.text('MORADOR'), findsOneWidget);
-      expect(find.text('Próxima Coleta Programada'), findsOneWidget);
-      expect(find.text('Hoje à noite • a partir das 19:30'), findsOneWidget);
-      expect(find.text('Dicas para o Descarte Consciente'), findsOneWidget);
-      expect(find.text('Avisos de Proximidade'), findsOneWidget);
-    });
+        expect(find.text('Minha Coleta'), findsOneWidget);
+        expect(find.text('Olá, Maria Silva'), findsOneWidget);
+        expect(find.text('ROTA LIMPA • BELÉM'), findsOneWidget);
+        expect(find.text('Programação de Coleta'), findsOneWidget);
+        expect(
+          find.textContaining('Não foi possível consultar a programação'),
+          findsOneWidget,
+        );
+        expect(find.text('Pequenos cuidados, grande diferença'), findsOneWidget);
+        expect(find.text('Meu ponto de coleta'), findsOneWidget);
+        expect(find.text('Meu cronograma'), findsOneWidget);
+        expect(find.text('Avisos de Proximidade'), findsNothing);
+      },
+    );
   });
 }

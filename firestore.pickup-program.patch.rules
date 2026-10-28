@@ -1,0 +1,144 @@
+
+    // Alertas reais em primeiro plano; nenhuma consulta pública à frota.
+    function rlRealLink(id) {
+      return get(/databases/$(database)/documents/vinculos_acompanhamento/$(id)).data;
+    }
+    function rlRealScheduled(l) {
+      let scale = get(/databases/$(database)/documents/escalas/$(l.escalaId)).data;
+      let vehicle = get(/databases/$(database)/documents/veiculos/$(l.veiculoId)).data;
+      return l.habilitado == true && l.catalogoAprovado == true && l.somenteTeste == false
+        && l.publicId == l.rotaId && request.time >= l.validoDe && request.time < l.validoAte
+        && scale.status == 'Ativa' && scale.motoristaUid == l.motoristaUid
+        && scale.veiculoId == l.veiculoId && l.rotaId in scale.rotasIds
+        && scale.diasSemana == l.diasSemana && vehicle.ativo == true;
+    }
+    function rlRealActive(l) {
+      return rlRealScheduled(l) && (request.time - duration.value(3, 'h')).dayOfWeek() in l.diasSemana;
+    }
+    function rlRealResident(id, l) {
+      let binding = get(/databases/$(database)/documents/vinculos_moradores/$(request.auth.uid)).data;
+      let cfg = binding.get('atendimentos', {}).get(id, {}).get('configuracao', binding.get('configuracao', {}));
+      let pickup = get(/databases/$(database)/documents/usuarios/$(request.auth.uid)).data.endereco.pontoColeta;
+      return binding.aprovado == true && binding.moradorUid == request.auth.uid
+        && cfg.publicId == id && cfg.revisao == l.revisao
+        && l.moradores.get(request.auth.uid, false) == true
+        && binding.pontoColeta.latitude == pickup.latitude
+        && binding.pontoColeta.longitude == pickup.longitude;
+    }
+    function rlRealCitizen(id) {
+      let l = rlRealLink(id);
+      return rlRealResident(id, l) && rlRealActive(l);
+    }
+    match /programacao_pontos/{id} {
+      allow get: if admin() || (request.auth != null
+        && rlRealResident(id, rlRealLink(id)) && rlRealScheduled(rlRealLink(id))
+        && resource.data.revisao == rlRealLink(id).revisao);
+      allow list: if false;
+      allow create, update: if recentAdmin()
+        && request.resource.data.keys().hasOnly(['linhaNome','revisao','diasSemana','validoAte'])
+        && request.resource.data.linhaNome is string
+        && request.resource.data.revisao == getAfter(/databases/$(database)/documents/vinculos_acompanhamento/$(id)).data.revisao
+        && request.resource.data.diasSemana == getAfter(/databases/$(database)/documents/vinculos_acompanhamento/$(id)).data.diasSemana
+        && request.resource.data.validoAte == getAfter(/databases/$(database)/documents/vinculos_acompanhamento/$(id)).data.validoAte;
+      allow delete: if recentAdmin();
+    }
+    function rlRealPayload(d) {
+      return d.keys().hasOnly(['municipioId','sessaoId','passagemId','ruaId','revisao',
+        'latitude','longitude','precisao','observadoEm','atualizadoEm','status','publicado'])
+        && d.municipioId == 1501402 && d.publicado == true
+        && d.sessaoId is string && d.sessaoId.size() > 0 && d.sessaoId.size() <= 128
+        && d.passagemId is string && d.ruaId is string && d.revisao is string
+        && d.latitude is number && d.latitude >= -90 && d.latitude <= 90
+        && d.longitude is number && d.longitude >= -180 && d.longitude <= 180
+        && d.precisao is number && d.precisao > 0 && d.precisao <= 15
+        && d.observadoEm is timestamp && d.observadoEm <= request.time
+        && d.observadoEm >= request.time - duration.value(30, 's')
+        && d.atualizadoEm == request.time && d.status in ['coletando','pausado','concluido'];
+    }
+    function rlRealWriter(id, d) {
+      let l = rlRealLink(id);
+      return driver() && request.auth.uid == l.motoristaUid && assignedRoute(l.rotaId)
+        && rlRealActive(l) && d.revisao == l.revisao
+        && l.passagensPermitidas.get(d.passagemId, '') == d.ruaId
+        && d.sessaoId.matches('^' + id + '_[0-9]{13}$');
+    }
+    match /vinculos_acompanhamento/{id} {
+      allow get: if admin() || (driver() && assignedRoute(id));
+      allow list: if admin();
+      allow create, update: if recentAdmin() && request.resource.data.rotaId == id
+        && request.resource.data.publicId == id && request.resource.data.catalogoAprovado == true
+        && request.resource.data.somenteTeste == false;
+      allow delete: if recentAdmin();
+    }
+    match /vinculos_moradores/{uid} {
+      allow get: if admin() || (request.auth != null && request.auth.uid == uid);
+      allow list: if admin();
+      allow create, update: if recentAdmin() && request.resource.data.moradorUid == uid;
+      allow delete: if recentAdmin();
+    }
+    match /acompanhamento_publico/{id} {
+      allow get: if admin() || (request.auth != null && rlRealCitizen(id));
+      allow list: if false;
+      allow create: if rlRealPayload(request.resource.data) && rlRealWriter(id, request.resource.data);
+      allow update: if rlRealPayload(request.resource.data) && rlRealWriter(id, request.resource.data)
+        && request.resource.data.observadoEm >= resource.data.observadoEm;
+      allow delete: if recentAdmin();
+    }
+    function rlExecutionPayload(d) {
+      return d.keys().hasOnly(['municipioId','sessaoId','revisao','iniciadoEm','atualizadoEm','status'])
+        && d.municipioId == 1501402
+        && d.sessaoId is string && d.sessaoId.size() > 0 && d.sessaoId.size() <= 128
+        && d.revisao is string && d.revisao.size() > 0 && d.revisao.size() <= 128
+        && d.iniciadoEm is timestamp && d.iniciadoEm <= request.time
+        && d.iniciadoEm >= request.time - duration.value(18, 'h')
+        && d.atualizadoEm == request.time
+        && d.status in ['coletando','pausado','concluido'];
+    }
+    function rlExecutionWriter(id, d) {
+      let l = rlRealLink(id);
+      return driver() && request.auth.uid == l.motoristaUid && assignedRoute(l.rotaId)
+        && rlRealActive(l) && d.revisao == l.revisao
+        && d.sessaoId.matches('^' + id + '_[0-9]{13}$');
+    }
+    match /execucoes_coleta/{id} {
+      allow get: if admin() || (request.auth != null && rlRealCitizen(id));
+      allow list: if false;
+      allow create: if rlExecutionPayload(request.resource.data)
+        && rlExecutionWriter(id, request.resource.data)
+        && request.resource.data.status == 'coletando';
+      allow update: if rlExecutionPayload(request.resource.data)
+        && rlExecutionWriter(id, request.resource.data)
+        && (request.resource.data.sessaoId != resource.data.sessaoId
+          ? request.resource.data.status == 'coletando'
+          : request.resource.data.iniciadoEm == resource.data.iniciadoEm);
+      allow delete: if recentAdmin();
+    }
+    function rlFeedbackPayload(d) {
+      let l = rlRealLink(d.rotaId);
+      let binding = get(/databases/$(database)/documents/vinculos_moradores/$(request.auth.uid)).data;
+      let attendance = binding.get('atendimentos', {}).get(d.rotaId, {});
+      return d.keys().hasOnly(['moradorUid','rotaId','passagemId','sessaoId','revisao','resposta','registradoEm'])
+        && d.moradorUid == request.auth.uid
+        && d.rotaId is string && d.rotaId.size() > 0 && d.rotaId.size() <= 128
+        && d.passagemId is string && d.passagemId.size() > 0 && d.passagemId.size() <= 128
+        && d.sessaoId is string && d.sessaoId.matches('^' + d.rotaId + '_[0-9]{13}$')
+        && d.revisao is string && d.revisao == l.revisao
+        && d.resposta in ['coletado','perdeu','proxima']
+        && d.registradoEm == request.time
+        && rlRealResident(d.rotaId, l)
+        && d.passagemId in attendance.get('passagensIds', [])
+        && l.passagensPermitidas.get(d.passagemId, '') is string;
+    }
+    match /feedback_coletas/{id} {
+      allow get: if admin() || (request.auth != null && resource.data.moradorUid == request.auth.uid);
+      allow list: if admin();
+      allow create: if request.auth != null && rlFeedbackPayload(request.resource.data);
+      allow update: if request.auth != null && rlFeedbackPayload(request.resource.data)
+        && request.resource.data.moradorUid == resource.data.moradorUid
+        && request.resource.data.rotaId == resource.data.rotaId
+        && request.resource.data.passagemId == resource.data.passagemId
+        && request.resource.data.sessaoId == resource.data.sessaoId
+        && request.resource.data.revisao == resource.data.revisao
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['resposta','registradoEm']);
+      allow delete: if false;
+    }

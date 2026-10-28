@@ -50,20 +50,22 @@ class VehicleTelemetry extends Equatable {
       speed: (map['speed'] as num?)?.toDouble() ?? 0.0,
       heading: (map['heading'] as num?)?.toDouble() ?? 0.0,
       status: map['status'] as String? ?? 'em_rota',
-      ultimaAtualizacao: DateTime.tryParse(map['ultimaAtualizacao'] as String? ?? '') ?? DateTime.now(),
+      ultimaAtualizacao:
+          DateTime.tryParse(map['ultimaAtualizacao'] as String? ?? '') ??
+          DateTime.now(),
     );
   }
 
   @override
   List<Object?> get props => [
-        veiculoId,
-        motoristaEmail,
-        rotaId,
-        latitude,
-        longitude,
-        speed,
-        heading,
-        status,
-        ultimaAtualizacao,
-      ];
+    veiculoId,
+    motoristaEmail,
+    rotaId,
+    latitude,
+    longitude,
+    speed,
+    heading,
+    status,
+    ultimaAtualizacao,
+  ];
 }

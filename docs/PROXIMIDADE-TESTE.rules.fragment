@@ -1,0 +1,27 @@
+    // Controlled map tests: only administration writes; only the named participant reads.
+    match /testes_proximidade/{id} {
+      allow get: if admin() || (signedIn() && resource.data.participanteUid == request.auth.uid);
+      allow list: if admin();
+      allow create, update: if admin()
+        && request.resource.data.keys().hasAll(['percursoId','participanteUid','curso','sessaoId','status','latitude','longitude','distancia','atualizadoEm'])
+        && request.resource.data.keys().hasOnly(['percursoId','participanteUid','curso','sessaoId','status','latitude','longitude','distancia','atualizadoEm'])
+        && request.resource.data.percursoId is string && request.resource.data.percursoId.size() > 0 && request.resource.data.percursoId.size() <= 128
+        && request.resource.data.participanteUid is string && request.resource.data.participanteUid.size() > 0
+        && get(/databases/$(database)/documents/usuarios/$(request.resource.data.participanteUid)).data.tipo in ['cidadao','morador']
+        && request.resource.data.curso is map
+        && request.resource.data.curso.keys().hasAll(['bairro','tempoEstimado','pontos','ruasVizinhas','catalogoConferido','somenteTeste','liberadoOperacao'])
+        && request.resource.data.curso.keys().hasOnly(['bairro','tempoEstimado','pontos','ruasVizinhas','catalogoConferido','somenteTeste','liberadoOperacao'])
+        && request.resource.data.curso.bairro is string && request.resource.data.curso.bairro.size() > 0 && request.resource.data.curso.bairro.size() <= 100
+        && request.resource.data.curso.pontos is list && request.resource.data.curso.pontos.size() >= 2 && request.resource.data.curso.pontos.size() <= 400
+        && request.resource.data.curso.ruasVizinhas is list && request.resource.data.curso.ruasVizinhas.size() <= 12
+        && request.resource.data.curso.somenteTeste == true && request.resource.data.curso.catalogoConferido == true && request.resource.data.curso.liberadoOperacao == false
+        && request.resource.data.sessaoId is string && request.resource.data.sessaoId.size() > 0 && request.resource.data.sessaoId.size() <= 128
+        && request.resource.data.status in ['coletando','pausado','concluido']
+        && request.resource.data.latitude is number && request.resource.data.latitude >= -90 && request.resource.data.latitude <= 90
+        && request.resource.data.longitude is number && request.resource.data.longitude >= -180 && request.resource.data.longitude <= 180
+        && request.resource.data.distancia is number && request.resource.data.distancia >= 0 && request.resource.data.distancia <= 10000
+        && request.resource.data.atualizadoEm == request.time
+        && (!exists(/databases/$(database)/documents/testes_proximidade/$(id)) ||
+          (request.resource.data.participanteUid == resource.data.participanteUid && request.resource.data.percursoId == resource.data.percursoId && request.resource.data.curso == resource.data.curso));
+      allow delete: if false;
+    }

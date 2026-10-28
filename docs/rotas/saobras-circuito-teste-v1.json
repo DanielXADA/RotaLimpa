@@ -1,0 +1,349 @@
+{
+  "id": "saobras_circuito_teste_v1",
+  "uso": "Simulação local, não operacional",
+  "data": "2026-10-04",
+  "publicadoNoFirebase": false,
+  "distanciaMetros": 1031,
+  "pontos": 29,
+  "sequenciaVias": [
+    "Avenida Gentil Bittencourt",
+    "Travessa Barão de Mamoré",
+    "Avenida Conselheiro Furtado",
+    "Avenida José Bonifácio"
+  ],
+  "anchors": [
+    "6950883265",
+    "344718765",
+    "491630314",
+    "370205945",
+    "6950883265"
+  ],
+  "edges": [
+    {
+      "from": "6950883265",
+      "to": "9173272820",
+      "way": "354917975",
+      "name": "Avenida Gentil Bittencourt",
+      "distance": 67.21515761072371
+    },
+    {
+      "from": "9173272820",
+      "to": "6950883267",
+      "way": "354917975",
+      "name": "Avenida Gentil Bittencourt",
+      "distance": 16.11629256161809
+    },
+    {
+      "from": "6950883267",
+      "to": "6952010028",
+      "way": "742869274",
+      "name": "Avenida Gentil Bittencourt",
+      "distance": 3.5275827136067095
+    },
+    {
+      "from": "6952010028",
+      "to": "6950883260",
+      "way": "31003449",
+      "name": "Avenida Gentil Bittencourt",
+      "distance": 3.2463988603275302
+    },
+    {
+      "from": "6950883260",
+      "to": "6950883259",
+      "way": "31003449",
+      "name": "Avenida Gentil Bittencourt",
+      "distance": 1.8893737868917109
+    },
+    {
+      "from": "6950883259",
+      "to": "6950883266",
+      "way": "31003449",
+      "name": "Avenida Gentil Bittencourt",
+      "distance": 2.1541481574099386
+    },
+    {
+      "from": "6950883266",
+      "to": "6950883257",
+      "way": "31003449",
+      "name": "Avenida Gentil Bittencourt",
+      "distance": 2.8721266742443987
+    },
+    {
+      "from": "6950883257",
+      "to": "6950883258",
+      "way": "31003449",
+      "name": "Avenida Gentil Bittencourt",
+      "distance": 5.982385284057682
+    },
+    {
+      "from": "6950883258",
+      "to": "9173272819",
+      "way": "31003449",
+      "name": "Avenida Gentil Bittencourt",
+      "distance": 101.27807529434352
+    },
+    {
+      "from": "9173272819",
+      "to": "6492302196",
+      "way": "31003449",
+      "name": "Avenida Gentil Bittencourt",
+      "distance": 29.381243667201236
+    },
+    {
+      "from": "6492302196",
+      "to": "12708332289",
+      "way": "31003449",
+      "name": "Avenida Gentil Bittencourt",
+      "distance": 82.60198214314038
+    },
+    {
+      "from": "12708332289",
+      "to": "344718765",
+      "way": "31003449",
+      "name": "Avenida Gentil Bittencourt",
+      "distance": 38.515530383430125
+    },
+    {
+      "from": "344718765",
+      "to": "4308136719",
+      "way": "40532189",
+      "name": "Travessa Barão de Mamoré",
+      "distance": 45.556790635737094
+    },
+    {
+      "from": "4308136719",
+      "to": "491630314",
+      "way": "40532189",
+      "name": "Travessa Barão de Mamoré",
+      "distance": 103.9821588428906
+    },
+    {
+      "from": "491630314",
+      "to": "3975113606",
+      "way": "344887353",
+      "name": "Avenida Conselheiro Furtado",
+      "distance": 65.61974267315925
+    },
+    {
+      "from": "3975113606",
+      "to": "9018978598",
+      "way": "344887353",
+      "name": "Avenida Conselheiro Furtado",
+      "distance": 14.277824225067219
+    },
+    {
+      "from": "9018978598",
+      "to": "9018978601",
+      "way": "344887353",
+      "name": "Avenida Conselheiro Furtado",
+      "distance": 18.852690441791726
+    },
+    {
+      "from": "9018978601",
+      "to": "4308136722",
+      "way": "344887353",
+      "name": "Avenida Conselheiro Furtado",
+      "distance": 4.32585157814934
+    },
+    {
+      "from": "4308136722",
+      "to": "9018978604",
+      "way": "344887353",
+      "name": "Avenida Conselheiro Furtado",
+      "distance": 16.116753036502143
+    },
+    {
+      "from": "9018978604",
+      "to": "3761153427",
+      "way": "344887353",
+      "name": "Avenida Conselheiro Furtado",
+      "distance": 30.183085582723983
+    },
+    {
+      "from": "3761153427",
+      "to": "11796332593",
+      "way": "344887353",
+      "name": "Avenida Conselheiro Furtado",
+      "distance": 196.60002329822964
+    },
+    {
+      "from": "11796332593",
+      "to": "370205945",
+      "way": "344887353",
+      "name": "Avenida Conselheiro Furtado",
+      "distance": 6.439609946755683
+    },
+    {
+      "from": "370205945",
+      "to": "14057782260",
+      "way": "742452633",
+      "name": "Avenida José Bonifácio",
+      "distance": 65.8085373879603
+    },
+    {
+      "from": "14057782260",
+      "to": "492644000",
+      "way": "742452633",
+      "name": "Avenida José Bonifácio",
+      "distance": 8.222386003195338
+    },
+    {
+      "from": "492644000",
+      "to": "492644012",
+      "way": "355200992",
+      "name": "Avenida José Bonifácio",
+      "distance": 28.822498808409367
+    },
+    {
+      "from": "492644012",
+      "to": "4308136718",
+      "way": "355200992",
+      "name": "Avenida José Bonifácio",
+      "distance": 41.557798672218716
+    },
+    {
+      "from": "4308136718",
+      "to": "12920204390",
+      "way": "355200992",
+      "name": "Avenida José Bonifácio",
+      "distance": 17.71752592061913
+    },
+    {
+      "from": "12920204390",
+      "to": "6950883265",
+      "way": "355200992",
+      "name": "Avenida José Bonifácio",
+      "distance": 11.859796876120772
+    }
+  ],
+  "coordinates": [
+    [
+      -48.4689126,
+      -1.4545164
+    ],
+    [
+      -48.4683087,
+      -1.4544858
+    ],
+    [
+      -48.4681639,
+      -1.4544785
+    ],
+    [
+      -48.4681361,
+      -1.4544938
+    ],
+    [
+      -48.46811,
+      -1.4545069
+    ],
+    [
+      -48.4680954,
+      -1.4545156
+    ],
+    [
+      -48.4680766,
+      -1.4545203
+    ],
+    [
+      -48.4680508,
+      -1.4545217
+    ],
+    [
+      -48.467997,
+      -1.4545203
+    ],
+    [
+      -48.467086,
+      -1.4545062
+    ],
+    [
+      -48.4668217,
+      -1.4545032
+    ],
+    [
+      -48.4660788,
+      -1.4545203
+    ],
+    [
+      -48.4657324,
+      -1.4545282
+    ],
+    [
+      -48.4657311,
+      -1.4549379
+    ],
+    [
+      -48.4657061,
+      -1.4558727
+    ],
+    [
+      -48.4662957,
+      -1.4559019
+    ],
+    [
+      -48.466424,
+      -1.455908
+    ],
+    [
+      -48.4665929,
+      -1.4559234
+    ],
+    [
+      -48.4666317,
+      -1.4559264
+    ],
+    [
+      -48.4667763,
+      -1.455937
+    ],
+    [
+      -48.4670471,
+      -1.4559569
+    ],
+    [
+      -48.4688117,
+      -1.4560763
+    ],
+    [
+      -48.4688695,
+      -1.4560802
+    ],
+    [
+      -48.4688755,
+      -1.4554884
+    ],
+    [
+      -48.4688781,
+      -1.4554145
+    ],
+    [
+      -48.46888,
+      -1.4551553
+    ],
+    [
+      -48.4688981,
+      -1.454782
+    ],
+    [
+      -48.4689068,
+      -1.4546229
+    ],
+    [
+      -48.4689126,
+      -1.4545164
+    ]
+  ],
+  "validacao": {
+    "sentidosCompativeis": true,
+    "conversoesSemConflitoNaCopiaOSM": true,
+    "acessosPrivadosIdentificados": 0,
+    "simulacaoAparelho": "Aprovada no MuMu em 04/10/2026: 69/69 pontos densificados, 100%",
+    "caminhao": "Pendente: medidas e conferência em campo"
+  },
+  "limites": [
+    "Circuito de teste; não comprova cobertura integral de São Brás",
+    "Dados OSM sem confirmação de sinalização e obras atuais",
+    "Sem persistência de coleta ou transmissão de localização na simulação"
+  ]
+}

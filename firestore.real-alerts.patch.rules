@@ -1,0 +1,67 @@
+
+    // Alertas reais em primeiro plano; nenhuma consulta pública à frota.
+    function rlRealLink(id) {
+      return get(/databases/$(database)/documents/vinculos_acompanhamento/$(id)).data;
+    }
+    function rlRealActive(l) {
+      let scale = get(/databases/$(database)/documents/escalas/$(l.escalaId)).data;
+      let vehicle = get(/databases/$(database)/documents/veiculos/$(l.veiculoId)).data;
+      return l.habilitado == true && l.catalogoAprovado == true && l.somenteTeste == false
+        && l.publicId == l.rotaId && request.time >= l.validoDe && request.time < l.validoAte
+        && (request.time - duration.value(3, 'h')).dayOfWeek() in l.diasSemana
+        && scale.status == 'Ativa' && scale.motoristaUid == l.motoristaUid
+        && scale.veiculoId == l.veiculoId && l.rotaId in scale.rotasIds
+        && scale.diasSemana == l.diasSemana && vehicle.ativo == true;
+    }
+    function rlRealCitizen(id) {
+      let binding = get(/databases/$(database)/documents/vinculos_moradores/$(request.auth.uid)).data;
+      let l = rlRealLink(id);
+      let pickup = get(/databases/$(database)/documents/usuarios/$(request.auth.uid)).data.endereco.pontoColeta;
+      return binding.aprovado == true && binding.moradorUid == request.auth.uid
+        && binding.configuracao.publicId == id && binding.configuracao.revisao == l.revisao
+        && l.moradores.get(request.auth.uid, false) == true
+        && binding.pontoColeta.latitude == pickup.latitude
+        && binding.pontoColeta.longitude == pickup.longitude && rlRealActive(l);
+    }
+    function rlRealPayload(d) {
+      return d.keys().hasOnly(['municipioId','sessaoId','passagemId','ruaId','revisao',
+        'latitude','longitude','precisao','observadoEm','atualizadoEm','status','publicado'])
+        && d.municipioId == 1501402 && d.publicado == true
+        && d.sessaoId is string && d.sessaoId.size() > 0 && d.sessaoId.size() <= 128
+        && d.passagemId is string && d.ruaId is string && d.revisao is string
+        && d.latitude is number && d.latitude >= -90 && d.latitude <= 90
+        && d.longitude is number && d.longitude >= -180 && d.longitude <= 180
+        && d.precisao is number && d.precisao > 0 && d.precisao <= 15
+        && d.observadoEm is timestamp && d.observadoEm <= request.time
+        && d.observadoEm >= request.time - duration.value(30, 's')
+        && d.atualizadoEm == request.time && d.status in ['coletando','pausado','concluido'];
+    }
+    function rlRealWriter(id, d) {
+      let l = rlRealLink(id);
+      return driver() && request.auth.uid == l.motoristaUid && assignedRoute(l.rotaId)
+        && rlRealActive(l) && d.revisao == l.revisao
+        && l.passagensPermitidas.get(d.passagemId, '') == d.ruaId
+        && d.sessaoId.matches('^' + id + '_[0-9]{13}$');
+    }
+    match /vinculos_acompanhamento/{id} {
+      allow get: if admin() || (driver() && assignedRoute(id));
+      allow list: if admin();
+      allow create, update: if recentAdmin() && request.resource.data.rotaId == id
+        && request.resource.data.publicId == id && request.resource.data.catalogoAprovado == true
+        && request.resource.data.somenteTeste == false;
+      allow delete: if recentAdmin();
+    }
+    match /vinculos_moradores/{uid} {
+      allow get: if admin() || (request.auth != null && request.auth.uid == uid);
+      allow list: if admin();
+      allow create, update: if recentAdmin() && request.resource.data.moradorUid == uid;
+      allow delete: if recentAdmin();
+    }
+    match /acompanhamento_publico/{id} {
+      allow get: if admin() || (request.auth != null && rlRealCitizen(id));
+      allow list: if false;
+      allow create: if rlRealPayload(request.resource.data) && rlRealWriter(id, request.resource.data);
+      allow update: if rlRealPayload(request.resource.data) && rlRealWriter(id, request.resource.data)
+        && request.resource.data.observadoEm >= resource.data.observadoEm;
+      allow delete: if recentAdmin();
+    }

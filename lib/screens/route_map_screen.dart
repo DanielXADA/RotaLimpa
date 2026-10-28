@@ -1,9 +1,14 @@
+import '../features/citizen/data/operational_gps_bridge.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
+import '../features/tracking/data/repositories/sqlite_tracking_session_store.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../app/app_routes.dart';
 import '../core/services/background_location_service.dart';
 import '../features/tracking/data/repositories/tracking_repository.dart';
+import '../features/tracking/data/repositories/firestore_daily_execution.dart';
 import '../features/tracking/presentation/cubit/tracking_cubit.dart';
 import '../features/tracking/presentation/cubit/tracking_state.dart';
 import '../features/tracking/presentation/widgets/widgets.dart';
@@ -28,14 +33,42 @@ class RouteMapScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final rota = rotaInicialModel;
+    final email = FirebaseAuth.instance.currentUser?.email;
+    if (rota != null &&
+        (email == null ||
+            !rota.pertenceAoMotorista(
+              email,
+              uid: FirebaseAuth.instance.currentUser?.uid,
+            ))) {
+      return Scaffold(
+        appBar: AppBar(title: const Text('Rota Limpa')),
+        body: const Center(
+          child: Padding(
+            padding: EdgeInsets.all(24),
+            child: Text(
+              'Esta rota não está atribuída à sua conta.',
+              textAlign: TextAlign.center,
+            ),
+          ),
+        ),
+      );
+    }
     return BlocProvider(
       create: (context) => TrackingCubit(
         repository: TrackingRepository(),
+        executionCoordinator: FirestoreDailyExecution(),
+        collectionBridge: OperationalGpsBridge(),
+        sessionStore:
+            !kIsWeb &&
+                defaultTargetPlatform == TargetPlatform.android &&
+                FirebaseAuth.instance.currentUser != null
+            ? SqliteTrackingSessionStore(
+                ownerUid: FirebaseAuth.instance.currentUser!.uid,
+              )
+            : null,
         locationService: BackgroundLocationService(),
-      )..inicializarRota(
-          rotaModel: rotaInicialModel,
-          rotaInicial: rotaInicial,
-        ),
+      )..inicializarRota(rotaModel: rotaInicialModel, rotaInicial: rotaInicial),
       child: const _RouteMapView(),
     );
   }
@@ -55,12 +88,20 @@ class _RouteMapViewState extends State<_RouteMapView> {
   Widget build(BuildContext context) {
     return BlocConsumer<TrackingCubit, TrackingState>(
       listenWhen: (previous, current) =>
-          previous.status != current.status ||
+          (previous.status != current.status &&
+              !(previous.status == TrackingStatus.loading &&
+                  current.status == TrackingStatus.completed)) ||
           (current.errorMessage != null &&
               previous.errorMessage != current.errorMessage),
       listener: (context, state) {
         // Redireciona para o relatório ao finalizar a operação
-        if (state.status == TrackingStatus.completed) {
+        if (state.status == TrackingStatus.completed && state.isPercursoTeste) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text('Teste encerrado. Nenhuma coleta foi registrada.'),
+            ),
+          );
+        } else if (state.status == TrackingStatus.completed) {
           Navigator.of(context).pushNamed(
             AppRoutes.routeReport,
             arguments: {
@@ -97,9 +138,7 @@ class _RouteMapViewState extends State<_RouteMapView> {
         if (state.status == TrackingStatus.loading) {
           return const Scaffold(
             body: Center(
-              child: CircularProgressIndicator(
-                color: AppColors.primary,
-              ),
+              child: CircularProgressIndicator(color: AppColors.primary),
             ),
           );
         }
@@ -114,11 +153,7 @@ class _RouteMapViewState extends State<_RouteMapView> {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Icon(
-                      Icons.location_off,
-                      size: 64,
-                      color: Colors.red,
-                    ),
+                    const Icon(Icons.location_off, size: 64, color: Colors.red),
                     const SizedBox(height: 16),
                     Text(
                       state.errorMessage ??
@@ -128,9 +163,8 @@ class _RouteMapViewState extends State<_RouteMapView> {
                     ),
                     const SizedBox(height: 20),
                     ElevatedButton(
-                      onPressed: () => context
-                          .read<TrackingCubit>()
-                          .inicializarRota(),
+                      onPressed: () =>
+                          context.read<TrackingCubit>().inicializarRota(),
                       child: const Text('Tentar novamente'),
                     ),
                   ],
@@ -149,16 +183,10 @@ class _RouteMapViewState extends State<_RouteMapView> {
               // 1. Google Maps isolado
               const RouteGoogleMap(),
 
-              // 2. Card Superior com dados do Motorista e Acesso ao Menu
-              DriverHeaderCard(
+              // Keep navigation visible; driver and route details open on demand.
+              RouteStatusBanner(
                 onOpenDrawer: () => _scaffoldKey.currentState?.openDrawer(),
               ),
-
-              // 3. Banner Informativo de Desvio / Cálculo de Rota
-              const RouteStatusBanner(),
-
-              // 4. Botões Flutuantes de Ações do Mapa (Centralizar, GPS, Simulação)
-              const MapActionButtons(),
 
               // 5. Painel Inferior de Resumo, Progresso e Finalização da Rota
               const RouteBottomSummary(),

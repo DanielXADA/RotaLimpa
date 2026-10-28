@@ -1,0 +1,790 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Daily ledger and per-scale execution mutex. No citizen/fleet queries.
+    function executionFree(scaleId) {
+      return !exists(/databases/$(database)/documents/escalas/$(scaleId)/controle/execucao)
+        || get(/databases/$(database)/documents/escalas/$(scaleId)/controle/execucao).data.status == 'concluido';
+    }
+    function driverExecutionFree() {
+      let current = profile().get('escalaAtualId', '');
+      return current == '' || executionFree(current);
+    }
+    function executionDay() {
+      let t = request.time - duration.value(3, 'h');
+      return string(t.year()) + '-' + (t.month() < 10 ? '0' : '') + string(t.month())
+        + '-' + (t.day() < 10 ? '0' : '') + string(t.day());
+    }
+    function executionAssignment(d) {
+      let s = get(/databases/$(database)/documents/escalas/$(d.escalaId)).data;
+      return driver() && d.motoristaUid == request.auth.uid
+        && profile().get('escalaAtualId', '') == d.escalaId
+        && s.status == 'Ativa' && s.motoristaUid == request.auth.uid && d.rotaId in s.rotasIds
+        && (s.get('veiculoId', '') == '' ? s.identificadorExecucao == d.veiculoId
+          : get(/databases/$(database)/documents/veiculos/$(s.veiculoId)).data.nome == d.veiculoId);
+    }
+    function executionPayload(d) {
+      return d.keys().hasOnly(['execucaoId','sessaoId','escalaId','rotaId','motoristaUid','veiculoId',
+          'diaOperacao','iniciadoEm','atualizadoEm','status','reciboId'])
+        && d.execucaoId is string && d.execucaoId.size() <= 256
+        && d.rotaId is string && d.rotaId.size() > 0 && d.rotaId.size() <= 128
+        && d.escalaId is string && d.escalaId.size() > 0
+        && d.veiculoId is string && d.veiculoId.size() > 0
+        && d.diaOperacao is string && d.diaOperacao.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+        && d.execucaoId == d.rotaId + '_' + d.diaOperacao
+        && d.sessaoId is string && d.sessaoId.matches('^' + d.rotaId + '_[0-9]{13}$')
+        && d.iniciadoEm is timestamp && d.iniciadoEm <= request.time
+        && d.atualizadoEm == request.time && d.status in ['coletando','pausado','concluido'];
+    }
+    function executionPair(d) {
+      return getAfter(/databases/$(database)/documents/escalas/$(d.escalaId)/controle/execucao).data == d;
+    }
+    function executionTransition(before, after) {
+      return before.status in ['coletando','pausado']
+        && ((after.status in ['coletando','pausado']
+          && after.diff(before).affectedKeys().hasOnly(['status','atualizadoEm']))
+          || (after.status == 'concluido' && after.reciboId is string
+            && after.diff(before).affectedKeys().hasOnly(['status','atualizadoEm','reciboId'])
+            && getAfter(/databases/$(database)/documents/historico_rotas/$(after.reciboId)).data.motoristaUid == request.auth.uid
+            && getAfter(/databases/$(database)/documents/historico_rotas/$(after.reciboId)).data.rotaId == after.rotaId
+            && getAfter(/databases/$(database)/documents/historico_rotas/$(after.reciboId)).data.veiculoId == after.veiculoId
+            && getAfter(/databases/$(database)/documents/historico_rotas/$(after.reciboId)).data.criadoEm == request.time));
+    }
+    match /execucoes_diarias/{id} {
+      allow get: if admin() || (signedIn() && resource.data.motoristaUid == request.auth.uid)
+        || (driver() && !exists(/databases/$(database)/documents/execucoes_diarias/$(id)));
+      allow list, delete: if false;
+      allow create: if executionPayload(request.resource.data) && request.resource.data.execucaoId == id
+        && request.resource.data.status == 'coletando' && !('reciboId' in request.resource.data)
+        && request.resource.data.diaOperacao == executionDay()
+        && request.resource.data.iniciadoEm >= request.time - duration.value(24, 'h')
+        && belemWeekday() in get(/databases/$(database)/documents/escalas/$(request.resource.data.escalaId)).data.diasSemana
+        && executionAssignment(request.resource.data) && executionFree(request.resource.data.escalaId)
+        && executionPair(request.resource.data);
+      allow update: if executionPayload(request.resource.data) && executionAssignment(request.resource.data)
+        && executionTransition(resource.data, request.resource.data) && executionPair(request.resource.data);
+    }
+    match /escalas/{scaleId}/controle/execucao {
+      allow get: if admin() || (driver() && (profile().get('escalaAtualId', '') == scaleId
+        || driverOffer(get(/databases/$(database)/documents/escalas/$(scaleId)).data)));
+      allow list, delete: if false;
+      allow create: if executionPayload(request.resource.data) && request.resource.data.escalaId == scaleId
+        && executionAssignment(request.resource.data)
+        && getAfter(/databases/$(database)/documents/execucoes_diarias/$(request.resource.data.execucaoId)).data == request.resource.data;
+      allow update: if executionPayload(request.resource.data) && request.resource.data.escalaId == scaleId
+        && executionAssignment(request.resource.data)
+        && (resource.data.status == 'concluido' || executionTransition(resource.data, request.resource.data))
+        && getAfter(/databases/$(database)/documents/execucoes_diarias/$(request.resource.data.execucaoId)).data == request.resource.data;
+    }
+
+    // Immutable administrative snapshots; never assignments or live tracking.
+    function fleetPlanAdmin() {
+      return request.auth != null && request.auth.token.admin == true;
+    }
+    function fleetPlanRecentAdmin() {
+      return fleetPlanAdmin() && request.auth.token.auth_time is int
+        && request.time.toMillis() / 1000 - request.auth.token.auth_time < 300
+        && request.time.toMillis() / 1000 >= request.auth.token.auth_time;
+    }
+    match /planos_frota/{planId} {
+      allow read: if fleetPlanAdmin();
+      allow create: if fleetPlanRecentAdmin()
+        && request.resource.data.keys().hasOnly(['nome', 'versao', 'status', 'bairros', 'objetivo', 'estrategia', 'setores', 'quantidadeEtapas', 'trechosObrigatorios', 'metros', 'metrosDeslocamento', 'maiorPercursoMetros', 'autorUid', 'criadoEm'])
+        && request.resource.data.nome is string
+        && request.resource.data.nome.size() > 0 && request.resource.data.nome.size() <= 100
+        && request.resource.data.versao == 1
+        && request.resource.data.status == 'Rascunho'
+        && request.resource.data.autorUid == request.auth.uid
+        && request.resource.data.criadoEm == request.time
+        && request.resource.data.bairros is list
+        && request.resource.data.bairros.size() > 0 && request.resource.data.bairros.size() <= 3
+        && request.resource.data.objetivo in ['balanceJourneys', 'reduceFleetDistance']
+        && request.resource.data.estrategia is string
+        && request.resource.data.setores is list
+        && request.resource.data.setores.size() > 0 && request.resource.data.setores.size() <= 6
+        && request.resource.data.quantidadeEtapas is int
+        && request.resource.data.quantidadeEtapas > 0 && request.resource.data.quantidadeEtapas <= 360
+        && request.resource.data.trechosObrigatorios is list
+        && request.resource.data.trechosObrigatorios.size() > 0
+        && request.resource.data.metros is number && request.resource.data.metros > 0
+        && request.resource.data.metrosDeslocamento is number && request.resource.data.metrosDeslocamento >= 0
+        && request.resource.data.metrosDeslocamento <= request.resource.data.metros
+        && request.resource.data.maiorPercursoMetros is number && request.resource.data.maiorPercursoMetros > 0;
+      allow update, delete: if false;
+      match /etapas/{stageId} {
+        allow read: if fleetPlanAdmin();
+        allow create: if fleetPlanRecentAdmin()
+          && request.resource.data.keys().hasOnly(['bairro', 'trechosInacessiveis', 'pontosAlternativos', 'trechosSugeridos', 'ruasSugeridas', 'tempoEstimado', 'pontos', 'ruasVizinhas', 'catalogoConferido', 'somenteTeste', 'liberadoOperacao', 'setor', 'ordem'])
+          && !exists(/databases/$(database)/documents/planos_frota/$(planId))
+          && getAfter(/databases/$(database)/documents/planos_frota/$(planId)).data.autorUid == request.auth.uid
+          && getAfter(/databases/$(database)/documents/planos_frota/$(planId)).data.status == 'Rascunho'
+          && request.resource.data.setor is int && request.resource.data.setor >= 1 && request.resource.data.setor <= 6
+          && request.resource.data.ordem is int && request.resource.data.ordem >= 1 && request.resource.data.ordem <= 60
+          && request.resource.data.somenteTeste == true
+          && request.resource.data.liberadoOperacao == false
+          && request.resource.data.catalogoConferido == false
+          && request.resource.data.pontos is list
+          && request.resource.data.pontos.size() >= 2 && request.resource.data.pontos.size() <= 400;
+        allow update, delete: if false;
+      }
+    }
+
+
+    // Alertas reais em primeiro plano; nenhuma consulta pública à frota.
+    function rlRealLink(id) {
+      return get(/databases/$(database)/documents/vinculos_acompanhamento/$(id)).data;
+    }
+    function rlRealScheduled(l) {
+      let scale = get(/databases/$(database)/documents/escalas/$(l.escalaId)).data;
+      return l.habilitado == true && l.catalogoAprovado == true && l.somenteTeste == false
+        && l.publicId == l.rotaId && request.time >= l.validoDe && request.time < l.validoAte
+        && scale.status == 'Ativa' && l.rotaId in scale.rotasIds
+        && scale.diasSemana == l.diasSemana
+        && (scale.get('veiculoId', '') == ''
+          ? scale.identificadorExecucao is string
+          : get(/databases/$(database)/documents/veiculos/$(scale.veiculoId)).data.ativo == true);
+    }
+    function rlRealActive(l) {
+      return rlRealScheduled(l) && (request.time - duration.value(3, 'h')).dayOfWeek() in l.diasSemana;
+    }
+    function rlRealResident(id, l) {
+      let binding = get(/databases/$(database)/documents/vinculos_moradores/$(request.auth.uid)).data;
+      let cfg = binding.get('atendimentos', {}).get(id, {}).get('configuracao', binding.get('configuracao', {}));
+      let pickup = get(/databases/$(database)/documents/usuarios/$(request.auth.uid)).data.endereco.pontoColeta;
+      return binding.aprovado == true && binding.moradorUid == request.auth.uid
+        && cfg.publicId == id && cfg.revisao == l.revisao
+        && l.moradores.get(request.auth.uid, false) == true
+        && binding.pontoColeta.latitude == pickup.latitude
+        && binding.pontoColeta.longitude == pickup.longitude;
+    }
+    function rlRealCitizen(id) {
+      let l = rlRealLink(id);
+      return rlRealResident(id, l) && rlRealActive(l);
+    }
+    match /programacao_pontos/{id} {
+      allow get: if admin() || (request.auth != null
+        && rlRealResident(id, rlRealLink(id)) && rlRealScheduled(rlRealLink(id))
+        && resource.data.revisao == rlRealLink(id).revisao);
+      allow list: if false;
+      allow create, update: if recentAdmin()
+        && request.resource.data.keys().hasOnly(['linhaNome','revisao','diasSemana','validoAte'])
+        && request.resource.data.linhaNome is string
+        && request.resource.data.revisao == getAfter(/databases/$(database)/documents/vinculos_acompanhamento/$(id)).data.revisao
+        && request.resource.data.diasSemana == getAfter(/databases/$(database)/documents/vinculos_acompanhamento/$(id)).data.diasSemana
+        && request.resource.data.validoAte == getAfter(/databases/$(database)/documents/vinculos_acompanhamento/$(id)).data.validoAte;
+      allow delete: if recentAdmin();
+    }
+    function rlRealPayload(d) {
+      return d.keys().hasOnly(['municipioId','sessaoId','passagemId','ruaId','revisao',
+        'latitude','longitude','precisao','observadoEm','atualizadoEm','status','publicado'])
+        && d.municipioId == 1501402 && d.publicado == true
+        && d.sessaoId is string && d.sessaoId.size() > 0 && d.sessaoId.size() <= 128
+        && d.passagemId is string && d.ruaId is string && d.revisao is string
+        && d.latitude is number && d.latitude >= -90 && d.latitude <= 90
+        && d.longitude is number && d.longitude >= -180 && d.longitude <= 180
+        && d.precisao is number && d.precisao > 0 && d.precisao <= 15
+        // Bound device/server clock skew; readers still wait for observation time.
+        && d.observadoEm is timestamp && d.observadoEm <= request.time + duration.value(2, 's')
+        && d.observadoEm >= request.time - duration.value(30, 's')
+        && d.atualizadoEm == request.time && d.status in ['coletando','pausado','concluido'];
+    }
+    function rlRealWriter(id, d) {
+      let l = rlRealLink(id);
+      let scale = get(/databases/$(database)/documents/escalas/$(l.escalaId)).data;
+      return driver() && request.auth.uid == scale.motoristaUid && assignedRoute(l.rotaId)
+        && rlRealActive(l) && d.revisao == l.revisao
+        && l.passagensPermitidas.get(d.passagemId, '') == d.ruaId
+        && d.sessaoId.matches('^' + id + '_[0-9]{13}$');
+    }
+    match /vinculos_acompanhamento/{id} {
+      allow get: if admin() || (driver() && assignedRoute(id));
+      allow list: if admin();
+      allow create, update: if recentAdmin() && request.resource.data.rotaId == id
+        && request.resource.data.publicId == id && request.resource.data.catalogoAprovado == true
+        && request.resource.data.somenteTeste == false;
+      allow delete: if recentAdmin();
+    }
+    match /vinculos_moradores/{uid} {
+      allow get: if admin() || (request.auth != null && request.auth.uid == uid);
+      allow list: if admin();
+      allow create, update: if recentAdmin() && request.resource.data.moradorUid == uid;
+      allow delete: if recentAdmin();
+    }
+    match /acompanhamento_publico/{id} {
+      allow get: if admin() || (request.auth != null && rlRealCitizen(id));
+      allow list: if false;
+      allow create: if rlRealPayload(request.resource.data) && rlRealWriter(id, request.resource.data);
+      allow update: if rlRealPayload(request.resource.data) && rlRealWriter(id, request.resource.data)
+        && request.resource.data.observadoEm >= resource.data.observadoEm;
+      allow delete: if recentAdmin();
+    }
+    function rlExecutionPayload(d) {
+      return d.keys().hasOnly(['municipioId','sessaoId','revisao','iniciadoEm','atualizadoEm','status'])
+        && d.municipioId == 1501402
+        && d.sessaoId is string && d.sessaoId.size() > 0 && d.sessaoId.size() <= 128
+        && d.revisao is string && d.revisao.size() > 0 && d.revisao.size() <= 128
+        && d.iniciadoEm is timestamp && d.iniciadoEm <= request.time
+        && d.iniciadoEm >= request.time - duration.value(18, 'h')
+        && d.atualizadoEm == request.time
+        && d.status in ['coletando','pausado','concluido'];
+    }
+    function rlExecutionWriter(id, d) {
+      let l = rlRealLink(id);
+      let scale = get(/databases/$(database)/documents/escalas/$(l.escalaId)).data;
+      return driver() && request.auth.uid == scale.motoristaUid && assignedRoute(l.rotaId)
+        && rlRealActive(l) && d.revisao == l.revisao
+        && d.sessaoId.matches('^' + id + '_[0-9]{13}$');
+    }
+    function rlExecutionReader(id) {
+      let l = rlRealLink(id);
+      let s = get(/databases/$(database)/documents/escalas/$(l.escalaId)).data;
+      return driver() && s.motoristaUid == request.auth.uid
+        && assignedRoute(l.rotaId) && rlRealActive(l);
+    }
+    match /execucoes_coleta/{id} {
+      allow get: if admin() || (request.auth != null &&
+        (rlRealCitizen(id) || rlExecutionReader(id)));
+      allow list: if false;
+      allow create: if rlExecutionPayload(request.resource.data)
+        && rlExecutionWriter(id, request.resource.data)
+        && request.resource.data.status == 'coletando';
+      allow update: if rlExecutionPayload(request.resource.data)
+        && rlExecutionWriter(id, request.resource.data)
+        && (resource.data.status != 'concluido' || request.resource.data.sessaoId != resource.data.sessaoId)
+        && (request.resource.data.sessaoId != resource.data.sessaoId
+          ? request.resource.data.status == 'coletando' && request.resource.data.iniciadoEm == request.time
+          : request.resource.data.iniciadoEm == resource.data.iniciadoEm);
+      allow delete: if recentAdmin();
+    }
+    function rlFeedbackPayload(d) {
+      let l = rlRealLink(d.rotaId);
+      let binding = get(/databases/$(database)/documents/vinculos_moradores/$(request.auth.uid)).data;
+      let attendance = binding.get('atendimentos', {}).get(d.rotaId, {});
+      return d.keys().hasOnly(['moradorUid','rotaId','passagemId','sessaoId','revisao','resposta','registradoEm'])
+        && d.moradorUid == request.auth.uid
+        && d.rotaId is string && d.rotaId.size() > 0 && d.rotaId.size() <= 128
+        && d.passagemId is string && d.passagemId.size() > 0 && d.passagemId.size() <= 128
+        && d.sessaoId is string && d.sessaoId.matches('^' + d.rotaId + '_[0-9]{13}$')
+        && d.revisao is string && d.revisao == l.revisao
+        && d.resposta in ['coletado','perdeu','proxima']
+        && d.registradoEm == request.time
+        && rlRealResident(d.rotaId, l)
+        && d.passagemId in attendance.get('passagensIds', [])
+        && l.passagensPermitidas.get(d.passagemId, '') is string;
+    }
+    match /feedback_coletas/{id} {
+      allow get: if admin() || (request.auth != null && resource.data.moradorUid == request.auth.uid);
+      allow list: if admin();
+      allow create: if request.auth != null && rlFeedbackPayload(request.resource.data);
+      allow update: if request.auth != null && rlFeedbackPayload(request.resource.data)
+        && request.resource.data.moradorUid == resource.data.moradorUid
+        && request.resource.data.rotaId == resource.data.rotaId
+        && request.resource.data.passagemId == resource.data.passagemId
+        && request.resource.data.sessaoId == resource.data.sessaoId
+        && request.resource.data.revisao == resource.data.revisao
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['resposta','registradoEm']);
+      allow delete: if false;
+    }
+
+    function signedIn() { return request.auth != null; }
+    // Claims administrativas somente são emitidas por ambiente confiável.
+    function admin() { return signedIn() && request.auth.token.get('admin', false) == true; }
+
+    function recentAdmin() {
+      return admin() && request.auth.token.get('auth_time', 0) is int
+        && request.auth.token.get('auth_time', 0) > 0
+        && timestamp.value(request.auth.token.auth_time * 1000) <= request.time
+        && request.time - timestamp.value(request.auth.token.auth_time * 1000) <= duration.value(5, 'm');
+    }
+    function routineAdminUpdate(fields) {
+      return admin() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(fields);
+    }
+    function validDriverShift(d) {
+      return d is map
+        && d.keys().hasOnly(['inicio','fim','inicioMinutos','fimMinutos','antecedenciaMinutos'])
+        && d.inicio is string && d.inicio.matches('^([01][0-9]|2[0-3]):[0-5][0-9]$')
+        && d.fim is string && d.fim.matches('^([01][0-9]|2[0-3]):[0-5][0-9]$')
+        && d.inicioMinutos is int && d.inicioMinutos >= 0 && d.inicioMinutos < 1440
+        && d.fimMinutos is int && d.fimMinutos > d.inicioMinutos && d.fimMinutos < 1440
+        && d.antecedenciaMinutos is int
+        && d.antecedenciaMinutos >= 0 && d.antecedenciaMinutos <= 180
+        && d.antecedenciaMinutos <= d.inicioMinutos;
+    }
+    function validDriverShifts(d) {
+      return d.keys().hasOnly(['versao','turnos','atualizadoEm'])
+        && d.versao == 1 && d.atualizadoEm == request.time
+        && d.turnos is map
+        && d.turnos.keys().hasOnly(['Manhã','Tarde','Noite'])
+        && validDriverShift(d.turnos['Manhã'])
+        && validDriverShift(d.turnos['Tarde'])
+        && validDriverShift(d.turnos['Noite']);
+    }
+    match /configuracao_administrativa/{id} {
+      allow read: if admin() || (id == 'turnos_motoristas' && driver());
+      allow create, update: if id == 'turnos_motoristas' && recentAdmin()
+        && validDriverShifts(request.resource.data);
+      allow delete: if false;
+    }
+    match /auditoria_administrativa/{id} {
+      allow read: if admin();
+      allow create: if (recentAdmin()
+        && request.resource.data.keys().hasOnly(['autorUid', 'cadastro', 'recursoId', 'acao', 'campos', 'criadoEm'])
+        && request.resource.data.autorUid == request.auth.uid
+        && request.resource.data.cadastro in ['veiculos', 'usuarios', 'percursos', 'escalas', 'cronogramas_publicos', 'terminais', 'linhas']
+        && request.resource.data.recursoId is string && request.resource.data.recursoId.size() <= 128
+        && request.resource.data.acao in ['arquivar', 'restaurar', 'cancelar', 'liberar', 'atribuir', 'disponibilizar', 'publicar', 'retirar', 'cadastrar', 'editar']
+        && request.resource.data.campos is list && request.resource.data.campos.size() <= 20
+        && request.resource.data.criadoEm == request.time)
+        || (driver()
+          && request.resource.data.keys().hasOnly(['autorUid','cadastro','recursoId','acao','campos','criadoEm'])
+          && request.resource.data.autorUid == request.auth.uid
+          && request.resource.data.cadastro == 'escalas'
+          && request.resource.data.acao == 'reivindicar'
+          && request.resource.data.recursoId == getAfter(/databases/$(database)/documents/usuarios/$(request.auth.uid)).data.escalaAtualId
+          && request.resource.data.campos == ['status','motoristaUid','identificadorExecucao']
+          && request.resource.data.criadoEm == request.time);
+      allow update, delete: if false;
+    }
+
+    // BEGIN terminal-structure-v1
+    function terminalStructureAdmin() {
+      return admin() && request.auth.token.get('terminalId', '') == ''
+        && request.auth.token.get('adminEscopo', 'geral') == 'geral';
+    }
+    function terminalCatalogReady() {
+      return get(/databases/$(database)/documents/configuracao_administrativa/terminais).data.versao == 1;
+    }
+    function validTerminalCatalog(d, id) {
+      return d.keys().hasAll(['nome','codigo','ativo','versao','criadoEm','atualizadoEm'])
+        && d.keys().hasOnly(['nome','codigo','ativo','versao','criadoEm','atualizadoEm'])
+        && d.nome is string && d.nome.size() > 0 && d.nome.size() <= 100
+        && d.codigo is string && d.codigo.matches('[A-Z0-9_-]{2,30}') && id == d.codigo
+        && d.ativo == true && d.versao == 1
+        && d.criadoEm is timestamp && d.atualizadoEm == request.time;
+    }
+    function lineCourseExists(d, i) {
+      return i >= d.percursosIds.size() || (d.percursosIds[i] is string
+        && d.percursosIds[i].size() > 0 && !d.percursosIds[i].matches('.*[/].*')
+        && get(/databases/$(database)/documents/percursos/$(d.percursosIds[i])).data.get('arquivado', false) == false);
+    }
+    function validLineCatalog(d, id) {
+      return d.keys().hasAll(['nome','codigo','terminalId','percursosIds','ativo','versao','criadoEm','atualizadoEm'])
+        && d.keys().hasOnly(['nome','codigo','terminalId','percursosIds','ativo','versao','criadoEm','atualizadoEm'])
+        && d.nome is string && d.nome.size() > 0 && d.nome.size() <= 100
+        && d.codigo is string && d.codigo.matches('[A-Z0-9_-]{2,30}')
+        && d.terminalId is string && d.terminalId.matches('[A-Z0-9_-]{2,30}')
+        && id == d.terminalId + ':' + d.codigo
+        && get(/databases/$(database)/documents/terminais/$(d.terminalId)).data.ativo == true
+        && d.percursosIds is list && d.percursosIds.size() > 0 && d.percursosIds.size() <= 8
+        && d.percursosIds.toSet().size() == d.percursosIds.size()
+        && lineCourseExists(d,0) && lineCourseExists(d,1) && lineCourseExists(d,2) && lineCourseExists(d,3)
+        && lineCourseExists(d,4) && lineCourseExists(d,5) && lineCourseExists(d,6) && lineCourseExists(d,7)
+        && d.ativo == true && d.versao == 1 && d.criadoEm is timestamp && d.atualizadoEm == request.time;
+    }
+    match /terminais/{id} {
+      allow read: if terminalStructureAdmin();
+      allow create: if recentAdmin() && terminalStructureAdmin() && terminalCatalogReady()
+        && validTerminalCatalog(request.resource.data,id) && request.resource.data.criadoEm == request.time;
+      allow update: if recentAdmin() && terminalStructureAdmin() && terminalCatalogReady()
+        && validTerminalCatalog(request.resource.data,id)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['nome','atualizadoEm']);
+      allow delete: if false;
+    }
+    match /linhas/{id} {
+      allow read: if terminalStructureAdmin();
+      allow create: if recentAdmin() && terminalStructureAdmin() && terminalCatalogReady()
+        && validLineCatalog(request.resource.data,id) && request.resource.data.criadoEm == request.time;
+      allow update: if (recentAdmin() && terminalStructureAdmin() && terminalCatalogReady()
+        && validLineCatalog(request.resource.data,id)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['nome','percursosIds','atualizadoEm'])) && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['percursosIds']) || !exists(/databases/$(database)/documents/reservas_semanais/$('linha_' + id)) || get(/databases/$(database)/documents/reservas_semanais/$('linha_' + id)).data.ocupacoes.size() == 0);
+      allow delete: if false;
+    }
+    // END terminal-structure-v1
+
+
+    // BEGIN weekly-reservations-v1
+    function weeklyReady() {
+      return get(/databases/$(database)/documents/configuracao_administrativa/reservas_semanais).data.versao == 1;
+    }
+    function weeklyOwns(s, data) {
+      return (data.tipoRecurso == 'motorista' && s.motoristaUid == data.recursoId)
+        || (data.tipoRecurso == 'veiculo' && s.veiculoId == data.recursoId)
+        || (data.tipoRecurso == 'linha' && s.linhaId == data.recursoId);
+    }
+    function weeklyChanged(before, after, s, id, key) {
+      let old = before.get('ocupacoes', {}).get(key, '');
+      let next = after.ocupacoes.get(key, '');
+      return old == next || (
+        s.status == 'Ativa' ? ((old == '' || old == id) && next == id)
+        : (s.status == 'Cancelada' && old == id && next == '')
+      );
+    }
+    function weeklyDocument(id, before, after) {
+      let owner = after.escalaAlteradaId;
+      let s = getAfter(/databases/$(database)/documents/escalas/$(owner)).data;
+      let shift = s.turno == 'Manhã' ? 'manha' : (s.turno == 'Tarde' ? 'tarde' : 'noite');
+      let changed = after.ocupacoes.diff(before.get('ocupacoes', {})).affectedKeys();
+      return terminalStructureAdmin() && recentAdmin() && weeklyReady()
+        && after.keys().hasOnly(['tipoRecurso', 'recursoId', 'ocupacoes', 'escalaAlteradaId', 'atualizadoEm'])
+        && after.tipoRecurso in ['motorista', 'veiculo', 'linha']
+        && after.recursoId is string && after.recursoId.size() > 0
+        && id == after.tipoRecurso + '_' + after.recursoId
+        && after.ocupacoes is map && after.ocupacoes.keys().hasOnly(['1_manha', '1_tarde', '1_noite', '2_manha', '2_tarde', '2_noite', '3_manha', '3_tarde', '3_noite', '4_manha', '4_tarde', '4_noite', '5_manha', '5_tarde', '5_noite', '6_manha', '6_tarde', '6_noite', '7_manha', '7_tarde', '7_noite'])
+        && after.atualizadoEm == request.time
+        && s.get('linhaId', '') != '' && s.status in ['Ativa', 'Cancelada']
+        && weeklyOwns(s, after)
+        && (before.size() == 0 || (before.tipoRecurso == after.tipoRecurso && before.recursoId == after.recursoId))
+        && changed.hasOnly([(1 in s.diasSemana ? '1_' + shift : '-'),(2 in s.diasSemana ? '2_' + shift : '-'),(3 in s.diasSemana ? '3_' + shift : '-'),(4 in s.diasSemana ? '4_' + shift : '-'),(5 in s.diasSemana ? '5_' + shift : '-'),(6 in s.diasSemana ? '6_' + shift : '-'),(7 in s.diasSemana ? '7_' + shift : '-')])
+        && weeklyChanged(before, after, s, owner, '1_' + shift) && weeklyChanged(before, after, s, owner, '2_' + shift) && weeklyChanged(before, after, s, owner, '3_' + shift) && weeklyChanged(before, after, s, owner, '4_' + shift) && weeklyChanged(before, after, s, owner, '5_' + shift) && weeklyChanged(before, after, s, owner, '6_' + shift) && weeklyChanged(before, after, s, owner, '7_' + shift);
+    }
+    function weeklyDay(s, id, day, shift) {
+      let key = string(day) + '_' + shift;
+      return !(day in s.diasSemana) || (
+        getAfter(/databases/$(database)/documents/reservas_semanais/$('motorista_' + s.motoristaUid)).data.ocupacoes.get(key, '') == id
+        && getAfter(/databases/$(database)/documents/reservas_semanais/$('veiculo_' + s.veiculoId)).data.ocupacoes.get(key, '') == id
+        && getAfter(/databases/$(database)/documents/reservas_semanais/$('linha_' + s.linhaId)).data.ocupacoes.get(key, '') == id
+      );
+    }
+    function weeklyScale(id) {
+      let s = request.resource.data;
+      let shift = s.get('turno', '') == 'Manhã' ? 'manha' : (s.get('turno', '') == 'Tarde' ? 'tarde' : 'noite');
+      return (s.status != 'Cancelada' || executionFree(id)) && (s.get('linhaId', '') == '' || (
+        terminalStructureAdmin()
+        && s.terminalId is string && s.linhaId is string
+        && s.diasSemana is list && s.diasSemana.size() > 0 && s.diasSemana.size() <= 7
+        && s.diasSemana.toSet().size() == s.diasSemana.size()
+        && s.diasSemana.hasOnly([1,2,3,4,5,6,7])
+        && s.get('dataColeta', null) == null
+        && s.turno in ['Manhã','Tarde','Noite']
+        && get(/databases/$(database)/documents/terminais/$(s.terminalId)).data.ativo == true
+        && get(/databases/$(database)/documents/linhas/$(s.linhaId)).data.ativo == true
+        && get(/databases/$(database)/documents/linhas/$(s.linhaId)).data.terminalId == s.terminalId
+        && get(/databases/$(database)/documents/linhas/$(s.linhaId)).data.percursosIds == s.percursosIds
+        && (s.get('modoAtribuicao', 'administrativa') == 'reivindicacao'
+          ? (s.status in ['Rascunho','Disponível']
+            && s.get('motoristaUid', '') == '' && s.get('veiculoId', '') == '')
+          : (getAfter(/databases/$(database)/documents/usuarios/$(s.motoristaUid)).data.terminalId == s.terminalId
+            && getAfter(/databases/$(database)/documents/veiculos/$(s.veiculoId)).data.terminalId == s.terminalId
+            && (s.status != 'Ativa' || (weeklyReady()
+          && getAfter(/databases/$(database)/documents/usuarios/$(s.motoristaUid)).data.escalaAtualId == id
+          && getAfter(/databases/$(database)/documents/veiculos/$(s.veiculoId)).data.escalaAtualId == id
+          && weeklyDay(s, id, 1, shift) &&
+        weeklyDay(s, id, 2, shift) &&
+        weeklyDay(s, id, 3, shift) &&
+        weeklyDay(s, id, 4, shift) &&
+        weeklyDay(s, id, 5, shift) &&
+        weeklyDay(s, id, 6, shift) &&
+        weeklyDay(s, id, 7, shift)))))
+      ));
+    }
+    function weeklyImmutable() {
+      return resource.data.get('linhaId', '') == '' || resource.data.status != 'Ativa'
+        || (request.resource.data.status in ['Ativa','Cancelada']
+          && !request.resource.data.diff(resource.data).affectedKeys().hasAny(
+            ['linhaId','terminalId','diasSemana','turno','motoristaUid','veiculoId','percursosIds','rotasIds','etapas','dataColeta']));
+    }
+    // Administrative cancellation of a claimed offer never needs a vehicle or
+    // weekly reservations. Assignment fields remain immutable for the audit.
+    function cancelledDriverOffer(id) {
+      let s = resource.data;
+      let execution = s.get('identificadorExecucao', '');
+      return recentAdmin() && executionFree(id)
+        && s.get('modoAtribuicao', '') == 'reivindicacao'
+        && s.get('veiculoId', '') == ''
+        && request.resource.data.status == 'Cancelada'
+        && request.resource.data.atualizadoEm == request.time
+        && request.resource.data.diff(s).affectedKeys().hasOnly(['status','atualizadoEm'])
+        && ((s.status == 'Disponível' && s.get('motoristaUid', '') == '')
+          || (s.status == 'Ativa' && s.motoristaUid is string && s.motoristaUid != ''
+            && execution is string && execution.matches('^EXEC-[A-F0-9]{16}$')
+            && (!exists(/databases/$(database)/documents/veiculos_ativos/$(execution))
+              || get(/databases/$(database)/documents/veiculos_ativos/$(execution)).data.status == 'concluido')
+            && getAfter(/databases/$(database)/documents/usuarios/$(s.motoristaUid)).data.get('escalaAtualId', '') != id));
+    }
+    function archivedDriverOffer() {
+      let s = resource.data;
+      let next = request.resource.data;
+      return recentAdmin() && s.get('modoAtribuicao', '') == 'reivindicacao'
+        && next.atualizadoEm == request.time
+        && next.diff(s).affectedKeys().hasOnly(['status','arquivado','atualizadoEm'])
+        && ((s.status == 'Cancelada' && next.status == 'Arquivada' && next.arquivado == true)
+          || (s.status == 'Arquivada' && s.arquivado == true
+            && next.status == 'Cancelada' && next.arquivado == false));
+    }
+    match /reservas_semanais/{id} {
+      allow read: if terminalStructureAdmin();
+      allow create: if weeklyDocument(id, {}, request.resource.data);
+      allow update: if weeklyDocument(id, resource.data, request.resource.data);
+      allow delete: if false;
+    }
+    // END weekly-reservations-v1
+
+    function ownUser(uid) { return signedIn() && request.auth.uid == uid; }
+    function driver() {
+      return signedIn() && get(/databases/$(database)/documents/usuarios/$(request.auth.uid)).data.tipo == 'motorista'
+        && profile().get('ativo', true) == true && profile().get('arquivado', false) == false;
+    }
+    function ownEmail(email) { return signedIn() && email == request.auth.token.get('email', ''); }
+    function profile() {
+      return get(/databases/$(database)/documents/usuarios/$(request.auth.uid)).data;
+    }
+    function migrated() { return profile().get('fonteEscalas', 'email') == 'uid'; }
+    function schedule() {
+      return get(/databases/$(database)/documents/escalas/$(profile().escalaAtualId)).data;
+    }
+    function ownSchedule() { return schedule().motoristaUid == request.auth.uid; }
+    function assignedRoute(id) {
+      return driver() && (migrated()
+        ? ownSchedule() && id in schedule().rotasIds
+        : ownEmail(get(/databases/$(database)/documents/rotas/$(id)).data.emailMotorista));
+    }
+    function routeVehicle(id) {
+      return migrated()
+        ? (schedule().get('veiculoId', '') == ''
+          ? schedule().identificadorExecucao
+          : get(/databases/$(database)/documents/veiculos/$(schedule().veiculoId)).data.nome)
+        : get(/databases/$(database)/documents/rotas/$(id)).data.veiculo;
+    }
+    function driverOffer(data) {
+      return driver() && data.modoAtribuicao == 'reivindicacao'
+        && data.terminalId == profile().terminalId
+        && data.status in ['Disponível', 'Ativa'];
+    }
+    function belemMinute() {
+      return (request.time.hours() * 60 + request.time.minutes() + 1260) % 1440;
+    }
+    function belemWeekday() {
+      return request.time.hours() < 3
+        ? (request.time.dayOfWeek() == 1 ? 7 : request.time.dayOfWeek() - 1)
+        : request.time.dayOfWeek();
+    }
+    function claimWindow(data) {
+      let cfg = get(/databases/$(database)/documents/configuracao_administrativa/turnos_motoristas).data.turnos[data.turno];
+      return belemWeekday() in data.diasSemana
+        && belemMinute() >= cfg.inicioMinutos - cfg.antecedenciaMinutos
+        && belemMinute() < cfg.fimMinutos;
+    }
+    function claimableOffer(data) {
+      return driverOffer(data) && (data.status == 'Disponível'
+        || (data.status == 'Ativa' && data.reivindicadaAte < request.time))
+        && claimWindow(data);
+    }
+    function claimedScale(id) {
+      let before = resource.data;
+      let after = request.resource.data;
+      return !admin() && claimableOffer(before) && executionFree(id) && driverExecutionFree()
+        && after.diff(before).affectedKeys().hasOnly(['status','motoristaUid','motorista','emailRegistro','veiculoId','identificadorExecucao','reivindicadaEm','reivindicadaAte'])
+        && after.status == 'Ativa' && after.motoristaUid == request.auth.uid
+        && after.motorista == profile().nome
+        && after.emailRegistro == request.auth.token.email
+        && after.veiculoId == ''
+        && after.identificadorExecucao is string
+        && after.identificadorExecucao.matches('^EXEC-[A-F0-9]{16}$')
+        && after.reivindicadaEm == request.time
+        && after.reivindicadaAte is timestamp
+        && after.reivindicadaAte > request.time
+        && after.reivindicadaAte <= request.time + duration.value(12, 'h')
+        && getAfter(/databases/$(database)/documents/usuarios/$(request.auth.uid)).data.escalaAtualId == id;
+    }
+    function claimedRoute(id, data) {
+      let p = getAfter(/databases/$(database)/documents/usuarios/$(request.auth.uid)).data;
+      let s = getAfter(/databases/$(database)/documents/escalas/$(p.escalaAtualId)).data;
+      return driver() && s.status == 'Ativa' && s.motoristaUid == request.auth.uid
+        && s.reivindicadaEm == request.time && id in s.rotasIds
+        && data.keys().hasOnly(['id','escalaId','ordemEtapa','dia','bairro','tempoEstimado','motorista','emailMotorista','veiculo','turno','status','motoristaUid','diasSemana','horarioVariavel','pontos'])
+        && data.id == id && data.escalaId == p.escalaAtualId
+        && data.motoristaUid == request.auth.uid && data.motorista == p.nome
+        && data.emailMotorista == request.auth.token.email
+        && data.veiculo == s.identificadorExecucao
+        && data.turno == s.turno && data.status == 'Pendente'
+        && data.diasSemana == s.diasSemana && data.horarioVariavel == true
+        && data.ordemEtapa is int && data.ordemEtapa >= 1 && data.ordemEtapa <= 40
+        && data.bairro is string && data.bairro.size() > 0 && data.bairro.size() <= 100
+        && data.tempoEstimado is string && data.tempoEstimado.size() > 0
+        && data.pontos is list && data.pontos.size() >= 2 && data.pontos.size() <= 400;
+    }
+    function assignedVehicle(data) {
+      return assignedRoute(data.rotaId)
+        && routeVehicle(data.rotaId) == data.veiculoId;
+    }
+    function operationalOwner(data) {
+      return driver() && (data.get('motoristaUid', null) != null
+        ? data.motoristaUid == request.auth.uid : ownEmail(data.motoristaEmail));
+    }
+    function operationalAuthor(data) {
+      return driver() && (migrated()
+        ? data.get('motoristaUid', '') == request.auth.uid && data.motoristaEmail == schedule().emailRegistro
+        : ownEmail(data.motoristaEmail) && data.get('motoristaUid', request.auth.uid) == request.auth.uid);
+    }
+    function coordinates(data) {
+      return data.latitude is number && data.latitude >= -90 && data.latitude <= 90
+        && data.longitude is number && data.longitude >= -180 && data.longitude <= 180
+        && data.speed is number && data.speed >= 0
+        && data.heading is number && data.heading >= 0 && data.heading <= 360;
+    }
+    // Controlled map tests: only administration writes; only the named participant reads.
+    match /testes_proximidade/{id} {
+      allow get: if admin() || (signedIn() && resource.data.participanteUid == request.auth.uid);
+      allow list: if admin();
+      allow create, update: if admin()
+        && request.resource.data.keys().hasAll(['percursoId','participanteUid','curso','sessaoId','status','latitude','longitude','distancia','atualizadoEm'])
+        && request.resource.data.keys().hasOnly(['percursoId','participanteUid','curso','sessaoId','status','latitude','longitude','distancia','atualizadoEm'])
+        && request.resource.data.percursoId is string && request.resource.data.percursoId.size() > 0 && request.resource.data.percursoId.size() <= 128
+        && request.resource.data.participanteUid is string && request.resource.data.participanteUid.size() > 0
+        && get(/databases/$(database)/documents/usuarios/$(request.resource.data.participanteUid)).data.tipo in ['cidadao','morador']
+        && request.resource.data.curso is map
+        && request.resource.data.curso.keys().hasAll(['bairro','tempoEstimado','pontos','ruasVizinhas','catalogoConferido','somenteTeste','liberadoOperacao'])
+        && request.resource.data.curso.keys().hasOnly(['bairro','tempoEstimado','pontos','ruasVizinhas','catalogoConferido','somenteTeste','liberadoOperacao'])
+        && request.resource.data.curso.bairro is string && request.resource.data.curso.bairro.size() > 0 && request.resource.data.curso.bairro.size() <= 100
+        && request.resource.data.curso.pontos is list && request.resource.data.curso.pontos.size() >= 2 && request.resource.data.curso.pontos.size() <= 400
+        && request.resource.data.curso.ruasVizinhas is list && request.resource.data.curso.ruasVizinhas.size() <= 12
+        && request.resource.data.curso.somenteTeste == true && request.resource.data.curso.catalogoConferido == true && request.resource.data.curso.liberadoOperacao == false
+        && request.resource.data.sessaoId is string && request.resource.data.sessaoId.size() > 0 && request.resource.data.sessaoId.size() <= 128
+        && request.resource.data.status in ['coletando','pausado','concluido']
+        && request.resource.data.latitude is number && request.resource.data.latitude >= -90 && request.resource.data.latitude <= 90
+        && request.resource.data.longitude is number && request.resource.data.longitude >= -180 && request.resource.data.longitude <= 180
+        && request.resource.data.distancia is number && request.resource.data.distancia >= 0 && request.resource.data.distancia <= 10000
+        && request.resource.data.atualizadoEm == request.time
+        && (!exists(/databases/$(database)/documents/testes_proximidade/$(id)) ||
+          (request.resource.data.participanteUid == resource.data.participanteUid && request.resource.data.percursoId == resource.data.percursoId && request.resource.data.curso == resource.data.curso));
+      allow delete: if false;
+    }
+    match /cronogramas_publicos/{id} {
+      allow read: if admin() || (signedIn() && resource.data.publicado == true);
+      allow create: if admin() && (request.resource.data.publicado == false || recentAdmin())
+        && schedulePayload();
+      allow update: if admin()
+        && (recentAdmin() || (resource.data.publicado == false && request.resource.data.publicado == false
+          && request.resource.data.get('arquivado', false) == resource.data.get('arquivado', false)))
+        && schedulePayload();
+      function schedulePayload() { return true
+        && request.resource.data.keys().hasAll(['municipioId', 'bairro', 'diasSemana', 'periodo', 'publicado', 'atualizadoEm'])
+        && request.resource.data.keys().hasOnly(['municipioId', 'bairro', 'diasSemana', 'periodo', 'publicado', 'atualizadoEm', 'arquivado'])
+        && request.resource.data.municipioId == 1501402
+        && request.resource.data.bairro is string
+        && request.resource.data.bairro.size() > 0 && request.resource.data.bairro.size() <= 100
+        && request.resource.data.diasSemana is list
+        && request.resource.data.diasSemana.size() > 0 && request.resource.data.diasSemana.size() <= 7
+        && request.resource.data.diasSemana.toSet().size() == request.resource.data.diasSemana.size()
+        && request.resource.data.diasSemana.toSet().hasOnly([1, 2, 3, 4, 5, 6, 7])
+        && request.resource.data.periodo in ['Manhã', 'Tarde', 'Noite', 'Horário variável']
+        && request.resource.data.publicado is bool
+        && request.resource.data.atualizadoEm == request.time
+        && !(request.resource.data.get('arquivado', false) == true && request.resource.data.publicado == true); }
+      allow delete: if false;
+    }
+    match /usuarios/{uid} {
+      allow read: if ownUser(uid) || admin();
+      allow create: if recentAdmin() || (ownUser(uid)
+        && request.resource.data.keys().hasOnly(['uid', 'nome', 'cpf', 'email', 'telefone', 'endereco', 'tipo', 'status', 'rotaAtualId', 'criadoEm'])
+        && request.resource.data.uid == uid
+        && ownEmail(request.resource.data.email)
+        && request.resource.data.tipo == 'cidadao'
+        && request.resource.data.get('status', 'ativo') == 'ativo'
+        && request.resource.data.rotaAtualId == null
+        && request.resource.data.criadoEm == request.time);
+      allow update: if recentAdmin() || routineAdminUpdate(['nome', 'telefone', 'atualizadoEm']) || (ownUser(uid)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['nome', 'cpf', 'telefone', 'endereco']))
+        || (ownUser(uid) && driver()
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['escalaAtualId','atualizadoEm'])
+          && request.resource.data.escalaAtualId is string
+          && request.resource.data.atualizadoEm == request.time
+          && getAfter(/databases/$(database)/documents/escalas/$(request.resource.data.escalaAtualId)).data.motoristaUid == uid);
+      allow delete: if false;
+      match /preferencias/{id} {
+        allow read: if ownUser(uid);
+        allow create, update: if ownUser(uid) && id == 'coleta'
+          && request.resource.data.keys().hasAll(['bairroColeta', 'municipioId', 'atualizadoEm'])
+          && request.resource.data.keys().hasOnly(['bairroColeta', 'municipioId', 'atualizadoEm'])
+          && request.resource.data.bairroColeta is string
+          && request.resource.data.bairroColeta.size() > 0 && request.resource.data.bairroColeta.size() <= 100
+          && request.resource.data.municipioId == 1501402
+          && request.resource.data.atualizadoEm == request.time;
+        allow delete: if false;
+      }
+      match /historico_rotas/{id} {
+        allow read, delete: if ownUser(uid) || admin();
+        allow create: if admin() || (ownUser(uid) && assignedRoute(request.resource.data.rotaId)
+          && request.resource.data.keys().hasOnly(['id', 'rotaId', 'bairro', 'motorista', 'veiculo', 'turno', 'tempoEstimado', 'tempoReal', 'distanciaPercorrida', 'trechosValidados', 'progresso', 'status', 'dataFinalizacao'])
+          && request.resource.data.id == id
+          && request.resource.data.veiculo == routeVehicle(request.resource.data.rotaId)
+          && request.resource.data.progresso is number
+          && request.resource.data.progresso >= 0 && request.resource.data.progresso <= 1
+          && request.resource.data.dataFinalizacao is timestamp);
+        allow update: if admin();
+      }
+    }
+    match /rotas/{id} {
+      allow read: if admin() || (driver() && (migrated()
+        ? ownSchedule() && id in schedule().rotasIds
+        : ownEmail(resource.data.emailMotorista)));
+      allow create, update: if recentAdmin() || claimedRoute(id, request.resource.data);
+      allow delete: if false;
+    }
+    match /escalas/{id} {
+      allow read: if admin() || (driver() && (resource.data.get('motoristaUid', '') == request.auth.uid
+        || profile().get('escalaAtualId', '') == id || driverOffer(resource.data)));
+      allow create: if (admin() && request.resource.data.status == 'Rascunho') && weeklyScale(id);
+      allow update: if (resource.data.get('modoAtribuicao', '') == 'reivindicacao'
+        && request.resource.data.status in ['Cancelada','Arquivada']
+        ? (cancelledDriverOffer(id) || archivedDriverOffer())
+        : (((recentAdmin() && (request.resource.data.status != 'Ativa' || (getAfter(/databases/$(database)/documents/usuarios/$(request.resource.data.motoristaUid)).data.get('ativo', true) == true && getAfter(/databases/$(database)/documents/usuarios/$(request.resource.data.motoristaUid)).data.get('arquivado', false) == false && getAfter(/databases/$(database)/documents/veiculos/$(request.resource.data.veiculoId)).data.ativo == true))) || (admin() && resource.data.status == 'Rascunho' && request.resource.data.status == 'Rascunho' && request.resource.data.get('arquivado', false) == resource.data.get('arquivado', false))) && weeklyScale(id) && weeklyImmutable())
+        || claimedScale(id));
+      allow delete: if false;
+    }
+    match /percursos/{id} {
+      allow get: if admin() || (driver() && migrated() && ownSchedule() && id in schedule().percursosIds);
+      allow list: if admin();
+      allow create: if admin() && request.resource.data.get('liberadoOperacao', false) == false && request.resource.data.get('arquivado', false) == false;
+      allow update: if recentAdmin() || (admin() && resource.data.get('liberadoOperacao', false) == false && request.resource.data.get('liberadoOperacao', false) == false && request.resource.data.get('arquivado', false) == resource.data.get('arquivado', false));
+      allow delete: if false;
+    }
+    match /veiculos/{id} {
+      allow get: if admin() || (driver() && migrated() && ownSchedule() && id == schedule().veiculoId);
+      allow list: if admin();
+      allow create: if admin() && request.resource.data.ativo == true && request.resource.data.get('arquivado', false) == false && request.resource.data.get('escalaAtualId', '') == '';
+      allow update: if recentAdmin() || routineAdminUpdate(['placa', 'modelo', 'capacidade', 'atualizadoEm']);
+      allow delete: if false;
+    }
+    match /veiculos_ativos/{id} {
+      // Uma transação pode verificar ausência; isso não revela documentos existentes.
+      allow get: if driver() && !exists(/databases/$(database)/documents/veiculos_ativos/$(id));
+      allow read: if admin() || operationalOwner(resource.data);
+      allow create, update: if admin() || (assignedVehicle(request.resource.data)
+        && operationalAuthor(request.resource.data)
+        && request.resource.data.veiculoId == id
+        && coordinates(request.resource.data)
+        && request.resource.data.status in ['em_rota', 'parado', 'desvio', 'concluido']
+        && request.resource.data.ultimaAtualizacao is string
+        && request.resource.data.keys().hasOnly(['veiculoId', 'motoristaEmail', 'motoristaUid', 'rotaId', 'latitude', 'longitude', 'speed', 'heading', 'status', 'ultimaAtualizacao'])
+        && (!exists(/databases/$(database)/documents/veiculos_ativos/$(id)) || operationalOwner(resource.data)));
+      allow delete: if admin() || operationalOwner(resource.data);
+    }
+    match /historico_rotas/{id} {
+      allow get: if driver() && !exists(/databases/$(database)/documents/historico_rotas/$(id));
+      allow read: if admin() || operationalOwner(resource.data);
+      allow create: if admin() || (assignedVehicle(request.resource.data)
+        && operationalAuthor(request.resource.data)
+        && request.resource.data.keys().hasOnly(['rotaId', 'motoristaEmail', 'motoristaUid', 'veiculoId', 'inicio', 'fim', 'totalPontos', 'pontos', 'criadoEm'])
+        && request.resource.data.inicio is string && request.resource.data.fim is string
+        && request.resource.data.pontos is list
+        && request.resource.data.totalPontos == request.resource.data.pontos.size()
+        && request.resource.data.criadoEm == request.time);
+      allow update, delete: if admin();
+    }
+    match /telemetria_pings/{id} {
+      allow read: if admin() || (driver() && resource.data.motoristaUid == request.auth.uid);
+      allow create: if admin() || (assignedVehicle(request.resource.data)
+        && request.resource.data.motoristaUid == request.auth.uid
+        && request.resource.data.id == id && coordinates(request.resource.data)
+        && request.resource.data.timestamp is string
+        && request.resource.data.keys().hasOnly(['id', 'motoristaUid', 'rotaId', 'veiculoId', 'latitude', 'longitude', 'speed', 'heading', 'timestamp']));
+      // Reenvio idempotente; um ping confirmado não pode ser alterado pelo cliente.
+      allow update: if admin() || (assignedRoute(resource.data.rotaId) && resource.data.motoristaUid == request.auth.uid && request.resource.data == resource.data);
+      allow delete: if admin();
+    }
+  }
+}
+
+
+

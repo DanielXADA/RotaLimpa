@@ -32,10 +32,7 @@ class _HeaderData {
 class DriverHeaderCard extends StatelessWidget {
   final VoidCallback onOpenDrawer;
 
-  const DriverHeaderCard({
-    super.key,
-    required this.onOpenDrawer,
-  });
+  const DriverHeaderCard({super.key, required this.onOpenDrawer});
 
   @override
   Widget build(BuildContext context) {
@@ -46,7 +43,7 @@ class DriverHeaderCard extends StatelessWidget {
           padding: const EdgeInsets.all(14),
           decoration: BoxDecoration(
             color: Colors.white.withValues(alpha: .95),
-            borderRadius: BorderRadius.circular(22),
+            borderRadius: BorderRadius.circular(20),
             boxShadow: const [
               BoxShadow(
                 color: Color(0x26000000),
@@ -60,10 +57,7 @@ class DriverHeaderCard extends StatelessWidget {
               const CircleAvatar(
                 radius: 23,
                 backgroundColor: AppColors.primary,
-                child: Icon(
-                  Icons.local_shipping,
-                  color: Colors.white,
-                ),
+                child: Icon(Icons.local_shipping, color: AppColors.navy),
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -79,7 +73,7 @@ class DriverHeaderCard extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         const Text(
-                          'Rota Limpa',
+                          'GPSColetaRT',
                           style: TextStyle(
                             fontSize: 18,
                             fontWeight: FontWeight.bold,
@@ -114,11 +108,9 @@ class DriverHeaderCard extends StatelessWidget {
                 ),
               ),
               IconButton(
+                tooltip: 'Abrir menu',
                 onPressed: onOpenDrawer,
-                icon: const Icon(
-                  Icons.menu,
-                  color: AppColors.textDark,
-                ),
+                icon: const Icon(Icons.menu, color: AppColors.textDark),
               ),
             ],
           ),

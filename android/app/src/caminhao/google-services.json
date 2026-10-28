@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "28747625167",
+    "project_id": "rota-limpa-gps",
+    "storage_bucket": "rota-limpa-gps.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:28747625167:android:1d19f99884e7a208b4fdba",
+        "android_client_info": {
+          "package_name": "br.com.rotalimpa.caminhao"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDedjeDsdM09l8AKSq2nzdVw6_2k66xxJU"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

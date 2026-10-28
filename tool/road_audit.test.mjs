@@ -1,0 +1,12 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {directionAllowed,checkTurn,nearestRoad} from './lib/road_audit.mjs';
+const from={way:'a',from:'1',to:'2'},to={way:'b',from:'2',to:'3'};
+const restriction=(value='no_left_turn')=>({id:'r',tags:{restriction:value},members:[{role:'from',type:'way',ref:'a'},{role:'via',type:'node',ref:'2'},{role:'to',type:'way',ref:'b'}]});
+test('mão única inversa e rotatória',()=>{assert.equal(directionAllowed({oneway:'-1'},true),true);assert.equal(directionAllowed({oneway:'yes'},true),false);assert.equal(directionAllowed({junction:'roundabout'},true),false);});
+test('proibição só afeta sequência e nó correspondentes',()=>{assert.equal(checkTurn(from,to,[restriction()]).status,'conflict');assert.equal(checkTurn({...from,way:'other'},to,[restriction()]).status,'no_conflict_in_supplied_data');assert.equal(checkTurn({...from,to:'9'}, {...to,from:'9'},[restriction()]).status,'no_conflict_in_supplied_data');});
+test('only obriga saída indicada',()=>{assert.equal(checkTurn(from,{...to,way:'c'},[restriction('only_right_turn')]).status,'conflict');assert.equal(checkTurn(from,to,[restriction('only_right_turn')]).status,'no_conflict_in_supplied_data');});
+test('condicionais e exceções não viram liberação',()=>{const r=restriction();r.tags.except='hgv';assert.equal(checkTurn(from,to,[r]).status,'review');});
+test('via way exige revisão e desconexão falha',()=>{const r=restriction();r.members[1].type='way';assert.equal(checkTurn(from,to,[r]).status,'review');assert.equal(checkTurn(from,{...to,from:'9'},[]).status,'disconnected');});
+test('proibição de retorno não impede seguir no mesmo way',()=>{const r=restriction('no_u_turn');r.members[2].ref='a';assert.equal(checkTurn(from,{way:'a',from:'2',to:'3'},[r]).status,'no_conflict_in_supplied_data');assert.equal(checkTurn(from,{way:'a',from:'2',to:'1'},[r]).status,'conflict');});
+test('projeção ignora calçada e não extrapola fim da rua',()=>{const osm={nodes:{a:[0,0],b:[.001,0],c:[0,.001],d:[.001,.001]},ways:[{id:'road',nodes:['a','b'],tags:{highway:'residential'}},{id:'foot',nodes:['c','d'],tags:{highway:'footway'}}]};const n=nearestRoad(osm,[.002,.001]);assert.equal(n.way,'road');assert.deepEqual(n.projected,[.001,0]);assert.ok(n.distance>150);});

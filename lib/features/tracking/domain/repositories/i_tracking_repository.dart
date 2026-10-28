@@ -1,9 +1,13 @@
 import '../../../../core/services/offline_sync_queue.dart';
 import '../models/telemetry_point.dart';
 import '../models/vehicle_telemetry.dart';
+import '../models/finalization_request.dart';
 
 /// Contrato para persistência e transmissão de telemetria de coleta.
 abstract class ITrackingRepository {
+  /// Confirma ambos os históricos e a retirada do veículo numa transação.
+  Future<void> finalizarOperacao(FinalizationRequest request);
+
   /// Atualiza o documento único do veículo na coleção `veiculos_ativos`.
   Future<void> atualizarPosicaoAtiva(VehicleTelemetry telemetria);
 

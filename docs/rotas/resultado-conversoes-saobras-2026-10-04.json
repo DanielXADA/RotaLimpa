@@ -1,0 +1,962 @@
+{
+  "consultadoEm": "2026-10-04T11:33:11.8401324-03:00",
+  "metodo": "Comparação local sobre a cópia OSM; nenhum ponto enviado a serviço externo nesta etapa",
+  "aptoParaOperacao": false,
+  "transicoes": [
+    {
+      "posicao": 1,
+      "entrada": "Travessa Vileta",
+      "saida": "Travessa Vileta",
+      "entreTrechos": false,
+      "status": "no_conflict_in_supplied_data",
+      "relations": []
+    },
+    {
+      "posicao": 2,
+      "entrada": "Travessa Vileta",
+      "saida": "Travessa Vileta",
+      "entreTrechos": false,
+      "status": "no_conflict_in_supplied_data",
+      "relations": []
+    },
+    {
+      "posicao": 3,
+      "entrada": "Travessa Vileta",
+      "saida": "Travessa Vileta",
+      "entreTrechos": false,
+      "status": "no_conflict_in_supplied_data",
+      "relations": []
+    },
+    {
+      "posicao": 4,
+      "entrada": "Travessa Vileta",
+      "saida": "Travessa Vileta",
+      "entreTrechos": false,
+      "status": "no_conflict_in_supplied_data",
+      "relations": []
+    },
+    {
+      "posicao": 5,
+      "entrada": "Travessa Vileta",
+      "saida": "Travessa Vileta",
+      "entreTrechos": false,
+      "status": "no_conflict_in_supplied_data",
+      "relations": []
+    },
+    {
+      "posicao": 6,
+      "entrada": "Travessa Vileta",
+      "saida": "Travessa Vileta",
+      "entreTrechos": false,
+      "status": "no_conflict_in_supplied_data",
+      "relations": []
+    },
+    {
+      "posicao": 7,
+      "entrada": "Travessa Vileta",
+      "saida": "Travessa Vileta",
+      "entreTrechos": false,
+      "status": "no_conflict_in_supplied_data",
+      "relations": []
+    },
+    {
+      "posicao": 8,
+      "entrada": "Travessa Vileta",
+      "saida": "Travessa Vileta",
+      "entreTrechos": false,
+      "status": "no_conflict_in_supplied_data",
+      "relations": []
+    },
+    {
+      "posicao": 9,
+      "entrada": "Travessa Vileta",
+      "saida": "Travessa Vileta",
+      "entreTrechos": false,
+      "status": "no_conflict_in_supplied_data",
+      "relations": []
+    },
+    {
+      "posicao": 10,
+      "entrada": "Travessa Vileta",
+      "saida": "Travessa Vileta",
+      "entreTrechos": false,
+      "status": "no_conflict_in_supplied_data",
+      "relations": []
+    },
+    {
+      "posicao": 11,
+      "entrada": "Travessa Vileta",
+      "saida": "Travessa Vileta",
+      "entreTrechos": false,
+      "status": "no_conflict_in_supplied_data",
+      "relations": []
+    },
+    {
+      "posicao": 12,
+      "entrada": "Travessa Vileta",
+      "saida": "Travessa Vileta",
+      "entreTrechos": false,
+      "status": "no_conflict_in_supplied_data",
+      "relations": []
+    },
+    {
+      "posicao": 13,
+      "entrada": "Travessa Vileta",
+      "saida": "Travessa Vileta",
+      "entreTrechos": false,
+      "status": "no_conflict_in_supplied_data",
+      "relations": []
+    },
+    {
+      "posicao": 14,
+      "entrada": "Travessa Vileta",
+      "saida": "Travessa Vileta",
+      "entreTrechos": false,
+      "status": "no_conflict_in_supplied_data",
+      "relations": []
+    },
+    {
+      "posicao": 15,
+      "entrada": "Travessa Vileta",
+      "saida": "Travessa Vileta",
+      "entreTrechos": false,
+      "status": "no_conflict_in_supplied_data",
+      "relations": []
+    },
+    {
+      "posicao": 16,
+      "entrada": "Travessa Vileta",
+      "saida": "Travessa Vileta",
+      "entreTrechos": false,
+      "status": "no_conflict_in_supplied_data",
+      "relations": []
+    },
+    {
+      "posicao": 17,
+      "entrada": "Travessa Vileta",
+      "saida": "Travessa Vileta",
+      "entreTrechos": false,
+      "status": "no_conflict_in_supplied_data",
+      "relations": []
+    },
+    {
+      "posicao": 18,
+      "entrada": "Travessa Vileta",
+      "saida": "Travessa Vileta",
+      "entreTrechos": false,
+      "status": "no_conflict_in_supplied_data",
+      "relations": []
+    },
+    {
+      "posicao": 19,
+      "entrada": "Travessa Vileta",
+      "saida": "Travessa Vileta",
+      "entreTrechos": false,
+      "status": "no_conflict_in_supplied_data",
+      "relations": []
+    },
+    {
+      "posicao": 20,
+      "entrada": "Travessa Vileta",
+      "saida": "Travessa Vileta",
+      "entreTrechos": false,
+      "status": "no_conflict_in_supplied_data",
+      "relations": []
+    },
+    {
+      "posicao": 21,
+      "entrada": "Travessa Vileta",
+      "saida": "Travessa Vileta",
+      "entreTrechos": false,
+      "status": "no_conflict_in_supplied_data",
+      "relations": []
+    },
+    {
+      "posicao": 22,
+      "entrada": "Travessa Vileta",
+      "saida": "Travessa Vileta",
+      "entreTrechos": false,
+      "status": "no_conflict_in_supplied_data",
+      "relations": []
+    },
+    {
+      "posicao": 23,
+      "entrada": "Travessa Vileta",
+      "saida": "Travessa Vileta",
+      "entreTrechos": false,
+      "status": "no_conflict_in_supplied_data",
+      "relations": []
+    },
+    {
+      "posicao": 24,
+      "entrada": "Travessa Vileta",
+      "saida": "Travessa Vileta",
+      "entreTrechos": false,
+      "status": "no_conflict_in_supplied_data",
+      "relations": []
+    },
+    {
+      "posicao": 25,
+      "entrada": "Travessa Vileta",
+      "saida": "Travessa Vileta",
+      "entreTrechos": false,
+      "status": "no_conflict_in_supplied_data",
+      "relations": []
+    },
+    {
+      "posicao": 26,
+      "entrada": "Travessa Vileta",
+      "saida": "Travessa Vileta",
+      "entreTrechos": false,
+      "status": "no_conflict_in_supplied_data",
+      "relations": []
+    },
+    {
+      "posicao": 27,
+      "entrada": "Travessa Vileta",
+      "saida": "Travessa Vileta",
+      "entreTrechos": false,
+      "status": "no_conflict_in_supplied_data",
+      "relations": []
+    },
+    {
+      "posicao": 28,
+      "entrada": "Travessa Vileta",
+      "saida": "Travessa Vileta",
+      "entreTrechos": false,
+      "status": "no_conflict_in_supplied_data",
+      "relations": []
+    },
+    {
+      "posicao": 29,
+      "entrada": "Travessa Vileta",
+      "saida": "Travessa Vileta",
+      "entreTrechos": false,
+      "status": "no_conflict_in_supplied_data",
+      "relations": []
+    },
+    {
+      "posicao": 30,
+      "entrada": "Travessa Vileta",
+      "saida": "Travessa Vileta",
+      "entreTrechos": false,
+      "status": "no_conflict_in_supplied_data",
+      "relations": []
+    },
+    {
+      "posicao": 31,
+      "entrada": "Travessa Vileta",
+      "saida": "Travessa Vileta",
+      "entreTrechos": false,
+      "status": "no_conflict_in_supplied_data",
+      "relations": []
+    },
+    {
+      "posicao": 32,
+      "entrada": "Travessa Vileta",
+      "saida": "Travessa Vileta",
+      "entreTrechos": false,
+      "status": "no_conflict_in_supplied_data",
+      "relations": []
+    },
+    {
+      "posicao": 33,
+      "entrada": "Travessa Vileta",
+      "saida": "Travessa Vileta",
+      "entreTrechos": false,
+      "status": "no_conflict_in_supplied_data",
+      "relations": []
+    },
+    {
+      "posicao": 34,
+      "entrada": "Travessa Vileta",
+      "saida": "Travessa Vileta",
+      "entreTrechos": false,
+      "status": "no_conflict_in_supplied_data",
+      "relations": []
+    },
+    {
+      "posicao": 35,
+      "entrada": "Travessa Vileta",
+      "saida": "Travessa Vileta",
+      "entreTrechos": false,
+      "status": "no_conflict_in_supplied_data",
+      "relations": []
+    },
+    {
+      "posicao": 36,
+      "entrada": "Travessa Vileta",
+      "saida": "Travessa Vileta",
+      "entreTrechos": false,
+      "status": "no_conflict_in_supplied_data",
+      "relations": []
+    },
+    {
+      "posicao": 37,
+      "entrada": "Travessa Vileta",
+      "saida": "Travessa Vileta",
+      "entreTrechos": false,
+      "status": "no_conflict_in_supplied_data",
+      "relations": []
+    },
+    {
+      "posicao": 38,
+      "entrada": "Travessa Vileta",
+      "saida": "Travessa Vileta",
+      "entreTrechos": false,
+      "status": "no_conflict_in_supplied_data",
+      "relations": []
+    },
+    {
+      "posicao": 39,
+      "entrada": "Travessa Vileta",
+      "saida": "Travessa Vileta",
+      "entreTrechos": false,
+      "status": "no_conflict_in_supplied_data",
+      "relations": []
+    },
+    {
+      "posicao": 40,
+      "entrada": "Travessa Vileta",
+      "saida": "Travessa Vileta",
+      "entreTrechos": false,
+      "status": "no_conflict_in_supplied_data",
+      "relations": []
+    },
+    {
+      "posicao": 41,
+      "entrada": "Travessa Vileta",
+      "saida": "Travessa Vileta",
+      "entreTrechos": false,
+      "status": "no_conflict_in_supplied_data",
+      "relations": []
+    },
+    {
+      "posicao": 42,
+      "entrada": "Travessa Vileta",
+      "saida": "Travessa Vileta",
+      "entreTrechos": false,
+      "status": "no_conflict_in_supplied_data",
+      "relations": []
+    },
+    {
+      "posicao": 43,
+      "entrada": "Travessa Vileta",
+      "saida": "Travessa Vileta",
+      "entreTrechos": false,
+      "status": "no_conflict_in_supplied_data",
+      "relations": []
+    },
+    {
+      "posicao": 44,
+      "entrada": "Travessa Vileta",
+      "saida": "Travessa Vileta",
+      "entreTrechos": false,
+      "status": "no_conflict_in_supplied_data",
+      "relations": []
+    },
+    {
+      "posicao": 45,
+      "entrada": "Travessa Vileta",
+      "saida": "Travessa Vileta",
+      "entreTrechos": false,
+      "status": "no_conflict_in_supplied_data",
+      "relations": []
+    },
+    {
+      "posicao": 46,
+      "entrada": "Travessa Vileta",
+      "saida": "Avenida João Paulo II",
+      "entreTrechos": true,
+      "status": "no_conflict_in_supplied_data",
+      "relations": []
+    },
+    {
+      "posicao": 47,
+      "entrada": "Avenida João Paulo II",
+      "saida": "Avenida João Paulo II",
+      "entreTrechos": false,
+      "status": "no_conflict_in_supplied_data",
+      "relations": []
+    },
+    {
+      "posicao": 48,
+      "entrada": "Avenida João Paulo II",
+      "saida": "Avenida João Paulo II",
+      "entreTrechos": false,
+      "status": "no_conflict_in_supplied_data",
+      "relations": []
+    },
+    {
+      "posicao": 49,
+      "entrada": "Avenida João Paulo II",
+      "saida": "Avenida João Paulo II",
+      "entreTrechos": false,
+      "status": "no_conflict_in_supplied_data",
+      "relations": []
+    },
+    {
+      "posicao": 50,
+      "entrada": "Avenida João Paulo II",
+      "saida": "Avenida João Paulo II",
+      "entreTrechos": false,
+      "status": "no_conflict_in_supplied_data",
+      "relations": []
+    },
+    {
+      "posicao": 51,
+      "entrada": "Avenida João Paulo II",
+      "saida": "Avenida João Paulo II",
+      "entreTrechos": false,
+      "status": "no_conflict_in_supplied_data",
+      "relations": []
+    },
+    {
+      "posicao": 52,
+      "entrada": "Avenida João Paulo II",
+      "saida": "Avenida João Paulo II",
+      "entreTrechos": false,
+      "status": "no_conflict_in_supplied_data",
+      "relations": []
+    },
+    {
+      "posicao": 53,
+      "entrada": "Avenida João Paulo II",
+      "saida": "Avenida João Paulo II",
+      "entreTrechos": false,
+      "status": "no_conflict_in_supplied_data",
+      "relations": []
+    },
+    {
+      "posicao": 54,
+      "entrada": "Avenida João Paulo II",
+      "saida": "Avenida João Paulo II",
+      "entreTrechos": false,
+      "status": "no_conflict_in_supplied_data",
+      "relations": []
+    },
+    {
+      "posicao": 55,
+      "entrada": "Avenida João Paulo II",
+      "saida": "Avenida João Paulo II",
+      "entreTrechos": false,
+      "status": "no_conflict_in_supplied_data",
+      "relations": []
+    },
+    {
+      "posicao": 56,
+      "entrada": "Avenida João Paulo II",
+      "saida": "Avenida João Paulo II",
+      "entreTrechos": false,
+      "status": "no_conflict_in_supplied_data",
+      "relations": []
+    },
+    {
+      "posicao": 57,
+      "entrada": "Avenida João Paulo II",
+      "saida": "Avenida João Paulo II",
+      "entreTrechos": false,
+      "status": "no_conflict_in_supplied_data",
+      "relations": []
+    },
+    {
+      "posicao": 58,
+      "entrada": "Avenida João Paulo II",
+      "saida": "Avenida João Paulo II",
+      "entreTrechos": false,
+      "status": "no_conflict_in_supplied_data",
+      "relations": []
+    },
+    {
+      "posicao": 59,
+      "entrada": "Avenida João Paulo II",
+      "saida": "Avenida João Paulo II",
+      "entreTrechos": false,
+      "status": "no_conflict_in_supplied_data",
+      "relations": []
+    },
+    {
+      "posicao": 60,
+      "entrada": "Avenida João Paulo II",
+      "saida": "Avenida João Paulo II",
+      "entreTrechos": false,
+      "status": "no_conflict_in_supplied_data",
+      "relations": []
+    },
+    {
+      "posicao": 61,
+      "entrada": "Avenida João Paulo II",
+      "saida": "Avenida João Paulo II",
+      "entreTrechos": false,
+      "status": "no_conflict_in_supplied_data",
+      "relations": []
+    },
+    {
+      "posicao": 62,
+      "entrada": "Avenida João Paulo II",
+      "saida": "Avenida João Paulo II",
+      "entreTrechos": false,
+      "status": "no_conflict_in_supplied_data",
+      "relations": []
+    },
+    {
+      "posicao": 63,
+      "entrada": "Avenida João Paulo II",
+      "saida": "Avenida João Paulo II",
+      "entreTrechos": false,
+      "status": "no_conflict_in_supplied_data",
+      "relations": []
+    },
+    {
+      "posicao": 64,
+      "entrada": "Avenida João Paulo II",
+      "saida": "Avenida João Paulo II",
+      "entreTrechos": false,
+      "status": "no_conflict_in_supplied_data",
+      "relations": []
+    },
+    {
+      "posicao": 65,
+      "entrada": "Avenida João Paulo II",
+      "saida": "Avenida Ceará",
+      "entreTrechos": true,
+      "status": "no_conflict_in_supplied_data",
+      "relations": []
+    },
+    {
+      "posicao": 66,
+      "entrada": "Avenida Ceará",
+      "saida": "Avenida Ceará",
+      "entreTrechos": false,
+      "status": "no_conflict_in_supplied_data",
+      "relations": []
+    },
+    {
+      "posicao": 67,
+      "entrada": "Avenida Ceará",
+      "saida": "Travessa Guerra Passos",
+      "entreTrechos": true,
+      "status": "no_conflict_in_supplied_data",
+      "relations": []
+    },
+    {
+      "posicao": 68,
+      "entrada": "Travessa Guerra Passos",
+      "saida": "Avenida Cipriano Santos",
+      "entreTrechos": true,
+      "status": "no_conflict_in_supplied_data",
+      "relations": []
+    },
+    {
+      "posicao": 69,
+      "entrada": "Avenida Cipriano Santos",
+      "saida": "Avenida Cipriano Santos",
+      "entreTrechos": false,
+      "status": "no_conflict_in_supplied_data",
+      "relations": []
+    },
+    {
+      "posicao": 70,
+      "entrada": "Avenida Cipriano Santos",
+      "saida": "Avenida Cipriano Santos",
+      "entreTrechos": false,
+      "status": "no_conflict_in_supplied_data",
+      "relations": []
+    },
+    {
+      "posicao": 71,
+      "entrada": "Avenida Cipriano Santos",
+      "saida": "Travessa Francisco Monteiro",
+      "entreTrechos": true,
+      "status": "no_conflict_in_supplied_data",
+      "relations": []
+    },
+    {
+      "posicao": 72,
+      "entrada": "Travessa Francisco Monteiro",
+      "saida": "Travessa Francisco Monteiro",
+      "entreTrechos": false,
+      "status": "no_conflict_in_supplied_data",
+      "relations": []
+    },
+    {
+      "posicao": 73,
+      "entrada": "Travessa Francisco Monteiro",
+      "saida": "Rua Doutor Silva Rosado",
+      "entreTrechos": true,
+      "status": "no_conflict_in_supplied_data",
+      "relations": []
+    },
+    {
+      "posicao": 74,
+      "entrada": "Rua Doutor Silva Rosado",
+      "saida": "Rua Doutor Silva Rosado",
+      "entreTrechos": false,
+      "status": "no_conflict_in_supplied_data",
+      "relations": []
+    },
+    {
+      "posicao": 75,
+      "entrada": "Rua Doutor Silva Rosado",
+      "saida": "Travessa Segunda de Queluz",
+      "entreTrechos": true,
+      "status": "no_conflict_in_supplied_data",
+      "relations": []
+    },
+    {
+      "posicao": 76,
+      "entrada": "Travessa Segunda de Queluz",
+      "saida": "Travessa Segunda de Queluz",
+      "entreTrechos": false,
+      "status": "no_conflict_in_supplied_data",
+      "relations": []
+    },
+    {
+      "posicao": 77,
+      "entrada": "Travessa Segunda de Queluz",
+      "saida": "Travessa Segunda de Queluz",
+      "entreTrechos": false,
+      "status": "no_conflict_in_supplied_data",
+      "relations": []
+    }
+  ],
+  "resumo": {
+    "segmentos": 78,
+    "transicoes": 77,
+    "encontrosEntreTrechos": 7,
+    "conflitos": 0,
+    "pendencias": 0
+  },
+  "saoBras": {
+    "pontos": [
+      {
+        "ponto": 1,
+        "original": [
+          -48.46895,
+          -1.44708
+        ],
+        "viaMaisProxima": "Avenida José Bonifácio",
+        "viaId": "695496330",
+        "afastamentoMetros": 15.7,
+        "projecaoIndicativa": [
+          -48.469091507217314,
+          -1.4470846631228305
+        ],
+        "validacao": "Projeção geométrica local; não aprova acesso nem altera cadastro"
+      },
+      {
+        "ponto": 2,
+        "original": [
+          -48.4687,
+          -1.4482
+        ],
+        "viaMaisProxima": "Avenida Governador José Malcher",
+        "viaId": "651988121",
+        "afastamentoMetros": 17.4,
+        "projecaoIndicativa": [
+          -48.46869435568696,
+          -1.4483559641399542
+        ],
+        "validacao": "Projeção geométrica local; não aprova acesso nem altera cadastro"
+      },
+      {
+        "ponto": 3,
+        "original": [
+          -48.4681,
+          -1.4493
+        ],
+        "viaMaisProxima": "Alameda 131",
+        "viaId": "265734077",
+        "afastamentoMetros": 26.7,
+        "projecaoIndicativa": [
+          -48.468094520784064,
+          -1.4495397714920157
+        ],
+        "validacao": "Projeção geométrica local; não aprova acesso nem altera cadastro"
+      },
+      {
+        "ponto": 4,
+        "original": [
+          -48.46787,
+          -1.45191
+        ],
+        "viaMaisProxima": "Rua Farias de Brito",
+        "viaId": "362420675",
+        "afastamentoMetros": 4.3,
+        "projecaoIndicativa": [
+          -48.4678318,
+          -1.4519146
+        ],
+        "validacao": "Projeção geométrica local; não aprova acesso nem altera cadastro"
+      },
+      {
+        "ponto": 5,
+        "original": [
+          -48.4672,
+          -1.453
+        ],
+        "viaMaisProxima": "Rua Doutor Américo Santa Rosa",
+        "viaId": "742452632",
+        "afastamentoMetros": 4.5,
+        "projecaoIndicativa": [
+          -48.46719439491971,
+          -1.4529603268315574
+        ],
+        "validacao": "Projeção geométrica local; não aprova acesso nem altera cadastro"
+      },
+      {
+        "ponto": 6,
+        "original": [
+          -48.46571,
+          -1.4563
+        ],
+        "viaMaisProxima": "Travessa Barão de Mamoré",
+        "viaId": "344887376",
+        "afastamentoMetros": 0.8,
+        "projecaoIndicativa": [
+          -48.465703127372564,
+          -1.456299952214255
+        ],
+        "validacao": "Projeção geométrica local; não aprova acesso nem altera cadastro"
+      },
+      {
+        "ponto": 7,
+        "original": [
+          -48.4663,
+          -1.4554
+        ],
+        "viaMaisProxima": "Via sem nome",
+        "viaId": "394514620",
+        "afastamentoMetros": 4.4,
+        "projecaoIndicativa": [
+          -48.46633899230056,
+          -1.455404118316972
+        ],
+        "validacao": "Projeção geométrica local; não aprova acesso nem altera cadastro"
+      },
+      {
+        "ponto": 8,
+        "original": [
+          -48.4671,
+          -1.4542
+        ],
+        "viaMaisProxima": "Avenida Gentil Bittencourt",
+        "viaId": "971624254",
+        "afastamentoMetros": 23.1,
+        "projecaoIndicativa": [
+          -48.46709211620222,
+          -1.454408008936286
+        ],
+        "validacao": "Projeção geométrica local; não aprova acesso nem altera cadastro"
+      },
+      {
+        "ponto": 9,
+        "original": [
+          -48.468,
+          -1.4528
+        ],
+        "viaMaisProxima": "Rua Deodoro de Mendonça",
+        "viaId": "40583338",
+        "afastamentoMetros": 24.1,
+        "projecaoIndicativa": [
+          -48.46780363800259,
+          -1.4528919195808676
+        ],
+        "validacao": "Projeção geométrica local; não aprova acesso nem altera cadastro"
+      },
+      {
+        "ponto": 10,
+        "original": [
+          -48.4688,
+          -1.4515
+        ],
+        "viaMaisProxima": "Avenida José Bonifácio",
+        "viaId": "361060425",
+        "afastamentoMetros": 18.2,
+        "projecaoIndicativa": [
+          -48.46896397015917,
+          -1.4515011017814357
+        ],
+        "validacao": "Projeção geométrica local; não aprova acesso nem altera cadastro"
+      },
+      {
+        "ponto": 11,
+        "original": [
+          -48.4693,
+          -1.4502
+        ],
+        "viaMaisProxima": "Via sem nome",
+        "viaId": "992802650",
+        "afastamentoMetros": 22.5,
+        "projecaoIndicativa": [
+          -48.469294775217065,
+          -1.4504018411535538
+        ],
+        "validacao": "Projeção geométrica local; não aprova acesso nem altera cadastro"
+      },
+      {
+        "ponto": 12,
+        "original": [
+          -48.4691,
+          -1.4489
+        ],
+        "viaMaisProxima": "Avenida José Bonifácio",
+        "viaId": "207073946",
+        "afastamentoMetros": 7,
+        "projecaoIndicativa": [
+          -48.469036613771095,
+          -1.4488983875639265
+        ],
+        "validacao": "Projeção geométrica local; não aprova acesso nem altera cadastro"
+      },
+      {
+        "ponto": 13,
+        "original": [
+          -48.4689,
+          -1.4478
+        ],
+        "viaMaisProxima": "Avenida José Bonifácio",
+        "viaId": "695496330",
+        "afastamentoMetros": 18.7,
+        "projecaoIndicativa": [
+          -48.469067737234,
+          -1.4478055274836399
+        ],
+        "validacao": "Projeção geométrica local; não aprova acesso nem altera cadastro"
+      }
+    ],
+    "segmentosRetos": [
+      {
+        "entrePontos": [
+          1,
+          2
+        ],
+        "distanciaRetaMetros": 128,
+        "maiorAfastamentoAmostradoMetros": 35.3,
+        "amostrasAcima30m": 2,
+        "totalAmostras": 8
+      },
+      {
+        "entrePontos": [
+          2,
+          3
+        ],
+        "distanciaRetaMetros": 139,
+        "maiorAfastamentoAmostradoMetros": 26.7,
+        "amostrasAcima30m": 0,
+        "totalAmostras": 8
+      },
+      {
+        "entrePontos": [
+          3,
+          4
+        ],
+        "distanciaRetaMetros": 291,
+        "maiorAfastamentoAmostradoMetros": 30.4,
+        "amostrasAcima30m": 1,
+        "totalAmostras": 16
+      },
+      {
+        "entrePontos": [
+          4,
+          5
+        ],
+        "distanciaRetaMetros": 142,
+        "maiorAfastamentoAmostradoMetros": 23.9,
+        "amostrasAcima30m": 0,
+        "totalAmostras": 9
+      },
+      {
+        "entrePontos": [
+          5,
+          6
+        ],
+        "distanciaRetaMetros": 403,
+        "maiorAfastamentoAmostradoMetros": 69.5,
+        "amostrasAcima30m": 6,
+        "totalAmostras": 22
+      },
+      {
+        "entrePontos": [
+          6,
+          7
+        ],
+        "distanciaRetaMetros": 120,
+        "maiorAfastamentoAmostradoMetros": 21.4,
+        "amostrasAcima30m": 0,
+        "totalAmostras": 7
+      },
+      {
+        "entrePontos": [
+          7,
+          8
+        ],
+        "distanciaRetaMetros": 160,
+        "maiorAfastamentoAmostradoMetros": 25.4,
+        "amostrasAcima30m": 0,
+        "totalAmostras": 10
+      },
+      {
+        "entrePontos": [
+          8,
+          9
+        ],
+        "distanciaRetaMetros": 185,
+        "maiorAfastamentoAmostradoMetros": 71,
+        "amostrasAcima30m": 6,
+        "totalAmostras": 11
+      },
+      {
+        "entrePontos": [
+          9,
+          10
+        ],
+        "distanciaRetaMetros": 170,
+        "maiorAfastamentoAmostradoMetros": 56.5,
+        "amostrasAcima30m": 4,
+        "totalAmostras": 10
+      },
+      {
+        "entrePontos": [
+          10,
+          11
+        ],
+        "distanciaRetaMetros": 155,
+        "maiorAfastamentoAmostradoMetros": 22.5,
+        "amostrasAcima30m": 0,
+        "totalAmostras": 9
+      },
+      {
+        "entrePontos": [
+          11,
+          12
+        ],
+        "distanciaRetaMetros": 146,
+        "maiorAfastamentoAmostradoMetros": 29.7,
+        "amostrasAcima30m": 0,
+        "totalAmostras": 9
+      },
+      {
+        "entrePontos": [
+          12,
+          13
+        ],
+        "distanciaRetaMetros": 124,
+        "maiorAfastamentoAmostradoMetros": 18.7,
+        "amostrasAcima30m": 0,
+        "totalAmostras": 8
+      }
+    ],
+    "limites": "Via mais próxima não significa via correta. Amostragem não valida o caminho entre pontos, sentido ou conversões. Limite de 30 m é apenas referência da tolerância atual do aplicativo."
+  },
+  "consultaRoteador13Pontos": {
+    "executada": true,
+    "data": "2026-10-04",
+    "destino": "https://routing.openstreetmap.de/routed-car/route/v1/driving/",
+    "pontosEnviados": 13,
+    "autorizacaoUsuario": "Autorizo enviar os 13 pontos de São Brás ao OSRM para calcular o percurso pelas ruas.",
+    "finalidade": "Proposta de percurso para revisão, sem substituir a rota ativa",
+    "resposta": "saobras-osrm-revisao-2026-10-04.json",
+    "bloqueioAnterior": "Resolvido mediante autorização explícita do usuário"
+  }
+}

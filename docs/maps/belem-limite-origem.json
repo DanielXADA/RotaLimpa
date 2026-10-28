@@ -1,0 +1,17 @@
+{
+  "fonte": "https://servicodados.ibge.gov.br/api/v3/malhas/municipios/1501402?formato=application/vnd.geo+json&qualidade=maxima",
+  "pontos": 283,
+  "tipo": "Polygon",
+  "obtidoEm": "2026-10-04",
+  "bytes": 6017,
+  "bounds": {
+    "norte": -1.0194,
+    "sul": -1.5266,
+    "oeste": -48.6244,
+    "leste": -48.2961
+  },
+  "periodo": "Parâmetro não especificado; versão padrão da API. Metadados retornados sem ano explícito.",
+  "sha256": "207511EF1E941AB774F0D67B6DFEB86E7CD8180F34195D1EA53FADFFC2DA633D",
+  "municipio": "Belém",
+  "codigo": "1501402"
+}

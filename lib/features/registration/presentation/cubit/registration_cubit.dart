@@ -16,10 +16,10 @@ class RegistrationCubit extends Cubit<RegistrationState> {
     FirebaseAuth? auth,
     FirebaseFirestore? firestore,
     CepService? cepService,
-  })  : _customAuth = auth,
-        _customFirestore = firestore,
-        _cepService = cepService ?? CepService(),
-        super(const RegistrationState());
+  }) : _customAuth = auth,
+       _customFirestore = firestore,
+       _cepService = cepService ?? CepService(),
+       super(const RegistrationState());
 
   FirebaseAuth get _auth => _customAuth ?? FirebaseAuth.instance;
   FirebaseFirestore get _firestore =>
@@ -80,34 +80,44 @@ class RegistrationCubit extends Cubit<RegistrationState> {
     final digitos = cepDigitado.replaceAll(RegExp(r'\D'), '');
     if (digitos.length != 8) return;
 
-    emit(state.copyWith(
-      status: RegistrationStatus.cepSearching,
-      cepErrorMessage: null,
-    ));
+    emit(
+      state.copyWith(
+        status: RegistrationStatus.cepSearching,
+        cepErrorMessage: null,
+      ),
+    );
 
     try {
       final endereco = await _cepService.consultarCep(digitos);
 
       if (endereco != null) {
-        emit(state.copyWith(
-          status: RegistrationStatus.initial,
-          logradouro: endereco.logradouro,
-          bairro: endereco.bairro,
-          cidade: endereco.cidade,
-          uf: endereco.uf,
-          cepErrorMessage: null,
-        ));
+        emit(
+          state.copyWith(
+            status: RegistrationStatus.initial,
+            logradouro: endereco.logradouro,
+            bairro: endereco.bairro,
+            cidade: endereco.cidade,
+            uf: endereco.uf,
+            cepErrorMessage: null,
+          ),
+        );
       } else {
-        emit(state.copyWith(
-          status: RegistrationStatus.initial,
-          cepErrorMessage: 'CEP não encontrado. Preencha o endereço manualmente.',
-        ));
+        emit(
+          state.copyWith(
+            status: RegistrationStatus.initial,
+            cepErrorMessage:
+                'CEP não encontrado. Preencha o endereço manualmente.',
+          ),
+        );
       }
     } catch (_) {
-      emit(state.copyWith(
-        status: RegistrationStatus.initial,
-        cepErrorMessage: 'Não foi possível consultar o CEP. Preencha manualmente.',
-      ));
+      emit(
+        state.copyWith(
+          status: RegistrationStatus.initial,
+          cepErrorMessage:
+              'Não foi possível consultar o CEP. Preencha manualmente.',
+        ),
+      );
     }
   }
 
@@ -116,9 +126,12 @@ class RegistrationCubit extends Cubit<RegistrationState> {
     switch (state.currentStep) {
       case 0:
         if (!state.isEtapa1Valida) {
-          emit(state.copyWith(
-            errorMessage: 'Informe seu nome completo (nome e sobrenome) e um CPF válido.',
-          ));
+          emit(
+            state.copyWith(
+              errorMessage:
+                  'Informe seu nome completo (nome e sobrenome) e um CPF válido.',
+            ),
+          );
           return;
         }
         emit(state.copyWith(currentStep: 1, clearErrors: true));
@@ -126,9 +139,11 @@ class RegistrationCubit extends Cubit<RegistrationState> {
 
       case 1:
         if (!state.isEtapa2Valida) {
-          emit(state.copyWith(
-            errorMessage: 'Informe um e-mail válido e seu telefone.',
-          ));
+          emit(
+            state.copyWith(
+              errorMessage: 'Informe um e-mail válido e seu telefone.',
+            ),
+          );
           return;
         }
         emit(state.copyWith(currentStep: 2, clearErrors: true));
@@ -136,9 +151,12 @@ class RegistrationCubit extends Cubit<RegistrationState> {
 
       case 2:
         if (!state.isEtapa3Valida) {
-          emit(state.copyWith(
-            errorMessage: 'Preencha o CEP, logradouro, bairro, cidade, UF e número.',
-          ));
+          emit(
+            state.copyWith(
+              errorMessage:
+                  'Preencha o CEP, logradouro, bairro, cidade, UF e número.',
+            ),
+          );
           return;
         }
         emit(state.copyWith(currentStep: 3, clearErrors: true));
@@ -153,10 +171,9 @@ class RegistrationCubit extends Cubit<RegistrationState> {
   /// Retrocede para a etapa anterior mantendo os dados intactos
   void voltarEtapa() {
     if (state.currentStep > 0) {
-      emit(state.copyWith(
-        currentStep: state.currentStep - 1,
-        clearErrors: true,
-      ));
+      emit(
+        state.copyWith(currentStep: state.currentStep - 1, clearErrors: true),
+      );
     }
   }
 
@@ -164,32 +181,36 @@ class RegistrationCubit extends Cubit<RegistrationState> {
   Future<void> submeterCadastro() async {
     if (!state.isEtapa4Valida) {
       if (state.senha.length < 6) {
-        emit(state.copyWith(
-          errorMessage: 'A senha precisa ter no mínimo 6 caracteres.',
-        ));
+        emit(
+          state.copyWith(
+            errorMessage: 'A senha precisa ter no mínimo 6 caracteres.',
+          ),
+        );
         return;
       }
       if (state.senha != state.confirmacaoSenha) {
-        emit(state.copyWith(
-          errorMessage: 'As senhas informadas não coincidem.',
-        ));
+        emit(
+          state.copyWith(errorMessage: 'As senhas informadas não coincidem.'),
+        );
         return;
       }
     }
 
     emit(state.copyWith(status: RegistrationStatus.loading, clearErrors: true));
 
+    User? usuarioCriado;
     try {
       // 1. Cria usuário no Firebase Auth
       final credencial = await _auth.createUserWithEmailAndPassword(
         email: state.email.trim(),
-        password: state.senha.trim(),
+        password: state.senha,
       );
 
       final usuario = credencial.user;
       if (usuario == null) {
         throw Exception('Falha ao inicializar perfil de usuário.');
       }
+      usuarioCriado = usuario;
 
       // 2. Grava payload completo estruturado no Cloud Firestore
       await _firestore.collection('usuarios').doc(usuario.uid).set({
@@ -215,15 +236,31 @@ class RegistrationCubit extends Cubit<RegistrationState> {
 
       emit(state.copyWith(status: RegistrationStatus.success));
     } on FirebaseAuthException catch (e) {
-      emit(state.copyWith(
-        status: RegistrationStatus.failure,
-        errorMessage: AuthService.traduzirErroFirebase(e.code),
-      ));
-    } catch (e) {
-      emit(state.copyWith(
-        status: RegistrationStatus.failure,
-        errorMessage: 'Não foi possível concluir o cadastro: $e',
-      ));
+      emit(
+        state.copyWith(
+          status: RegistrationStatus.failure,
+          errorMessage: AuthService.traduzirErroFirebase(e.code),
+        ),
+      );
+    } catch (_) {
+      if (usuarioCriado != null) {
+        try {
+          await usuarioCriado.delete();
+        } catch (_) {
+          try {
+            await _auth.signOut();
+          } catch (_) {
+            // Mantém a falha original do cadastro como resultado principal.
+          }
+        }
+      }
+      emit(
+        state.copyWith(
+          status: RegistrationStatus.failure,
+          errorMessage:
+              'Não foi possível concluir o cadastro. Confira a conexão e tente novamente.',
+        ),
+      );
     }
   }
 }

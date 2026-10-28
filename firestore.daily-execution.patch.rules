@@ -1,0 +1,75 @@
+    // Daily ledger and per-scale execution mutex. No citizen/fleet queries.
+    function executionFree(scaleId) {
+      return !exists(/databases/$(database)/documents/escalas/$(scaleId)/controle/execucao)
+        || get(/databases/$(database)/documents/escalas/$(scaleId)/controle/execucao).data.status == 'concluido';
+    }
+    function driverExecutionFree() {
+      let current = profile().get('escalaAtualId', '');
+      return current == '' || executionFree(current);
+    }
+    function executionDay() {
+      let t = request.time - duration.value(3, 'h');
+      return string(t.year()) + '-' + (t.month() < 10 ? '0' : '') + string(t.month())
+        + '-' + (t.day() < 10 ? '0' : '') + string(t.day());
+    }
+    function executionAssignment(d) {
+      let s = get(/databases/$(database)/documents/escalas/$(d.escalaId)).data;
+      return driver() && d.motoristaUid == request.auth.uid
+        && profile().get('escalaAtualId', '') == d.escalaId
+        && s.status == 'Ativa' && s.motoristaUid == request.auth.uid && d.rotaId in s.rotasIds
+        && (s.get('veiculoId', '') == '' ? s.identificadorExecucao == d.veiculoId
+          : get(/databases/$(database)/documents/veiculos/$(s.veiculoId)).data.nome == d.veiculoId);
+    }
+    function executionPayload(d) {
+      return d.keys().hasOnly(['execucaoId','sessaoId','escalaId','rotaId','motoristaUid','veiculoId',
+          'diaOperacao','iniciadoEm','atualizadoEm','status','reciboId'])
+        && d.execucaoId is string && d.execucaoId.size() <= 256
+        && d.rotaId is string && d.rotaId.size() > 0 && d.rotaId.size() <= 128
+        && d.escalaId is string && d.escalaId.size() > 0
+        && d.veiculoId is string && d.veiculoId.size() > 0
+        && d.diaOperacao is string && d.diaOperacao.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+        && d.execucaoId == d.rotaId + '_' + d.diaOperacao
+        && d.sessaoId is string && d.sessaoId.matches('^' + d.rotaId + '_[0-9]{13}$')
+        && d.iniciadoEm is timestamp && d.iniciadoEm <= request.time
+        && d.atualizadoEm == request.time && d.status in ['coletando','pausado','concluido'];
+    }
+    function executionPair(d) {
+      return getAfter(/databases/$(database)/documents/escalas/$(d.escalaId)/controle/execucao).data == d;
+    }
+    function executionTransition(before, after) {
+      return before.status in ['coletando','pausado']
+        && ((after.status in ['coletando','pausado']
+          && after.diff(before).affectedKeys().hasOnly(['status','atualizadoEm']))
+          || (after.status == 'concluido' && after.reciboId is string
+            && after.diff(before).affectedKeys().hasOnly(['status','atualizadoEm','reciboId'])
+            && getAfter(/databases/$(database)/documents/historico_rotas/$(after.reciboId)).data.motoristaUid == request.auth.uid
+            && getAfter(/databases/$(database)/documents/historico_rotas/$(after.reciboId)).data.rotaId == after.rotaId
+            && getAfter(/databases/$(database)/documents/historico_rotas/$(after.reciboId)).data.veiculoId == after.veiculoId
+            && getAfter(/databases/$(database)/documents/historico_rotas/$(after.reciboId)).data.criadoEm == request.time));
+    }
+    match /execucoes_diarias/{id} {
+      allow get: if admin() || (signedIn() && resource.data.motoristaUid == request.auth.uid)
+        || (driver() && !exists(/databases/$(database)/documents/execucoes_diarias/$(id)));
+      allow list, delete: if false;
+      allow create: if executionPayload(request.resource.data) && request.resource.data.execucaoId == id
+        && request.resource.data.status == 'coletando' && !('reciboId' in request.resource.data)
+        && request.resource.data.diaOperacao == executionDay()
+        && request.resource.data.iniciadoEm >= request.time - duration.value(24, 'h')
+        && belemWeekday() in get(/databases/$(database)/documents/escalas/$(request.resource.data.escalaId)).data.diasSemana
+        && executionAssignment(request.resource.data) && executionFree(request.resource.data.escalaId)
+        && executionPair(request.resource.data);
+      allow update: if executionPayload(request.resource.data) && executionAssignment(request.resource.data)
+        && executionTransition(resource.data, request.resource.data) && executionPair(request.resource.data);
+    }
+    match /escalas/{scaleId}/controle/execucao {
+      allow get: if admin() || (driver() && (profile().get('escalaAtualId', '') == scaleId
+        || driverOffer(get(/databases/$(database)/documents/escalas/$(scaleId)).data)));
+      allow list, delete: if false;
+      allow create: if executionPayload(request.resource.data) && request.resource.data.escalaId == scaleId
+        && executionAssignment(request.resource.data)
+        && getAfter(/databases/$(database)/documents/execucoes_diarias/$(request.resource.data.execucaoId)).data == request.resource.data;
+      allow update: if executionPayload(request.resource.data) && request.resource.data.escalaId == scaleId
+        && executionAssignment(request.resource.data)
+        && (resource.data.status == 'concluido' || executionTransition(resource.data, request.resource.data))
+        && getAfter(/databases/$(database)/documents/execucoes_diarias/$(request.resource.data.execucaoId)).data == request.resource.data;
+    }

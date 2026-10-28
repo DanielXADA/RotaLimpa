@@ -14,9 +14,7 @@ class AuthInitial extends AuthState {
 class AuthLoading extends AuthState {
   final String message;
 
-  const AuthLoading({
-    this.message = 'Processando autenticação...',
-  });
+  const AuthLoading({this.message = 'Processando autenticação...'});
 
   @override
   List<Object?> get props => [message];
@@ -32,7 +30,7 @@ class AuthSuccess extends AuthState {
   const AuthSuccess({
     required this.email,
     required this.userId,
-    this.tipoUsuario = 'motorista',
+    this.tipoUsuario = 'cidadao',
     this.nome,
     this.isNewUser = false,
   });
@@ -48,10 +46,7 @@ class AuthFailure extends AuthState {
   final String errorMessage;
   final String? errorCode;
 
-  const AuthFailure({
-    required this.errorMessage,
-    this.errorCode,
-  });
+  const AuthFailure({required this.errorMessage, this.errorCode});
 
   @override
   List<Object?> get props => [errorMessage, errorCode];

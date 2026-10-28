@@ -1,3 +1,6 @@
+import '../screens/citizen_schedule_screen.dart';
+import 'product_scope.dart';
+import '../screens/admin_dashboard_screen.dart';
 import 'package:flutter/material.dart';
 
 import '../screens/auth_check_screen.dart';
@@ -9,67 +12,68 @@ import '../screens/weekly_routes_screen.dart';
 import '../screens/driver_map_screen.dart';
 import '../screens/route_history_screen.dart';
 import '../screens/citizen_dashboard_screen.dart';
+import '../screens/citizen_map_screen.dart';
 import '../features/registration/registration.dart';
-import '../utils/app_colors.dart';
+import '../utils/app_theme.dart';
 import 'app_routes.dart';
 
 class AppWidget extends StatelessWidget {
-  const AppWidget({super.key});
+  const AppWidget({super.key, this.audience = AppAudience.combined});
+  final AppAudience audience;
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'Rota Limpa',
-      debugShowCheckedModeBanner: false,
+    return ProductScope(
+      audience: audience,
+      child: MaterialApp(
+        title: audience.title,
+        debugShowCheckedModeBanner: false,
 
-      theme: ThemeData(
-        primaryColor: AppColors.primary,
-        scaffoldBackgroundColor: AppColors.background,
+        theme: AppTheme.build(administrative: audience == AppAudience.admin),
 
-        appBarTheme: const AppBarTheme(
-          backgroundColor: AppColors.primary,
-          foregroundColor: AppColors.white,
-          centerTitle: true,
-        ),
+        home: audience == AppAudience.admin
+            ? const AdminDashboardScreen()
+            : const AuthCheckScreen(),
 
-        elevatedButtonTheme: ElevatedButtonThemeData(
-          style: ElevatedButton.styleFrom(
-            backgroundColor: AppColors.primary,
-            foregroundColor: AppColors.white,
-            padding: const EdgeInsets.symmetric(
-              horizontal: 24,
-              vertical: 14,
+        routes:
+            <String, WidgetBuilder>{
+              AppRoutes.admin: (context) => const AdminDashboardScreen(),
+              AppRoutes.login: (context) => const LoginScreen(),
+              AppRoutes.register: (context) =>
+                  const RegistrationStepperScreen(),
+
+              AppRoutes.home: (context) => const HomeScreen(),
+
+              AppRoutes.weeklyRoutes: (context) =>
+                  audience == AppAudience.citizen
+                  ? const CitizenScheduleScreen()
+                  : WeeklyRoutesScreen(),
+              AppRoutes.citizenSchedule: (context) =>
+                  const CitizenScheduleScreen(),
+
+              AppRoutes.routeMap: (context) => const RouteMapScreen(),
+
+              AppRoutes.routeReport: (context) => const RouteReportScreen(),
+
+              // IMPORTANTE:
+              // Esta tela recebe o e-mail enviado pelo AuthCheckScreen
+              // e busca a rota do motorista.
+              AppRoutes.driverMap: (context) => DriverMapScreen(),
+
+              AppRoutes.routeHistory: (context) => const RouteHistoryScreen(),
+
+              AppRoutes.citizenMap: (context) => const CitizenMapScreen(),
+              AppRoutes.citizenDashboard: (context) =>
+                  const CitizenDashboardScreen(),
+            }.map(
+              (route, builder) => MapEntry(
+                route,
+                (context) => audience.allowsRoute(route)
+                    ? builder(context)
+                    : const ProductAccessScreen(),
+              ),
             ),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(12),
-            ),
-          ),
-        ),
       ),
-
-      home: const AuthCheckScreen(),
-
-      routes: {
-        AppRoutes.login: (context) => const LoginScreen(),
-        AppRoutes.register: (context) => const RegistrationStepperScreen(),
-
-        AppRoutes.home: (context) => const HomeScreen(),
-
-        AppRoutes.weeklyRoutes: (context) => WeeklyRoutesScreen(),
-
-        AppRoutes.routeMap: (context) => const RouteMapScreen(),
-
-        AppRoutes.routeReport: (context) => const RouteReportScreen(),
-
-        // IMPORTANTE:
-        // Esta tela recebe o e-mail enviado pelo AuthCheckScreen
-        // e busca a rota do motorista.
-        AppRoutes.driverMap: (context) => DriverMapScreen(),
-
-        AppRoutes.routeHistory: (context) => const RouteHistoryScreen(),
-
-        AppRoutes.citizenDashboard: (context) => const CitizenDashboardScreen(),
-      },
     );
   }
 }

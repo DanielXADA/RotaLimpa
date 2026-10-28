@@ -1,9 +1,14 @@
+import '../../../../screens/citizen_remote_test_screen.dart';
+import '../../../../screens/citizen_pickup_point_screen.dart';
+import '../../../../app/product_scope.dart';
+import '../../../../screens/citizen_schedule_screen.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../app/app_routes.dart';
 import '../../../../screens/login_screen.dart';
+import '../../../../screens/test_route_screen.dart';
 import '../../../../screens/route_history_screen.dart';
 import '../../../../screens/weekly_routes_screen.dart';
 import '../../../../services/auth_service.dart';
@@ -24,6 +29,11 @@ class _AppDrawerState extends State<AppDrawer> {
   String _email = 'usuario@rotalimpa.com';
   String _tipo = 'motorista';
   bool _carregandoPerfil = true;
+  bool get _motoristaDoProduto => switch (ProductScope.of(context)) {
+    AppAudience.citizen => false,
+    AppAudience.driver => true,
+    _ => _tipo == 'motorista',
+  };
 
   @override
   void initState() {
@@ -98,9 +108,7 @@ class _AppDrawerState extends State<AppDrawer> {
     await Future<void>.delayed(Duration.zero);
     if (!context.mounted) return;
 
-    await Navigator.of(context).push(
-      MaterialPageRoute(builder: builder),
-    );
+    await Navigator.of(context).push(MaterialPageRoute(builder: builder));
   }
 
   Future<void> _sairDoApp(BuildContext context) async {
@@ -140,10 +148,14 @@ class _AppDrawerState extends State<AppDrawer> {
 
   @override
   Widget build(BuildContext context) {
-    final isMotorista = _tipo == 'motorista';
+    final isMotorista = _motoristaDoProduto;
 
     return Drawer(
       backgroundColor: AppColors.surface,
+      width: MediaQuery.sizeOf(context).width.clamp(280.0, 420.0) * .85,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.horizontal(right: Radius.circular(24)),
+      ),
       child: SafeArea(
         child: Column(
           children: [
@@ -155,18 +167,40 @@ class _AppDrawerState extends State<AppDrawer> {
             // 2. Itens de Navegação com Cantos Arredondados
             Expanded(
               child: ListView(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 8,
+                ),
                 children: [
                   if (isMotorista) ...[
                     _buildNavItem(
+                      icon: Icons.local_shipping_outlined,
+                      title: 'Minha escala',
+                      onTap: () {
+                        Navigator.of(context).pop();
+                        Navigator.of(context).pushNamed(AppRoutes.driverMap);
+                      },
+                    ),
+                    _buildNavItem(
                       icon: Icons.calendar_month_rounded,
                       title: 'Rotas da Semana',
-                      onTap: () => _abrirTela(context, (_) => WeeklyRoutesScreen()),
+                      onTap: () =>
+                          _abrirTela(context, (_) => WeeklyRoutesScreen()),
                     ),
                     _buildNavItem(
                       icon: Icons.history_rounded,
                       title: 'Histórico de Coletas',
-                      onTap: () => _abrirTela(context, (_) => const RouteHistoryScreen()),
+                      onTap: () => _abrirTela(
+                        context,
+                        (_) => const RouteHistoryScreen(),
+                      ),
+                    ),
+                    _buildNavItem(
+                      icon: Icons.science_outlined,
+                      title: 'Percurso de teste',
+                      subtitle: 'Simulação controlada',
+                      onTap: () =>
+                          _abrirTela(context, (_) => const TestRouteScreen()),
                     ),
                   ] else ...[
                     _buildNavItem(
@@ -174,15 +208,40 @@ class _AppDrawerState extends State<AppDrawer> {
                       title: 'Minha Coleta',
                       onTap: () {
                         Navigator.of(context).pop();
-                        Navigator.of(context).pushNamed(AppRoutes.citizenDashboard);
+                        Navigator.of(
+                          context,
+                        ).pushNamed(AppRoutes.citizenDashboard);
                       },
+                    ),
+                    _buildNavItem(
+                      icon: Icons.place_outlined,
+                      title: 'Meu ponto de coleta',
+                      onTap: () => _abrirTela(
+                        context,
+                        (_) => const CitizenPickupPointScreen(),
+                      ),
                     ),
                     _buildNavItem(
                       icon: Icons.calendar_today_rounded,
                       title: 'Cronograma de Coleta',
-                      onTap: () => _abrirTela(context, (_) => WeeklyRoutesScreen()),
+                      onTap: () => _abrirTela(
+                        context,
+                        (_) => const CitizenScheduleScreen(),
+                      ),
                     ),
                   ],
+
+                  if (!isMotorista &&
+                      const bool.fromEnvironment('PROXIMITY_TEST_ENABLED'))
+                    _buildNavItem(
+                      icon: Icons.science_outlined,
+                      title: 'Teste de proximidade',
+                      subtitle: 'Simulação controlada',
+                      onTap: () => _abrirTela(
+                        context,
+                        (_) => const CitizenRemoteTestScreen(),
+                      ),
+                    ),
 
                   const Padding(
                     padding: EdgeInsets.symmetric(horizontal: 8, vertical: 6),
@@ -236,10 +295,14 @@ class _AppDrawerState extends State<AppDrawer> {
   }
 
   Widget _buildDrawerHeader() {
-    final isMotorista = _tipo == 'motorista';
+    final isMotorista = _motoristaDoProduto;
     final roleTitle = isMotorista ? 'MOTORISTA' : 'MORADOR';
-    final roleIcon = isMotorista ? Icons.local_shipping_rounded : Icons.person_pin_circle_rounded;
-    final roleColor = isMotorista ? AppColors.secondary : const Color(0xFF64B5F6);
+    final roleIcon = isMotorista
+        ? Icons.local_shipping_rounded
+        : Icons.person_pin_circle_rounded;
+    final roleColor = isMotorista
+        ? AppColors.secondary
+        : const Color(0xFF64B5F6);
 
     return Container(
       width: double.infinity,
@@ -264,9 +327,9 @@ class _AppDrawerState extends State<AppDrawer> {
               ClipRRect(
                 borderRadius: BorderRadius.circular(8),
                 child: Image.asset(
-                  'assets/images/IcoAplicativo.jpg',
-                  width: 28,
-                  height: 28,
+                  'assets/images/icone_cidadao.png',
+                  width: 44,
+                  height: 44,
                   fit: BoxFit.cover,
                 ),
               ),
@@ -313,7 +376,10 @@ class _AppDrawerState extends State<AppDrawer> {
 
               // Role Badge Pill
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 5,
+                ),
                 decoration: BoxDecoration(
                   color: Colors.white.withValues(alpha: 0.12),
                   borderRadius: BorderRadius.circular(10),
@@ -325,11 +391,7 @@ class _AppDrawerState extends State<AppDrawer> {
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(
-                      roleIcon,
-                      size: 14,
-                      color: roleColor,
-                    ),
+                    Icon(roleIcon, size: 14, color: roleColor),
                     const SizedBox(width: 6),
                     Text(
                       roleTitle,
@@ -389,24 +451,25 @@ class _AppDrawerState extends State<AppDrawer> {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 1),
       child: ListTile(
-        visualDensity: VisualDensity.compact,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
-        ),
+        selected:
+            (title == 'Minha Coleta' &&
+                ModalRoute.of(context)?.settings.name ==
+                    AppRoutes.citizenDashboard) ||
+            (title == 'Minha escala' &&
+                ModalRoute.of(context)?.settings.name == AppRoutes.driverMap),
+        selectedTileColor: AppColors.mint,
+        minVerticalPadding: 12,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         tileColor: Colors.transparent,
         hoverColor: AppColors.background,
         splashColor: AppColors.primary.withValues(alpha: 0.08),
         leading: Container(
           padding: const EdgeInsets.all(7),
           decoration: BoxDecoration(
-            color: (iconColor ?? AppColors.navy).withValues(alpha: 0.08),
+            color: (iconColor ?? AppColors.blueDark).withValues(alpha: 0.08),
             borderRadius: BorderRadius.circular(8),
           ),
-          child: Icon(
-            icon,
-            size: 18,
-            color: iconColor ?? AppColors.navy,
-          ),
+          child: Icon(icon, size: 18, color: iconColor ?? AppColors.blueDark),
         ),
         title: Text(
           title,
@@ -436,7 +499,7 @@ class _AppDrawerState extends State<AppDrawer> {
   }
 
   Widget _buildProfileBottomSheet(BuildContext context) {
-    final isMotorista = _tipo == 'motorista';
+    final isMotorista = _motoristaDoProduto;
 
     return Container(
       padding: const EdgeInsets.fromLTRB(24, 20, 24, 32),
@@ -501,10 +564,8 @@ class _AppDrawerState extends State<AppDrawer> {
           const SizedBox(height: 20),
           const Divider(),
           const SizedBox(height: 12),
-          _buildInfoRow('Tipo de Conta', isMotorista ? 'Motorista Operacional (Web)' : 'Morador (App)'),
+          _buildInfoRow('Tipo de Conta', isMotorista ? 'Motorista' : 'Morador'),
           _buildInfoRow('Jurisdição', 'Belém do Pará - PA'),
-          _buildInfoRow('Status do Cadastro', 'Ativo e Homologado'),
-          _buildInfoRow('Coordenadas Garagem', '-1.4557549, -48.4901799 (Belém)'),
           const SizedBox(height: 20),
           SizedBox(
             width: double.infinity,
@@ -618,10 +679,7 @@ class _AppDrawerState extends State<AppDrawer> {
           Expanded(
             child: Text(
               value,
-              style: const TextStyle(
-                fontSize: 13,
-                color: AppColors.textMuted,
-              ),
+              style: const TextStyle(fontSize: 13, color: AppColors.textMuted),
             ),
           ),
         ],
@@ -654,10 +712,7 @@ class _AppDrawerState extends State<AppDrawer> {
       ),
       subtitle: Text(
         subtitle,
-        style: const TextStyle(
-          fontSize: 12,
-          color: AppColors.textMuted,
-        ),
+        style: const TextStyle(fontSize: 12, color: AppColors.textMuted),
       ),
     );
   }

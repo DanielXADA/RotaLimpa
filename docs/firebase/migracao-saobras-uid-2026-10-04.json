@@ -1,0 +1,44 @@
+{
+  "percursos": {
+    "sao_bras_v1": {
+      "tempoEstimado": "3h",
+      "bairro": "São Brás",
+      "pontosJson": "[{\"latitude\":-1.44708,\"concluido\":false,\"longitude\":-48.46895},{\"latitude\":-1.4482,\"concluido\":false,\"longitude\":-48.4687},{\"latitude\":-1.4493,\"concluido\":false,\"longitude\":-48.4681},{\"latitude\":-1.45191,\"concluido\":false,\"longitude\":-48.46787},{\"latitude\":-1.453,\"concluido\":false,\"longitude\":-48.4672},{\"latitude\":-1.4563,\"concluido\":false,\"longitude\":-48.46571},{\"latitude\":-1.4554,\"concluido\":false,\"longitude\":-48.4663},{\"latitude\":-1.4542,\"concluido\":false,\"longitude\":-48.4671},{\"latitude\":-1.4528,\"concluido\":false,\"longitude\":-48.468},{\"latitude\":-1.4515,\"concluido\":false,\"longitude\":-48.4688},{\"latitude\":-1.4502,\"concluido\":false,\"longitude\":-48.4693},{\"latitude\":-1.4489,\"concluido\":false,\"longitude\":-48.4691},{\"latitude\":-1.4478,\"concluido\":false,\"longitude\":-48.4689}]"
+    }
+  },
+  "veiculos": {
+    "caminhao_05": {
+      "ativo": true,
+      "nome": "Caminhão 05"
+    }
+  },
+  "perfilId": "y52c1teaYbdK0WT8hQ2vBKPU00N2",
+  "projeto": "rota-limpa-gps",
+  "escalas": {
+    "escala_caminhao05_tqs": {
+      "percursosIds": [
+        "sao_bras_v1"
+      ],
+      "rotasIds": [
+        "rota_sao_bras_001"
+      ],
+      "horarioVariavel": true,
+      "veiculoId": "caminhao_05",
+      "motoristaUid": "y52c1teaYbdK0WT8hQ2vBKPU00N2",
+      "etapasJson": "[{\"ordem\":1,\"rotaId\":\"rota_sao_bras_001\",\"percursoId\":\"sao_bras_v1\"}]",
+      "motorista": "Motorista São Brás",
+      "status": "Ativa",
+      "diasSemana": [
+        2,
+        4,
+        6
+      ],
+      "emailRegistro": "saobras@empresa.com",
+      "turno": "Manhã"
+    }
+  },
+  "perfilPatch": {
+    "fonteEscalas": "uid",
+    "escalaAtualId": "escala_caminhao05_tqs"
+  }
+}
