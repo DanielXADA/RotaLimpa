@@ -7,17 +7,17 @@ Esta revisão reúne o estado atual do Rota Limpa, preservando o histórico ante
 | Produto | Situação conferida |
 | --- | --- |
 | Rota Limpa, morador | APK 1.2.4, código 8, instalado no MuMu; frontend revisado |
-| GPS RL, motorista | APK local 1.2.8, código 12; novo nome e identificador de instalação preservado. Instalação no MuMu pendente |
+| GPS RL, motorista | APK 1.2.10, código 14; disponível no GitHub Releases. Instalação desta versão no MuMu pendente |
 | Administração web | Hosting publicado em https://rota-limpa-gps.web.app/, versão 1.2.9/13 e integridade conferidas online; Lixeira disponível |
 
-A revisão atual declara 1.2.9+13 para a administração com Lixeira. O APK local GPS RL permanece 1.2.8/12. As fontes foram consolidadas para a main após autorização; não foi criada uma nova entrega no GitHub Releases. O link de APK do motorista abaixo aponta para a entrega anterior 1.2.7. Ver [limpeza e novo nome](LIMPEZA-E-GPS-RL-2026-10-28.md) e [Lixeira administrativa](LIXEIRA-ADMINISTRATIVA-2026-10-28.md). APKs, arquivos compilados, caches, dados locais e credenciais de serviço ficam fora do commit.
+A revisão atual declara 1.2.10+14 para o GPS RL. A administração publicada permanece 1.2.9/13, e o APK do morador permanece 1.2.4/8. A entrega 1.2.10 reúne os dois APKs e o acesso à plataforma; arquivos compilados ficam no GitHub Releases, fora do histórico das fontes. Caches, dados locais e credenciais de serviço também ficam fora do commit. Ver [Lixeira administrativa](LIXEIRA-ADMINISTRATIVA-2026-10-28.md).
 
 ## Downloads para revisão
 
-- [Rota Limpa 1.2.4/8 — APK](https://github.com/DanielXADA/RotaLimpa/releases/download/validacao-2026-10-28/RotaLimpa-1.2.4-8.apk).
-- [GPSColetaRT 1.2.7/11 — APK](https://github.com/DanielXADA/RotaLimpa/releases/download/v1.2.7/GPSColetaRT-1.2.7-11.apk).
+- [Rota Limpa 1.2.4/8 — APK](https://github.com/DanielXADA/RotaLimpa/releases/download/v1.2.10/RotaLimpa-1.2.4-8.apk).
+- [GPS RL 1.2.10/14 — APK](https://github.com/DanielXADA/RotaLimpa/releases/download/v1.2.10/GPS-RL-1.2.10-14.apk).
 - [Plataforma administrativa online](https://rota-limpa-gps.web.app/).
-- [Notas da versão e integridade dos arquivos](https://github.com/DanielXADA/RotaLimpa/releases/tag/v1.2.7).
+- [Notas da versão e integridade dos arquivos](https://github.com/DanielXADA/RotaLimpa/releases/tag/v1.2.10).
 
 Os APKs são pacotes de desenvolvimento para avaliação em Android 7.0 ou superior. O download exige uma conta com acesso ao repositório privado; a plataforma mantém sua autenticação administrativa.
 
