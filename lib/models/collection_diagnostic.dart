@@ -202,7 +202,7 @@ class CollectionDiagnostic {
             : DiagnosticStatus.waiting,
         event != null && event.revision == link.revision && event.activeAt(now)
             ? 'Início de coleta publicado para esta revisão.'
-            : 'Sem execução ativa válida: confira início, pausa ou conclusão no GPSColetaRT.',
+            : 'Sem execução ativa válida: confira início, pausa ou conclusão no GPS RL.',
       ),
     );
     PublicCollectionSample? sample;
@@ -227,7 +227,7 @@ class CollectionDiagnostic {
         gps ? DiagnosticStatus.ok : DiagnosticStatus.waiting,
         gps
             ? 'Posição recente, precisa e vinculada à execução e passagem autorizada.'
-            : 'Sem posição apta nesta consulta: confira conexão, precisão, revisão e sessão do GPSColetaRT.',
+            : 'Sem posição apta nesta consulta: confira conexão, precisão, revisão e sessão do GPS RL.',
       ),
     );
     return CollectionDiagnostic(line, List.unmodifiable(checks));

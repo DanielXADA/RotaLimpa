@@ -36,6 +36,23 @@ class DriverCredentialAccount {
 
   Future<void> verify(String uid, String email, String password) =>
       _withAccount(uid, email, password, (_) async {});
+  Future<void> erase(String uid, String email, String password) async {
+    if (uid == FirebaseAuth.instance.currentUser?.uid) {
+      throw StateError(
+        'A conta administrativa conectada não pode ser excluída.',
+      );
+    }
+    await _withAccount(uid, email, password, (user) async {
+      final token = await user.getIdTokenResult();
+      if (token.claims?['admin'] == true) {
+        throw StateError(
+          'Contas administrativas não podem ser excluídas pela Lixeira de motoristas.',
+        );
+      }
+      await user.delete();
+    });
+  }
+
   Future<void> renew(
     String uid,
     String email,

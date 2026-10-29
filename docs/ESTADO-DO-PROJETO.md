@@ -1,16 +1,16 @@
 # Estado do projeto — 28/10/2026
 
-Esta revisão reúne o estado local atual do Rota Limpa, preservando o histórico anterior do repositório. A base foi consolidada em 28/10/2026 a partir do desenvolvimento que ocorreu fora do Git. As novas entregas agora são versionadas diretamente na main, conforme orientação do responsável.
+Esta revisão reúne o estado atual do Rota Limpa, preservando o histórico anterior do repositório. A base foi consolidada em 28/10/2026 a partir do desenvolvimento que ocorreu fora do Git. Após a entrega da Lixeira, o responsável autorizou consolidar as alterações mais recentes diretamente na main.
 
 ## Produtos
 
 | Produto | Situação conferida |
 | --- | --- |
 | Rota Limpa, morador | APK 1.2.4, código 8, instalado no MuMu; frontend revisado |
-| GPSColetaRT, motorista | APK 1.2.7, código 11; vínculo de aparelho fixo por caminhão. Instalação desta versão no MuMu pendente: aparelho desligado na verificação |
-| Administração web | Hosting publicado em https://rota-limpa-gps.web.app/, vínculo de aparelhos 1.2.7/11 publicado e conferido |
+| GPS RL, motorista | APK local 1.2.8, código 12; novo nome e identificador de instalação preservado. Instalação no MuMu pendente |
+| Administração web | Hosting publicado em https://rota-limpa-gps.web.app/, versão 1.2.9/13 e integridade conferidas online; Lixeira disponível |
 
-A versão declarada nas fontes é 1.2.7+11. APKs, arquivos compilados, caches, dados locais e credenciais de serviço ficam fora do commit.
+A revisão atual declara 1.2.9+13 para a administração com Lixeira. O APK local GPS RL permanece 1.2.8/12. As fontes foram consolidadas para a main após autorização; não foi criada uma nova entrega no GitHub Releases. O link de APK do motorista abaixo aponta para a entrega anterior 1.2.7. Ver [limpeza e novo nome](LIMPEZA-E-GPS-RL-2026-10-28.md) e [Lixeira administrativa](LIXEIRA-ADMINISTRATIVA-2026-10-28.md). APKs, arquivos compilados, caches, dados locais e credenciais de serviço ficam fora do commit.
 
 ## Downloads para revisão
 
@@ -35,8 +35,8 @@ Os APKs são pacotes de desenvolvimento para avaliação em Android 7.0 ou super
 
 ## Evidências e limites
 
-- Última suíte Flutter completa: **415 testes aprovados**, análise estática sem problemas (28/10/2026). Impressão local: quatro testes JavaScript adicionais aprovados na entrega anterior.
-- Última bateria das regras atuais: **129 testes aprovados**, incluindo aparelho/caminhão, credenciais, escalas, execução diária, administração e reservas. Integração entre Auth e Firestore foi validada na bateria anterior de 117 testes; não foi repetida nesta entrega.
+- Última suíte Flutter completa: **427 testes aprovados**, análise estática sem problemas (28/10/2026). Impressão local: quatro testes JavaScript adicionais aprovados na entrega anterior.
+- Última bateria das regras e integração: **143 testes aprovados**, incluindo aparelho/caminhão, credenciais, escalas, execução diária, administração, reservas e Lixeira. A remoção de login por Auth e de dados pelo Firestore foi validada com contas fictícias nos emuladores, mantendo a sessão administrativa.
 - Aparelho fixo por caminhão e reserva atômica implementados. Primeiro vínculo físico e instalação da atualização no MuMu pendentes; ver [configuração e limites](APARELHO-FIXO-CAMINHAO-2026-10-28.md).
 - Ciclo diário exercitado no MuMu com Auth/Firestore locais e contas fictícias: reserva anterior ao GPS, concorrência bloqueada, retomada preservada, quatro avisos Android, recibo único e feedback confirmado no servidor isolado.
 - Esse ensaio não comprova a operação com GPS físico e os dois aplicativos de produção. Notificações com o aplicativo fechado não foram entregues como funcionalidade pronta.

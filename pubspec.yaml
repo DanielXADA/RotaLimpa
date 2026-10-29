@@ -2,7 +2,7 @@ name: coleta_gps
 description: "Aplicativo Rota Limpa"
 publish_to: 'none'
 
-version: 1.2.7+11
+version: 1.2.9+13
 
 environment:
   sdk: ">=3.11.0 <4.0.0"

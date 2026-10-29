@@ -1,56 +1,62 @@
-import 'admin_driver_form.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import '../services/admin_management_service.dart';
+import '../services/admin_trash_service.dart';
+import '../widgets/admin_trash_button.dart';
 import 'admin_confirmation_dialog.dart';
 
 class AdminManagementScreen extends StatefulWidget {
-  const AdminManagementScreen({super.key, this.embedded = false});
+  const AdminManagementScreen({
+    super.key,
+    this.embedded = false,
+    this.firestore,
+  });
   final bool embedded;
+  final FirebaseFirestore? firestore;
   @override
   State<AdminManagementScreen> createState() => _AdminManagementScreenState();
 }
 
 class _AdminManagementScreenState extends State<AdminManagementScreen> {
   static const labels = [
-    'Veículos',
+    'Caminhões',
     'Motoristas',
     'Percursos',
     'Escalas',
     'Cronogramas',
   ];
   String collection = adminManagedCollections.first;
-  bool busy = false, archived = false;
-  Future<void> act(String id, {bool cancel = false}) async {
+  bool busy = false, archived = true;
+  Future<void> act(String id, String name, {bool permanent = false}) async {
     if (busy) return;
     if (!await confirmAdminAction(
           context,
-          title: cancel
-              ? 'Cancelar escala'
-              : archived
-              ? 'Restaurar cadastro'
-              : 'Arquivar cadastro',
-          detail: cancel
-              ? 'A escala sairá das ofertas e a atribuição será liberada, preservando o histórico. Finalize o acompanhamento, inclusive pausado, antes de cancelar.'
-              : archived
-              ? 'O cadastro será restaurado. Cronogramas e percursos precisarão de nova publicação ou liberação.'
-              : 'O cadastro será retirado de uso, preservando o histórico. Cadastros em uso não poderão ser arquivados.',
+          title: permanent ? 'Excluir definitivamente' : 'Restaurar cadastro',
+          detail: permanent
+              ? '“$name” será removido do banco de dados e não poderá ser restaurado. Para motoristas, o login e as credenciais também serão removidos. Auditorias e históricos operacionais globais são preservados.'
+              : '“$name” voltará à lista de uso. Escalas não serão ativadas, e cronogramas e percursos precisarão ser publicados ou liberados novamente.',
+          confirmationText: permanent ? name : null,
         ) ||
         !mounted) {
       return;
     }
     setState(() => busy = true);
     try {
-      final service = AdminManagementService();
-      if (cancel) {
-        await service.cancelScale(id);
+      if (permanent) {
+        await AdminTrashService().permanentlyDelete(collection, id);
       } else {
-        await service.archive(collection, id, restore: archived);
+        await AdminManagementService().archive(collection, id, restore: true);
       }
       if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(const SnackBar(content: Text('Alteração confirmada.')));
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              permanent
+                  ? 'Exclusão definitiva confirmada.'
+                  : 'Cadastro restaurado sem reativar atribuições.',
+            ),
+          ),
+        );
       }
     } catch (e) {
       if (mounted) {
@@ -59,7 +65,7 @@ class _AdminManagementScreenState extends State<AdminManagementScreen> {
             content: Text(
               e is StateError
                   ? e.message.toString()
-                  : 'Não foi possível concluir. Confira a conexão e as permissões.',
+                  : 'Não foi possível confirmar a operação. Atualize a Lixeira para conferir ou retomar.',
             ),
           ),
         );
@@ -71,150 +77,271 @@ class _AdminManagementScreenState extends State<AdminManagementScreen> {
 
   @override
   Widget build(BuildContext context) {
-    Query<Map<String, dynamic>> query = FirebaseFirestore.instance.collection(
-      collection,
-    );
+    final db = widget.firestore ?? FirebaseFirestore.instance;
+    Query<Map<String, dynamic>> query = db.collection(collection);
     if (collection == 'usuarios') {
       query = query.where('tipo', isEqualTo: 'motorista');
     }
     return Scaffold(
-      appBar: widget.embedded
-          ? null
-          : AppBar(title: const Text('Arquivo e cancelamentos')),
-      body: Column(
-        children: [
-          Padding(
-            padding: const EdgeInsets.all(16),
-            child: Wrap(
-              spacing: 12,
-              children: [
-                DropdownButton<String>(
-                  value: collection,
-                  items: List.generate(
-                    labels.length,
-                    (i) => DropdownMenuItem(
-                      value: adminManagedCollections[i],
-                      child: Text(labels[i]),
+      appBar: widget.embedded ? null : AppBar(title: const Text('Lixeira')),
+      body: CustomScrollView(
+        slivers: [
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Lixeira',
+                    style: Theme.of(context).textTheme.headlineSmall,
+                  ),
+                  const SizedBox(height: 8),
+                  const Text(
+                    'Exclusões ficam aqui até você restaurar ou excluir definitivamente. Nenhum registro é apagado automaticamente.',
+                  ),
+                  const SizedBox(height: 12),
+                  Wrap(
+                    spacing: 12,
+                    runSpacing: 8,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      SizedBox(
+                        width: 240,
+                        child: DropdownButton<String>(
+                          isExpanded: true,
+                          value: collection,
+                          items: List.generate(
+                            labels.length,
+                            (i) => DropdownMenuItem(
+                              value: adminManagedCollections[i],
+                              child: Text(
+                                labels[i],
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                          ),
+                          onChanged: busy
+                              ? null
+                              : (v) => setState(() => collection = v!),
+                        ),
+                      ),
+                      ChoiceChip(
+                        label: const Text('Na Lixeira'),
+                        selected: archived,
+                        onSelected: busy
+                            ? null
+                            : (_) => setState(() => archived = true),
+                      ),
+                      ChoiceChip(
+                        label: const Text('Em uso'),
+                        selected: !archived,
+                        onSelected: busy
+                            ? null
+                            : (_) => setState(() => archived = false),
+                      ),
+                    ],
+                  ),
+                  if (!archived)
+                    const Text(
+                      'Prefira excluir na tela do próprio cadastro. Esta consulta também permite retirar cronogramas antigos e outros registros da lista de uso.',
+                    ),
+                ],
+              ),
+            ),
+          ),
+          StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
+            key: ValueKey(collection),
+            stream: query.snapshots(),
+            builder: (context, records) {
+              if (records.hasError) {
+                return const SliverToBoxAdapter(
+                  child: Center(
+                    child: Text('Não foi possível consultar os cadastros.'),
+                  ),
+                );
+              }
+              if (!records.hasData) {
+                return const SliverToBoxAdapter(
+                  child: Center(child: CircularProgressIndicator()),
+                );
+              }
+              final docs = records.data!.docs
+                  .where((d) => (d.data()['arquivado'] == true) == archived)
+                  .toList();
+              if (docs.isEmpty) {
+                return SliverToBoxAdapter(
+                  child: Center(
+                    child: Text(
+                      archived
+                          ? 'Lixeira vazia nesta categoria.'
+                          : 'Nenhum cadastro em uso nesta categoria.',
                     ),
                   ),
-                  onChanged: busy
-                      ? null
-                      : (v) => setState(() => collection = v!),
-                ),
-                FilterChip(
-                  label: const Text('Mostrar arquivados'),
-                  selected: archived,
-                  onSelected: busy ? null : (v) => setState(() => archived = v),
-                ),
-              ],
-            ),
-          ),
-          if (!widget.embedded && collection == 'usuarios' && !archived)
-            FilledButton.icon(
-              onPressed: busy
-                  ? null
-                  : () => showDialog<void>(
-                      context: context,
-                      builder: (_) => const AdminDriverForm(),
-                    ),
-              icon: const Icon(Icons.person_add_outlined),
-              label: const Text('Novo motorista'),
-            ),
-          const Padding(
-            padding: EdgeInsets.all(16),
-            child: Text(
-              'Remover significa arquivar. O histórico é preservado e a restauração não publica cronogramas nem ativa escalas.',
-            ),
-          ),
-          Expanded(
-            child: StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
-              key: ValueKey(collection),
-              stream: query.snapshots(),
-              builder: (context, snapshot) {
-                if (snapshot.hasError) {
-                  return const Center(
-                    child: Text('Não foi possível consultar os cadastros.'),
-                  );
-                }
-                if (!snapshot.hasData) {
-                  return const Center(child: CircularProgressIndicator());
-                }
-                final docs = snapshot.data!.docs
-                    .where((d) => (d.data()['arquivado'] == true) == archived)
-                    .toList();
-                if (docs.isEmpty) {
-                  return const Center(
-                    child: Text('Nenhum cadastro nesta seleção.'),
-                  );
-                }
-                return ListView(
-                  children: docs.map((d) {
-                    final data = d.data();
-                    return Padding(
-                      padding: const EdgeInsets.only(bottom: 12),
-                      child: Card(
-                        child: Padding(
-                          padding: const EdgeInsets.all(16),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                '${data['nome'] ?? data['bairro'] ?? data['motorista'] ?? d.id}',
-                              ),
-                              const SizedBox(height: 4),
-                              Text(
-                                '${data['status'] ?? (data['publicado'] == true ? 'Publicado' : 'Cadastro')}',
-                              ),
-                              const SizedBox(height: 8),
-                              Wrap(
-                                spacing: 8,
-                                children: [
-                                  if (!archived && collection == 'usuarios')
-                                    IconButton(
-                                      tooltip: 'Editar motorista',
-                                      icon: const Icon(Icons.edit_outlined),
-                                      onPressed: busy
-                                          ? null
-                                          : () => showDialog<void>(
-                                              context: context,
-                                              builder: (_) => AdminDriverForm(
-                                                id: d.id,
-                                                data: data,
-                                              ),
-                                            ),
-                                    ),
-                                  if (!archived &&
-                                      collection == 'escalas' &&
-                                      (data['status'] == 'Ativa' ||
-                                          (data['status'] == 'Disponível' &&
-                                              data['modoAtribuicao'] ==
-                                                  'reivindicacao')))
-                                    TextButton(
-                                      onPressed: busy
-                                          ? null
-                                          : () => act(d.id, cancel: true),
-                                      child: const Text('Cancelar escala'),
-                                    ),
-                                  TextButton(
-                                    onPressed: busy ? null : () => act(d.id),
-                                    child: Text(
-                                      archived ? 'Restaurar' : 'Arquivar',
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ],
-                          ),
+                );
+              }
+              return StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
+                stream: db.collection('exclusoes_administrativas').snapshots(),
+                builder: (context, jobs) {
+                  if (jobs.hasError) {
+                    return const SliverToBoxAdapter(
+                      child: Center(
+                        child: Text(
+                          'Não foi possível consultar exclusões pendentes. Reabra a Lixeira para continuar.',
                         ),
                       ),
                     );
-                  }).toList(),
-                );
-              },
-            ),
+                  }
+                  if (!jobs.hasData) {
+                    return const SliverToBoxAdapter(
+                      child: Center(child: CircularProgressIndicator()),
+                    );
+                  }
+                  final phases = {
+                    for (final d in jobs.data!.docs) d.id: d.data()['fase'],
+                  };
+                  return SliverPadding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    sliver: SliverList(
+                      delegate: SliverChildListDelegate([
+                        for (final d in docs)
+                          AdminTrashCard(
+                            data: d.data(),
+                            id: d.id,
+                            archived: archived,
+                            busy: busy,
+                            pending:
+                                phases[AdminTrashService.key(
+                                      collection,
+                                      d.id,
+                                    )] !=
+                                    null &&
+                                phases[AdminTrashService.key(
+                                      collection,
+                                      d.id,
+                                    )] !=
+                                    'concluida',
+                            onRestore: () => act(
+                              d.id,
+                              AdminTrashCard.nameOf(d.id, d.data()),
+                            ),
+                            onPurge: () => act(
+                              d.id,
+                              AdminTrashCard.nameOf(d.id, d.data()),
+                              permanent: true,
+                            ),
+                            deleteButton: AdminTrashButton(
+                              collection: collection,
+                              id: d.id,
+                              name: AdminTrashCard.nameOf(d.id, d.data()),
+                            ),
+                          ),
+                      ]),
+                    ),
+                  );
+                },
+              );
+            },
           ),
         ],
       ),
     );
   }
+}
+
+class AdminTrashCard extends StatelessWidget {
+  const AdminTrashCard({
+    super.key,
+    required this.data,
+    required this.id,
+    required this.archived,
+    required this.pending,
+    required this.busy,
+    required this.onRestore,
+    required this.onPurge,
+    required this.deleteButton,
+  });
+  final Map<String, dynamic> data;
+  final String id;
+  final bool archived, pending, busy;
+  final VoidCallback onRestore, onPurge;
+  final Widget deleteButton;
+  static String nameOf(String id, Map<String, dynamic> data) {
+    for (final field in ['nome', 'bairro', 'linhaNome', 'motorista']) {
+      final name = data[field]?.toString().trim() ?? '';
+      if (name.isNotEmpty) return name;
+    }
+    return id;
+  }
+
+  @override
+  Widget build(BuildContext context) => Card(
+    child: Padding(
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(
+                pending
+                    ? Icons.pending_actions
+                    : archived
+                    ? Icons.delete_outline
+                    : Icons.inventory_2_outlined,
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  nameOf(id, data),
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Text(
+            pending
+                ? 'Exclusão definitiva pendente • restauração bloqueada'
+                : archived
+                ? 'Na Lixeira • pode ser restaurado'
+                : '${data['status'] ?? 'Cadastro em uso'}',
+          ),
+          if (pending)
+            const Padding(
+              padding: EdgeInsets.only(top: 8),
+              child: Text(
+                'Retome a exclusão. Se o login já foi removido e houve falha de confirmação, solicite conclusão assistida.',
+              ),
+            ),
+          const SizedBox(height: 12),
+          Wrap(
+            spacing: 12,
+            runSpacing: 8,
+            children: archived
+                ? [
+                    OutlinedButton.icon(
+                      onPressed: busy || pending ? null : onRestore,
+                      icon: const Icon(Icons.restore_from_trash_outlined),
+                      label: const Text('Restaurar'),
+                    ),
+                    TextButton.icon(
+                      onPressed: busy ? null : onPurge,
+                      style: TextButton.styleFrom(
+                        foregroundColor: Theme.of(context).colorScheme.error,
+                      ),
+                      icon: const Icon(Icons.delete_forever_outlined),
+                      label: Text(
+                        pending
+                            ? 'Retomar exclusão'
+                            : 'Excluir definitivamente',
+                      ),
+                    ),
+                  ]
+                : [deleteButton],
+          ),
+        ],
+      ),
+    ),
+  );
 }

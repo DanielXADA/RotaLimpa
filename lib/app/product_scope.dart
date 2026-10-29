@@ -6,7 +6,7 @@ enum AppAudience { combined, driver, citizen, admin }
 extension ProductPolicy on AppAudience {
   String get title => switch (this) {
     AppAudience.combined => 'Rota Limpa',
-    AppAudience.driver => 'GPSColetaRT',
+    AppAudience.driver => 'GPS RL',
     AppAudience.citizen => 'Rota Limpa',
     AppAudience.admin => 'Rota Limpa • Administração',
   };

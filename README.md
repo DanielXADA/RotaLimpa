@@ -3,16 +3,18 @@
 Plataforma de coleta urbana composta por três produtos:
 
 - **Rota Limpa:** aplicativo Android do morador, com ponto de coleta, programação e acompanhamento autorizado do caminhão.
-- **GPSColetaRT:** aplicativo Android do motorista, com escala, navegação e transmissão mínima da operação.
+- **GPS RL** (anteriormente GPSColetaRT): aplicativo Android do motorista, com escala, navegação e transmissão mínima da operação.
 - **Administração:** aplicação web para terminais, linhas, percursos, frota, motoristas, escalas e planejamento.
 
 ## Downloads e acesso à plataforma — 28/10/2026
+
+As fontes atuais na `main` incluem o nome **GPS RL** e a administração 1.2.9/13 com Lixeira. O APK local do motorista permanece 1.2.8/12; os links de APK abaixo continuam apontando para a última entrega no GitHub Releases. Ver [limpeza e alteração do nome](docs/LIMPEZA-E-GPS-RL-2026-10-28.md).
 
 | Produto | Versão disponível | Abrir ou baixar |
 | --- | --- | --- |
 | **Rota Limpa** — morador | 1.2.4 · código 8 | [Baixar APK](https://github.com/DanielXADA/RotaLimpa/releases/download/validacao-2026-10-28/RotaLimpa-1.2.4-8.apk) |
 | **GPSColetaRT** — motorista | 1.2.7 · código 11 | [Baixar APK](https://github.com/DanielXADA/RotaLimpa/releases/download/v1.2.7/GPSColetaRT-1.2.7-11.apk) |
-| **Plataforma administrativa** — web | 1.2.7 · código 11, conferida online | [Acessar administração](https://rota-limpa-gps.web.app/) |
+| **Plataforma administrativa** — web | 1.2.9 · código 13, conferida online | [Acessar administração](https://rota-limpa-gps.web.app/) |
 
 Os APKs estão na [versão de validação 1.2.7](https://github.com/DanielXADA/RotaLimpa/releases/tag/v1.2.7), junto das notas e do arquivo [SHA256SUMS.txt](https://github.com/DanielXADA/RotaLimpa/releases/download/v1.2.7/SHA256SUMS.txt) para conferir a integridade. O APK do morador permanece 1.2.4. Como o repositório é privado, entre no GitHub com uma conta que tenha acesso para baixar os anexos.
 
@@ -21,6 +23,8 @@ Os APKs estão na [versão de validação 1.2.7](https://github.com/DanielXADA/R
 A administração e o GPSColetaRT 1.2.7 acrescentam o vínculo de aparelho fixo por caminhão, com identificação simples, escolha de escala pelo motorista e reserva de uso no servidor. A impressão de crachás continua disponível. O aplicativo do morador permanece na revisão visual 1.2.4. Os arquivos compilados ficam nos anexos da versão, sem aumentar o histórico das fontes com APKs. Para configurar o primeiro aparelho, consulte [Aparelho fixo por caminhão](docs/APARELHO-FIXO-CAMINHAO-2026-10-28.md); para o estado geral, consulte [Estado do projeto](docs/ESTADO-DO-PROJETO.md).
 
 ## Desenvolvimento
+
+A administração 1.2.9 acrescenta a **Lixeira** para motoristas, caminhões, percursos, escalas e cronogramas: exclusão recuperável, restauração e remoção definitiva com confirmação pelo nome e senha administrativa. Cadastros em operação e dependências têm proteção. Ver [funcionamento e limites](docs/LIXEIRA-ADMINISTRATIVA-2026-10-28.md). Esta entrega web foi publicada e as fontes foram autorizadas para consolidação na `main`; nenhum novo APK foi distribuído nesta etapa.
 
 Copie `.env.example` para `.env` e preencha os valores do ambiente. No Android, configure também `MAPS_API_KEY` em `android/local.properties` ou como propriedade do Gradle. Os arquivos locais de ambiente e assinatura são ignorados pelo controle de versão.
 

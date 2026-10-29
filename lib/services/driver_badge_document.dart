@@ -42,7 +42,7 @@ String buildDriverBadgeHtml({
     }
   }
   return '''<!doctype html>
-<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Crachá GPSColetaRT</title>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Crachá GPS RL</title>
 <style>
 @page { size: A4 portrait; margin: 12mm; }
 * { box-sizing: border-box; }
@@ -61,12 +61,12 @@ h1 { margin: 4mm 0 3mm; font-size: 14pt; line-height: 1.2; overflow-wrap: anywhe
 </style></head><body>
 <p class="guide">Crachá de acesso do motorista. Na impressão, use papel A4 e escala 100%. Você pode escolher uma impressora ou Salvar como PDF. Recorte na borda pontilhada.</p>
 <section class="badge" aria-label="Crachá de acesso do motorista">
-<div class="brand">GPSColetaRT</div><div class="product">ROTA LIMPA · MOTORISTA</div>
+<div class="brand">GPS RL</div><div class="product">ROTA LIMPA · MOTORISTA</div>
 <h1>${escape(name.trim().isEmpty ? 'Motorista' : name.trim())}</h1>
 <p class="label">ID DE ACESSO</p><p class="value">${escape(access.id)}</p>
 <p class="label">SENHA</p><p class="value">${escape(access.password)}</p>
 <svg class="qr" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 $size $size" shape-rendering="crispEdges" role="img" aria-label="QR Code de acesso do motorista"><rect width="$size" height="$size" fill="white"/><g fill="black">$modules</g></svg>
-<p class="instruction">No GPSColetaRT, escolha<br><strong>Escanear QR Code do crachá.</strong></p>
+<p class="instruction">No GPS RL, escolha<br><strong>Escanear QR Code do crachá.</strong></p>
 <p class="footer">Credencial · versão ${access.version}<br>Uso pessoal. Entregue somente ao motorista.<br>Em caso de perda, solicite a renovação do acesso.</p>
 </section></body></html>''';
 }

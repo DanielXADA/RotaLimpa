@@ -4,6 +4,7 @@ import '../utils/app_theme.dart';
 import '../utils/app_colors.dart';
 import '../core/platform/admin_platform_capabilities.dart';
 import 'admin_management_screen.dart';
+import '../widgets/admin_trash_button.dart';
 import 'dart:async';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -31,7 +32,7 @@ const _titles = [
   'Meu perfil',
   'Configurações',
   'Terminais e linhas',
-  'Arquivo e cancelamentos',
+  'Lixeira',
 ];
 const _icons = [
   Icons.dashboard_outlined,
@@ -44,7 +45,7 @@ const _icons = [
   Icons.person_outline,
   Icons.settings_outlined,
   Icons.hub_outlined,
-  Icons.inventory_2_outlined,
+  Icons.delete_outline,
 ];
 
 class AdminWorkspaceScreen extends StatefulWidget {
@@ -795,6 +796,7 @@ class _AdminWorkspaceScreenState extends State<AdminWorkspaceScreen> {
         data(
             source,
           ).where((r) => !drivers || r.data['tipo'] == 'motorista').toList()
+          ..removeWhere((r) => r.data['arquivado'] == true)
           ..sort(
             (a, b) => a.text('nome', a.id).compareTo(b.text('nome', b.id)),
           );
@@ -941,6 +943,11 @@ class _AdminWorkspaceScreenState extends State<AdminWorkspaceScreen> {
                                         .join('\n'),
                             ),
                             const SizedBox(height: 12),
+                            AdminTrashButton(
+                              collection: source,
+                              id: r.id,
+                              name: r.text('nome', r.id),
+                            ),
                             TextButton.icon(
                               onPressed: () => select(1),
                               icon: const Icon(Icons.calendar_month_outlined),
@@ -1113,7 +1120,7 @@ class _AdminWorkspaceScreenState extends State<AdminWorkspaceScreen> {
           ),
         ),
         icon: const Icon(Icons.admin_panel_settings_outlined),
-        label: const Text('Gerenciar cadastros e remoções'),
+        label: const Text('Abrir Lixeira'),
       ),
       const SizedBox(height: 18),
       panel(

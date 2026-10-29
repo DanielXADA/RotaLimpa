@@ -23,7 +23,7 @@ Future<void> bootstrap(AppAudience audience) async {
               ? 'assets/images/splash_caminhao.png'
               : 'assets/images/splash_cidadao.png',
           semanticLabel: audience == AppAudience.driver
-              ? 'GPSColetaRT'
+              ? 'GPS RL'
               : 'Rota Limpa',
         ),
       ),

@@ -6,34 +6,50 @@ Future<bool> confirmAdminAction(
   BuildContext context, {
   required String title,
   required String detail,
+  String? confirmationText,
 }) async =>
     await showDialog<bool>(
       context: context,
       barrierDismissible: false,
-      builder: (_) => _AdminConfirmation(title: title, detail: detail),
+      builder: (_) => _AdminConfirmation(
+        title: title,
+        detail: detail,
+        confirmationText: confirmationText,
+      ),
     ) ==
     true;
 
 class _AdminConfirmation extends StatefulWidget {
-  const _AdminConfirmation({required this.title, required this.detail});
+  const _AdminConfirmation({
+    required this.title,
+    required this.detail,
+    this.confirmationText,
+  });
   final String title, detail;
+  final String? confirmationText;
   @override
   State<_AdminConfirmation> createState() => _AdminConfirmationState();
 }
 
 class _AdminConfirmationState extends State<_AdminConfirmation> {
   final password = TextEditingController();
+  final typedName = TextEditingController();
   bool busy = false;
   String? error;
   @override
   void dispose() {
     password.clear();
     password.dispose();
+    typedName.dispose();
     super.dispose();
   }
 
   Future<void> verify() async {
     if (busy) return;
+    if (widget.confirmationText != null &&
+        typedName.text.trim() != widget.confirmationText) {
+      return;
+    }
     final user = FirebaseAuth.instance.currentUser;
     if (user == null || user.email == null || password.text.isEmpty) {
       setState(
@@ -109,36 +125,54 @@ class _AdminConfirmationState extends State<_AdminConfirmation> {
       title: Text(widget.title),
       content: SizedBox(
         width: 460,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(widget.detail),
-            const SizedBox(height: 16),
-            const Text(
-              'Confirme com a senha da sua conta administrativa. A senha é validada pelo Firebase e não é salva no cadastro.',
-            ),
-            const SizedBox(height: 16),
-            TextField(
-              controller: password,
-              enabled: !busy,
-              obscureText: true,
-              autocorrect: false,
-              enableSuggestions: false,
-              decoration: const InputDecoration(
-                labelText: 'Senha administrativa',
-              ),
-              onSubmitted: (_) => verify(),
-            ),
-            if (error != null)
-              Padding(
-                padding: const EdgeInsets.only(top: 12),
-                child: Text(
-                  error!,
-                  style: TextStyle(color: Theme.of(context).colorScheme.error),
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(widget.detail),
+              if (widget.confirmationText != null) ...[
+                const SizedBox(height: 16),
+                Text('Digite exatamente: ${widget.confirmationText}'),
+                TextField(
+                  controller: typedName,
+                  enabled: !busy,
+                  autocorrect: false,
+                  enableSuggestions: false,
+                  onChanged: (_) => setState(() {}),
+                  decoration: const InputDecoration(
+                    labelText: 'Nome do cadastro',
+                  ),
                 ),
+              ],
+              const SizedBox(height: 16),
+              const Text(
+                'Confirme com a senha da sua conta administrativa. A senha é validada pelo Firebase e não é salva no cadastro.',
               ),
-          ],
+              const SizedBox(height: 16),
+              TextField(
+                controller: password,
+                enabled: !busy,
+                obscureText: true,
+                autocorrect: false,
+                enableSuggestions: false,
+                decoration: const InputDecoration(
+                  labelText: 'Senha administrativa',
+                ),
+                onSubmitted: (_) => verify(),
+              ),
+              if (error != null)
+                Padding(
+                  padding: const EdgeInsets.only(top: 12),
+                  child: Text(
+                    error!,
+                    style: TextStyle(
+                      color: Theme.of(context).colorScheme.error,
+                    ),
+                  ),
+                ),
+            ],
+          ),
         ),
       ),
       actions: [
@@ -147,8 +181,24 @@ class _AdminConfirmationState extends State<_AdminConfirmation> {
           child: const Text('Voltar'),
         ),
         FilledButton(
-          onPressed: busy ? null : verify,
-          child: Text(busy ? 'Confirmando…' : 'Confirmar alteração'),
+          onPressed:
+              busy ||
+                  (widget.confirmationText != null &&
+                      typedName.text.trim() != widget.confirmationText)
+              ? null
+              : verify,
+          style: widget.confirmationText == null
+              ? null
+              : FilledButton.styleFrom(
+                  backgroundColor: Theme.of(context).colorScheme.error,
+                ),
+          child: Text(
+            busy
+                ? 'Confirmando…'
+                : widget.confirmationText != null
+                ? 'Excluir definitivamente'
+                : 'Confirmar alteração',
+          ),
         ),
       ],
     ),

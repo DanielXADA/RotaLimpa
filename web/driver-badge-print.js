@@ -6,7 +6,7 @@
     if (typeof html !== 'string' || !html.startsWith('<!doctype html>')) { reject(new Error('Documento inválido.')); return; }
     active = true;
     const frame = document.createElement('iframe');
-    frame.title = 'Impressão de crachá GPSColetaRT';
+    frame.title = 'Impressão de crachá GPS RL';
     frame.setAttribute('aria-hidden', 'true');
     frame.setAttribute('sandbox', 'allow-same-origin allow-modals');
     Object.assign(frame.style, {position:'fixed',left:'-10000px',top:'0',width:'800px',height:'1100px',border:'0'});

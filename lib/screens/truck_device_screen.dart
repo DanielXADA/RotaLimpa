@@ -106,7 +106,7 @@ class TruckDevicesScreen extends StatelessWidget {
                 .toList();
             if (devices.isEmpty) {
               return const Text(
-                'Nenhum aparelho vinculado. Gere o código no GPSColetaRT e faça o primeiro vínculo.',
+                'Nenhum aparelho vinculado. Gere o código no GPS RL e faça o primeiro vínculo.',
               );
             }
             return Column(
@@ -274,7 +274,7 @@ class _PairTruckDialogState extends State<_PairTruckDialog> {
           mainAxisSize: MainAxisSize.min,
           children: [
             const Text(
-              'No GPSColetaRT, entre como motorista e toque em Identificar este caminhão. Cole abaixo o código gerado.',
+              'No GPS RL, entre como motorista e toque em Identificar este caminhão. Cole abaixo o código gerado.',
             ),
             TextField(
               controller: code,

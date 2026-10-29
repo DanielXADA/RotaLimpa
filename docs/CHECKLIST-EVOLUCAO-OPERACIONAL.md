@@ -1,8 +1,13 @@
 # Evolução operacional — iniciado em 23/10/2026
 
-Última atualização: 28/10/2026, na entrega do vínculo de aparelho fixo por caminhão.
+Última atualização: 28/10/2026, na consolidação autorizada das alterações recentes na main, após a publicação da Lixeira administrativa 1.2.9/13.
 
 ## Situação atual
+
+- [x] Transformar Arquivo e cancelamentos em Lixeira, adicionar Excluir nos cadastros e permitir restauração ou remoção física com confirmação pelo nome, autenticação recente e etapas retomáveis. Login do motorista tratado em sessão isolada, sem alterar o administrador. Publicação web 1.2.9/13 e regras verificadas; 427 testes Flutter e 143 de segurança/integração aprovados, análise sem problemas. Ver LIXEIRA-ADMINISTRATIVA-2026-10-28.md. Sem atualização da main.
+
+- [x] Excluir quatro motoristas, incluindo dois arquivados, quatro contas de autenticação, dois veículos e três percursos arquivados autorizados; retirar atribuição antiga sem afetar moradores, administradores e percursos ativos. Conferência final sem cadastros alvo restantes.
+- [x] Aplicar o nome GPS RL no Android, títulos, orientações e crachás, preservando o identificador do aplicativo; 415 testes Flutter, quatro testes de impressão e análise sem problemas. Fontes mantidas locais, sem atualização da main, conforme pedido. Ver LIMPEZA-E-GPS-RL-2026-10-28.md.
 
 - [x] Implementar aparelho fixo por caminhão, vínculo administrativo com identificação mínima, exibição do caminhão no GPSColetaRT e acompanhamento da operação por aparelho. Reserva atômica no servidor, pausa mantém bloqueio, recibo libera e revogação/arquivamento não interrompem coleta. Ver APARELHO-FIXO-CAMINHAO-2026-10-28.md.
 - [x] Publicar administração e APK GPSColetaRT 1.2.7/11, conferir integridade online e publicar regras compiladas sobre a base conhecida. Validação: 415 testes Flutter e 129 de segurança; análise sem problemas.

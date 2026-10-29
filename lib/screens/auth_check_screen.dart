@@ -133,7 +133,7 @@ class _AuthCheckScreenState extends State<AuthCheckScreen> {
     if (audience == AppAudience.driver) {
       return const CitizenSplash(
         assetPath: 'assets/images/splash_caminhao.png',
-        semanticLabel: 'GPSColetaRT',
+        semanticLabel: 'GPS RL',
       );
     }
     return const Scaffold(body: Center(child: CircularProgressIndicator()));

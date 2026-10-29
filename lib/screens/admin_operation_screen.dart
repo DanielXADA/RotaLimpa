@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import '../models/operation_draft.dart';
 import '../models/public_schedule.dart';
 import '../services/admin_operation_service.dart';
+import '../widgets/admin_trash_button.dart';
 
 class AdminOperationScreen extends StatefulWidget {
   const AdminOperationScreen({super.key});
@@ -109,7 +110,7 @@ class _AdminOperationScreenState extends State<AdminOperationScreen> {
           SnackBar(
             content: Text(
               selfService
-                  ? 'Escala disponível para reivindicação no GPSColetaRT.'
+                  ? 'Escala disponível para reivindicação no GPS RL.'
                   : 'Escala ativada. Atualize a escala no aplicativo do caminhão.',
             ),
           ),
@@ -167,7 +168,9 @@ class _AdminOperationScreenState extends State<AdminOperationScreen> {
               return const Center(child: Text('Nenhuma escala cadastrada.'));
             }
             return ListView(
-              children: snapshot.data!.docs.map((d) {
+              children: snapshot.data!.docs.where((d) => d.data()['arquivado'] != true).map((
+                d,
+              ) {
                 final data = d.data();
                 final names = data['bairrosSequencia'];
                 final sequence = names is List
@@ -226,12 +229,20 @@ class _AdminOperationScreenState extends State<AdminOperationScreen> {
                             icon: const Icon(Icons.edit_outlined),
                             label: const Text('Editar rascunho'),
                           ),
-                        if (data['status'] == 'Ativa')
+                        if (['Ativa', 'Cancelada'].contains(data['status']))
                           TextButton.icon(
                             onPressed: () => create(initial: data),
                             icon: const Icon(Icons.copy_outlined),
                             label: const Text('Preparar nova versão'),
                           ),
+                        AdminTrashButton(
+                          collection: 'escalas',
+                          id: d.id,
+                          name:
+                              (data['linhaNome'] ??
+                                      'Escala ${data['turno'] ?? ''} • $sequence')
+                                  .toString(),
+                        ),
                         if (data['status'] == 'Rascunho' &&
                             data['arquivado'] != true)
                           Align(

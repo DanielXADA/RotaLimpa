@@ -64,7 +64,7 @@ service cloud.firestore {
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['ativo','revogadoEm'])
           && request.resource.data.revogadoEm == request.time && truckFree(resource.data.caminhaoId)
           && getAfter(/databases/$(database)/documents/veiculos/$(resource.data.caminhaoId)).data.aparelhoId == ''));
-      allow delete: if false;
+      allow delete: if resource.data.ativo == false && purgeReady('veiculos',resource.data.caminhaoId);
     }
     match /caminhoes_operacao/{id} {
       allow get: if admin() || (driver() && get(/databases/$(database)/documents/veiculos/$(id)).data.terminalId == profile().terminalId);
@@ -77,7 +77,7 @@ service cloud.firestore {
           || (resource.data.execucaoId == request.resource.data.execucaoId
             && resource.data.sessaoId == request.resource.data.sessaoId
             && resource.data.motoristaUid == request.auth.uid));
-      allow delete: if false;
+      allow delete: if resource.data.status == 'concluido' && purgeReady('veiculos',id);
     }
     match /configuracao_administrativa/migracao_aparelhos {
       allow get: if admin();
@@ -150,7 +150,8 @@ service cloud.firestore {
     match /escalas/{scaleId}/controle/execucao {
       allow get: if admin() || (driver() && (profile().get('escalaAtualId', '') == scaleId
         || driverOffer(get(/databases/$(database)/documents/escalas/$(scaleId)).data)));
-      allow list, delete: if false;
+      allow list: if false;
+      allow delete: if purgeReady('escalas',scaleId) && resource.data.status == 'concluido';
       allow create: if executionPayload(request.resource.data) && request.resource.data.escalaId == scaleId
         && executionAssignment(request.resource.data)
         && getAfter(/databases/$(database)/documents/execucoes_diarias/$(request.resource.data.execucaoId)).data == request.resource.data;
@@ -382,6 +383,65 @@ service cloud.firestore {
     function routineAdminUpdate(fields) {
       return admin() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(fields);
     }
+    // Lixeira: nenhuma exclusão direta de cadastro ativo. O diário não guarda senhas.
+    function trashCollection(c) { return c in ['veiculos','usuarios','percursos','escalas','cronogramas_publicos']; }
+    function trashPath(c, id) { return /databases/$(database)/documents/exclusoes_administrativas/$(c + '__' + id); }
+    function purging(c, id) {
+      return exists(trashPath(c,id)) && get(trashPath(c,id)).data.fase != 'concluida';
+    }
+    function trashEligible(c, id) {
+      let d = get(/databases/$(database)/documents/$(c)/$(id)).data;
+      return trashCollection(c) && d.get('arquivado', false) == true
+        && (c != 'usuarios' || (d.tipo == 'motorista' && d.ativo == false && id != request.auth.uid
+          && d.get('credencialEmAtualizacao', false) == false
+          && (d.get('escalaAtualId','') == '' || executionFree(d.escalaAtualId))))
+        && (c != 'veiculos' || (d.ativo == false && d.get('aparelhoId','') == '' && truckFree(id)))
+        && (c != 'percursos' || d.get('liberadoOperacao', false) == false)
+        && (c != 'escalas' || (d.status == 'Arquivada' && executionFree(id)))
+        && (c != 'cronogramas_publicos' || d.publicado == false);
+    }
+    function purgeReady(c, id) {
+      let j = get(trashPath(c,id)).data;
+      return recentAdmin() && trashEligible(c,id) && j.colecao == c && j.recursoId == id
+        && (c == 'usuarios' ? j.fase == 'auth_excluido' : j.fase == 'preparada');
+    }
+    function purgeDelete(c, id) {
+      let d = get(/databases/$(database)/documents/$(c)/$(id)).data;
+      return purgeReady(c,id) && getAfter(trashPath(c,id)).data.fase == 'concluida'
+        && (c != 'usuarios' || (!existsAfter(/databases/$(database)/documents/credenciais_motoristas/$(id))
+          && (d.get('loginId','') == '' || !existsAfter(/databases/$(database)/documents/acessos_motoristas/$(d.loginId)))));
+    }
+    function validTrashJob(id, d) {
+      return d.keys().hasOnly(['colecao','recursoId','operacaoId','autorUid','fase','criadoEm','atualizadoEm'])
+        && trashCollection(d.colecao) && d.recursoId is string && d.recursoId.size() > 0 && d.recursoId.size() <= 128
+        && id == d.colecao + '__' + d.recursoId && d.operacaoId is string && d.operacaoId.size() > 0 && d.operacaoId.size() <= 128
+        && d.autorUid == request.auth.uid && d.fase == 'preparada'
+        && d.criadoEm == request.time && d.atualizadoEm == request.time && trashEligible(d.colecao,d.recursoId);
+    }
+    match /exclusoes_administrativas/{id} {
+      allow read: if admin();
+      allow create: if recentAdmin() && validTrashJob(id,request.resource.data);
+      allow update: if recentAdmin() && ((resource.data.fase == 'concluida' && validTrashJob(id,request.resource.data))
+        || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['fase','atualizadoEm'])
+          && request.resource.data.atualizadoEm == request.time
+          && ((resource.data.colecao == 'usuarios' && resource.data.fase == 'preparada'
+            && request.resource.data.fase == 'auth_excluido' && trashEligible('usuarios',resource.data.recursoId))
+            || (request.resource.data.fase == 'concluida' && resource.data.fase in ['preparada','auth_excluido']
+              && (resource.data.colecao != 'usuarios' || resource.data.fase == 'auth_excluido')
+              && !existsAfter(/databases/$(database)/documents/$(resource.data.colecao)/$(resource.data.recursoId))))));
+      allow delete: if false;
+    }
+    match /exclusoes_aliases/{id} {
+      allow read: if recentAdmin();
+      allow create, update: if recentAdmin()
+        && request.resource.data.keys().hasOnly(['motoristaUid','operacaoId'])
+        && purgeReady('usuarios',request.resource.data.motoristaUid)
+        && request.resource.data.operacaoId == get(trashPath('usuarios',request.resource.data.motoristaUid)).data.operacaoId
+        && get(/databases/$(database)/documents/acessos_motoristas/$(id)).data.emailAuth
+          == get(/databases/$(database)/documents/credenciais_motoristas/$(request.resource.data.motoristaUid)).data.emailAuth;
+      allow delete: if recentAdmin() && getAfter(trashPath('usuarios',resource.data.motoristaUid)).data.fase == 'concluida'
+        && !existsAfter(/databases/$(database)/documents/usuarios/$(resource.data.motoristaUid));
+    }
     function validDriverShift(d) {
       return d is map
         && d.keys().hasOnly(['inicio','fim','inicioMinutos','fimMinutos','antecedenciaMinutos'])
@@ -415,7 +475,7 @@ service cloud.firestore {
         && request.resource.data.autorUid == request.auth.uid
         && request.resource.data.cadastro in ['veiculos', 'usuarios', 'percursos', 'escalas', 'cronogramas_publicos', 'terminais', 'linhas']
         && request.resource.data.recursoId is string && request.resource.data.recursoId.size() <= 128
-        && request.resource.data.acao in ['arquivar', 'restaurar', 'cancelar', 'liberar', 'atribuir', 'disponibilizar', 'publicar', 'retirar', 'cadastrar', 'editar', 'consultar_credenciais', 'vincular_credenciais', 'renovar_credenciais']
+        && request.resource.data.acao in ['arquivar', 'restaurar', 'cancelar', 'liberar', 'atribuir', 'disponibilizar', 'publicar', 'retirar', 'cadastrar', 'editar', 'consultar_credenciais', 'vincular_credenciais', 'renovar_credenciais', 'excluir_definitivo']
         && request.resource.data.campos is list && request.resource.data.campos.size() <= 20
         && request.resource.data.criadoEm == request.time)
         || (driver()
@@ -520,17 +580,19 @@ service cloud.firestore {
         && changed.hasOnly([(1 in s.diasSemana ? '1_' + shift : '-'),(2 in s.diasSemana ? '2_' + shift : '-'),(3 in s.diasSemana ? '3_' + shift : '-'),(4 in s.diasSemana ? '4_' + shift : '-'),(5 in s.diasSemana ? '5_' + shift : '-'),(6 in s.diasSemana ? '6_' + shift : '-'),(7 in s.diasSemana ? '7_' + shift : '-')])
         && weeklyChanged(before, after, s, owner, '1_' + shift) && weeklyChanged(before, after, s, owner, '2_' + shift) && weeklyChanged(before, after, s, owner, '3_' + shift) && weeklyChanged(before, after, s, owner, '4_' + shift) && weeklyChanged(before, after, s, owner, '5_' + shift) && weeklyChanged(before, after, s, owner, '6_' + shift) && weeklyChanged(before, after, s, owner, '7_' + shift);
     }
-    function weeklyDay(s, id, day, shift) {
+    function weeklyDay(s, id, day, shift, driverSlots, vehicleSlots, lineSlots) {
       let key = string(day) + '_' + shift;
       return !(day in s.diasSemana) || (
-        getAfter(/databases/$(database)/documents/reservas_semanais/$('motorista_' + s.motoristaUid)).data.ocupacoes.get(key, '') == id
-        && getAfter(/databases/$(database)/documents/reservas_semanais/$('veiculo_' + s.veiculoId)).data.ocupacoes.get(key, '') == id
-        && getAfter(/databases/$(database)/documents/reservas_semanais/$('linha_' + s.linhaId)).data.ocupacoes.get(key, '') == id
+        driverSlots.get(key, '') == id && vehicleSlots.get(key, '') == id && lineSlots.get(key, '') == id
       );
     }
     function weeklyScale(id) {
       let s = request.resource.data;
       let shift = s.get('turno', '') == 'Manhã' ? 'manha' : (s.get('turno', '') == 'Tarde' ? 'tarde' : 'noite');
+      let active = s.status == 'Ativa' && s.get('modoAtribuicao','administrativa') != 'reivindicacao' && s.get('linhaId','') != '';
+      let driverSlots = active ? getAfter(/databases/$(database)/documents/reservas_semanais/$('motorista_' + s.motoristaUid)).data.ocupacoes : {};
+      let vehicleSlots = active ? getAfter(/databases/$(database)/documents/reservas_semanais/$('veiculo_' + s.veiculoId)).data.ocupacoes : {};
+      let lineSlots = active ? getAfter(/databases/$(database)/documents/reservas_semanais/$('linha_' + s.linhaId)).data.ocupacoes : {};
       return (s.status != 'Cancelada' || executionFree(id)) && (s.get('linhaId', '') == '' || (
         terminalStructureAdmin()
         && s.terminalId is string && s.linhaId is string
@@ -551,13 +613,13 @@ service cloud.firestore {
             && (s.status != 'Ativa' || (weeklyReady()
           && getAfter(/databases/$(database)/documents/usuarios/$(s.motoristaUid)).data.escalaAtualId == id
           && getAfter(/databases/$(database)/documents/veiculos/$(s.veiculoId)).data.escalaAtualId == id
-          && weeklyDay(s, id, 1, shift) &&
-        weeklyDay(s, id, 2, shift) &&
-        weeklyDay(s, id, 3, shift) &&
-        weeklyDay(s, id, 4, shift) &&
-        weeklyDay(s, id, 5, shift) &&
-        weeklyDay(s, id, 6, shift) &&
-        weeklyDay(s, id, 7, shift)))))
+          && weeklyDay(s, id, 1, shift, driverSlots, vehicleSlots, lineSlots) &&
+        weeklyDay(s, id, 2, shift, driverSlots, vehicleSlots, lineSlots) &&
+        weeklyDay(s, id, 3, shift, driverSlots, vehicleSlots, lineSlots) &&
+        weeklyDay(s, id, 4, shift, driverSlots, vehicleSlots, lineSlots) &&
+        weeklyDay(s, id, 5, shift, driverSlots, vehicleSlots, lineSlots) &&
+        weeklyDay(s, id, 6, shift, driverSlots, vehicleSlots, lineSlots) &&
+        weeklyDay(s, id, 7, shift, driverSlots, vehicleSlots, lineSlots)))))
       ));
     }
     function weeklyImmutable() {
@@ -594,11 +656,23 @@ service cloud.firestore {
           || (s.status == 'Arquivada' && s.arquivado == true
             && next.status == 'Cancelada' && next.arquivado == false));
     }
+    function trashScaleTransition(id) {
+      let before = resource.data;
+      let after = request.resource.data;
+      return before.get('arquivado', false) != after.get('arquivado', false)
+        && recentAdmin() && after.diff(before).affectedKeys().hasOnly(['status','arquivado','atualizadoEm'])
+        && after.atualizadoEm == request.time && executionFree(id)
+        && ((before.status in ['Rascunho','Cancelada'] && after.status == 'Arquivada' && after.arquivado == true)
+          || (before.status == 'Arquivada' && after.arquivado == false
+            && after.status == (before.get('modoAtribuicao','administrativa') == 'reivindicacao' ? 'Cancelada' : 'Rascunho')));
+    }
     match /reservas_semanais/{id} {
       allow read: if terminalStructureAdmin();
       allow create: if weeklyDocument(id, {}, request.resource.data);
       allow update: if weeklyDocument(id, resource.data, request.resource.data);
-      allow delete: if false;
+      allow delete: if resource.data.ocupacoes.size() == 0
+        && ((resource.data.tipoRecurso == 'motorista' && purgeReady('usuarios',resource.data.recursoId))
+          || (resource.data.tipoRecurso == 'veiculo' && purgeReady('veiculos',resource.data.recursoId)));
     }
     // END weekly-reservations-v1
 
@@ -733,13 +807,13 @@ service cloud.firestore {
         && request.resource.data.atualizadoEm == request.time
         && (!exists(/databases/$(database)/documents/testes_proximidade/$(id)) ||
           (request.resource.data.participanteUid == resource.data.participanteUid && request.resource.data.percursoId == resource.data.percursoId && request.resource.data.curso == resource.data.curso));
-      allow delete: if false;
+      allow delete: if purgeReady('percursos',resource.data.percursoId) && resource.data.status in ['pausado','concluido'];
     }
     match /cronogramas_publicos/{id} {
       allow read: if admin() || (signedIn() && resource.data.publicado == true);
       allow create: if admin() && (request.resource.data.publicado == false || recentAdmin())
         && schedulePayload();
-      allow update: if admin()
+      allow update: if admin() && !purging('cronogramas_publicos',id)
         && (recentAdmin() || (resource.data.publicado == false && request.resource.data.publicado == false
           && request.resource.data.get('arquivado', false) == resource.data.get('arquivado', false)))
         && schedulePayload();
@@ -757,7 +831,7 @@ service cloud.firestore {
         && request.resource.data.publicado is bool
         && request.resource.data.atualizadoEm == request.time
         && !(request.resource.data.get('arquivado', false) == true && request.resource.data.publicado == true); }
-      allow delete: if false;
+      allow delete: if purgeDelete('cronogramas_publicos',id);
     }
     function credentialId(id) { return id is string && id.matches('^RL-[A-F0-9]{12}$'); }
     function credentialEmail(email) { return email is string && email.matches('^rl-[a-f0-9]{12}@motoristas[.]rotalimpa[.]internal$'); }
@@ -780,10 +854,11 @@ service cloud.firestore {
     }
     match /credenciais_motoristas/{uid} {
       allow get: if recentAdmin();
-      allow list, delete: if false;
+      allow list: if false;
+      allow delete: if purgeDelete('usuarios',uid);
       allow create: if recentAdmin() && request.resource.data.versao == 1
         && !('pendente' in request.resource.data) && validDriverCredential(uid, request.resource.data);
-      allow update: if recentAdmin() && validDriverCredential(uid, request.resource.data)
+      allow update: if recentAdmin() && !purging('usuarios',uid) && validDriverCredential(uid, request.resource.data)
         && request.resource.data.emailAuth == resource.data.emailAuth
         && ((request.resource.data.versao == resource.data.versao
             && request.resource.data.loginId == resource.data.loginId && request.resource.data.senha == resource.data.senha
@@ -799,7 +874,11 @@ service cloud.firestore {
     // A leitura pontual antes do login permite trocar o ID sem trocar o UID.
     match /acessos_motoristas/{id} {
       allow get: if credentialId(id);
-      allow list, delete: if false;
+      allow list: if recentAdmin();
+      allow delete: if recentAdmin()
+        && exists(/databases/$(database)/documents/exclusoes_aliases/$(id))
+        && purgeReady('usuarios',get(/databases/$(database)/documents/exclusoes_aliases/$(id)).data.motoristaUid)
+        && resource.data.emailAuth == get(/databases/$(database)/documents/credenciais_motoristas/$(get(/databases/$(database)/documents/exclusoes_aliases/$(id)).data.motoristaUid)).data.emailAuth;
       allow create, update: if recentAdmin() && credentialId(id)
         && request.resource.data.keys().hasAll(['emailAuth','ativo'])
         && request.resource.data.keys().hasOnly(['emailAuth','ativo'])
@@ -817,35 +896,35 @@ service cloud.firestore {
         && request.resource.data.get('status', 'ativo') == 'ativo'
         && request.resource.data.rotaAtualId == null
         && request.resource.data.criadoEm == request.time);
-      allow update: if recentAdmin() || routineAdminUpdate(['nome', 'telefone', 'atualizadoEm']) || (ownUser(uid)
+      allow update: if !purging('usuarios',uid) && (recentAdmin() || routineAdminUpdate(['nome', 'telefone', 'atualizadoEm']) || (ownUser(uid)
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['nome', 'cpf', 'telefone', 'endereco']))
         || (ownUser(uid) && driver()
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['escalaAtualId','atualizadoEm'])
           && request.resource.data.escalaAtualId is string
           && request.resource.data.atualizadoEm == request.time
-          && getAfter(/databases/$(database)/documents/escalas/$(request.resource.data.escalaAtualId)).data.motoristaUid == uid);
-      allow delete: if false;
+          && getAfter(/databases/$(database)/documents/escalas/$(request.resource.data.escalaAtualId)).data.motoristaUid == uid));
+      allow delete: if purgeDelete('usuarios',uid);
       match /preferencias/{id} {
-        allow read: if ownUser(uid);
-        allow create, update: if ownUser(uid) && id == 'coleta'
+        allow read: if ownUser(uid) || (recentAdmin() && get(/databases/$(database)/documents/usuarios/$(uid)).data.tipo == 'motorista');
+        allow create, update: if ownUser(uid) && !purging('usuarios',uid) && id == 'coleta'
           && request.resource.data.keys().hasAll(['bairroColeta', 'municipioId', 'atualizadoEm'])
           && request.resource.data.keys().hasOnly(['bairroColeta', 'municipioId', 'atualizadoEm'])
           && request.resource.data.bairroColeta is string
           && request.resource.data.bairroColeta.size() > 0 && request.resource.data.bairroColeta.size() <= 100
           && request.resource.data.municipioId == 1501402
           && request.resource.data.atualizadoEm == request.time;
-        allow delete: if false;
+        allow delete: if purgeReady('usuarios',uid);
       }
       match /historico_rotas/{id} {
         allow read, delete: if ownUser(uid) || admin();
-        allow create: if admin() || (ownUser(uid) && assignedRoute(request.resource.data.rotaId)
+        allow create: if !purging('usuarios',uid) && (admin() || (ownUser(uid) && assignedRoute(request.resource.data.rotaId)
           && request.resource.data.keys().hasOnly(['id', 'rotaId', 'bairro', 'motorista', 'veiculo', 'turno', 'tempoEstimado', 'tempoReal', 'distanciaPercorrida', 'trechosValidados', 'progresso', 'status', 'dataFinalizacao'])
           && request.resource.data.id == id
           && request.resource.data.veiculo == routeVehicle(request.resource.data.rotaId)
           && request.resource.data.progresso is number
           && request.resource.data.progresso >= 0 && request.resource.data.progresso <= 1
-          && request.resource.data.dataFinalizacao is timestamp);
-        allow update: if admin();
+          && request.resource.data.dataFinalizacao is timestamp));
+        allow update: if admin() && !purging('usuarios',uid);
       }
     }
     match /rotas/{id} {
@@ -853,34 +932,34 @@ service cloud.firestore {
         ? ownSchedule() && id in schedule().rotasIds
         : ownEmail(resource.data.emailMotorista)));
       allow create, update: if recentAdmin() || claimedRoute(id, request.resource.data);
-      allow delete: if false;
+      allow delete: if purgeReady('escalas',resource.data.escalaId);
     }
     match /escalas/{id} {
       allow read: if admin() || (driver() && (resource.data.get('motoristaUid', '') == request.auth.uid
         || profile().get('escalaAtualId', '') == id || driverOffer(resource.data)));
       allow create: if (admin() && request.resource.data.status == 'Rascunho') && weeklyScale(id);
-      allow update: if (resource.data.get('modoAtribuicao', '') == 'reivindicacao'
+      allow update: if !purging('escalas',id) && (trashScaleTransition(id) || ((resource.data.get('modoAtribuicao', '') == 'reivindicacao'
         && request.resource.data.status in ['Cancelada','Arquivada']
         ? (cancelledDriverOffer(id) || archivedDriverOffer())
         : (((recentAdmin() && (request.resource.data.status != 'Ativa' || (getAfter(/databases/$(database)/documents/usuarios/$(request.resource.data.motoristaUid)).data.get('ativo', true) == true && getAfter(/databases/$(database)/documents/usuarios/$(request.resource.data.motoristaUid)).data.get('credencialEmAtualizacao', false) == false && getAfter(/databases/$(database)/documents/usuarios/$(request.resource.data.motoristaUid)).data.get('arquivado', false) == false && getAfter(/databases/$(database)/documents/veiculos/$(request.resource.data.veiculoId)).data.ativo == true))) || (admin() && resource.data.status == 'Rascunho' && request.resource.data.status == 'Rascunho' && request.resource.data.get('arquivado', false) == resource.data.get('arquivado', false))) && weeklyScale(id) && weeklyImmutable())
-        || claimedScale(id));
-      allow delete: if false;
+        || claimedScale(id))));
+      allow delete: if purgeDelete('escalas',id);
     }
     match /percursos/{id} {
       allow get: if admin() || (driver() && migrated() && ownSchedule() && id in schedule().percursosIds);
       allow list: if admin();
       allow create: if admin() && request.resource.data.get('liberadoOperacao', false) == false && request.resource.data.get('arquivado', false) == false;
-      allow update: if recentAdmin() || (admin() && resource.data.get('liberadoOperacao', false) == false && request.resource.data.get('liberadoOperacao', false) == false && request.resource.data.get('arquivado', false) == resource.data.get('arquivado', false));
-      allow delete: if false;
+      allow update: if !purging('percursos',id) && (recentAdmin() || (admin() && resource.data.get('liberadoOperacao', false) == false && request.resource.data.get('liberadoOperacao', false) == false && request.resource.data.get('arquivado', false) == resource.data.get('arquivado', false)));
+      allow delete: if purgeDelete('percursos',id);
     }
     match /veiculos/{id} {
       allow get: if admin() || (driver() && migrated() && ownSchedule() && id == schedule().veiculoId);
       allow list: if admin();
       allow create: if admin() && request.resource.data.ativo == true && request.resource.data.get('arquivado', false) == false && request.resource.data.get('escalaAtualId', '') == '';
-      allow update: if (recentAdmin() && (truckFree(id)
+      allow update: if !purging('veiculos',id) && ((recentAdmin() && (truckFree(id)
         || request.resource.data.diff(resource.data).affectedKeys().hasOnly(['placa','modelo','capacidade','atualizadoEm'])))
-        || routineAdminUpdate(['placa', 'modelo', 'capacidade', 'atualizadoEm']);
-      allow delete: if false;
+        || routineAdminUpdate(['placa', 'modelo', 'capacidade', 'atualizadoEm']));
+      allow delete: if purgeDelete('veiculos',id);
     }
     match /veiculos_ativos/{id} {
       // Uma transação pode verificar ausência; isso não revela documentos existentes.

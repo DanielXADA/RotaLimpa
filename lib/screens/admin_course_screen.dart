@@ -6,6 +6,7 @@ import 'admin_map_course_screen.dart';
 import '../models/map_test_course.dart';
 import 'dart:math' as math;
 import '../services/admin_operation_service.dart';
+import '../widgets/admin_trash_button.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import '../models/schedule_definition.dart';
@@ -101,27 +102,46 @@ class AdminCourseScreen extends StatelessWidget {
                             }
                           }
                         : null,
-                    trailing: Wrap(
-                      children: [
-                        TextButton(
-                          onPressed: () => Navigator.of(context).push(
+                    trailing: PopupMenuButton<String>(
+                      tooltip: 'Ações do percurso',
+                      itemBuilder: (_) => const [
+                        PopupMenuItem(
+                          value: 'alerts',
+                          child: Text('Alertas reais'),
+                        ),
+                        PopupMenuItem(
+                          value: 'review',
+                          child: Text('Revisar percurso'),
+                        ),
+                        PopupMenuItem(
+                          value: 'delete',
+                          child: Text('Excluir — enviar à Lixeira'),
+                        ),
+                      ],
+                      onSelected: (action) async {
+                        if (action == 'alerts') {
+                          await Navigator.of(context).push(
                             MaterialPageRoute(
                               builder: (_) => AdminCollectionAlertReviewScreen(
                                 courseId: doc.id,
                                 course: data,
                               ),
                             ),
-                          ),
-                          child: const Text('Alertas reais'),
-                        ),
-                        TextButton(
-                          onPressed: () => showDialog<void>(
+                          );
+                        } else if (action == 'review') {
+                          await showDialog<void>(
                             context: context,
                             builder: (_) => CourseReviewDialog(doc.id, data),
-                          ),
-                          child: const Text('Revisar percurso'),
-                        ),
-                      ],
+                          );
+                        } else {
+                          await sendRecordToTrash(
+                            context,
+                            collection: 'percursos',
+                            id: doc.id,
+                            name: (data['bairro'] ?? 'Percurso').toString(),
+                          );
+                        }
+                      },
                     ),
                   ),
                 );

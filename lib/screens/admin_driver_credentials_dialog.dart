@@ -177,7 +177,7 @@ class _AdminDriverCredentialsDialogState
           context,
           title: 'Renovar ID, senha e QR Code',
           detail:
-              'A senha e o QR Code anteriores deixarão de funcionar. O motorista precisará entrar novamente. Para usar um ID diferente, atualize antes o GPSColetaRT para 1.2.5 ou superior.',
+              'A senha e o QR Code anteriores deixarão de funcionar. O motorista precisará entrar novamente. Para usar um ID diferente, atualize antes o GPS RL para 1.2.5 ou superior.',
         ) ||
         !mounted ||
         expired) {

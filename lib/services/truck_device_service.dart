@@ -143,7 +143,7 @@ class TruckDeviceService {
           data['expiraEm'] is! Timestamp ||
           !(data['expiraEm'] as Timestamp).toDate().isAfter(DateTime.now())) {
         throw StateError(
-          'Código vencido ou inexistente. Gere outro pedido no GPSColetaRT.',
+          'Código vencido ou inexistente. Gere outro pedido no GPS RL.',
         );
       }
       if (device.data()?['ativo'] == true) {

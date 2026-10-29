@@ -74,7 +74,7 @@ class DriverHeaderCard extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         const Text(
-                          'GPSColetaRT',
+                          'GPS RL',
                           style: TextStyle(
                             fontSize: 18,
                             fontWeight: FontWeight.bold,

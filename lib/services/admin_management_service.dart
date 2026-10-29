@@ -25,6 +25,13 @@ class AdminManagementPolicy {
     if (collection == 'usuarios' && current['tipo'] != 'motorista') {
       return 'Este controle é exclusivo para motoristas.';
     }
+    if (collection == 'usuarios' &&
+        current['credencialEmAtualizacao'] == true) {
+      return 'Conclua a renovação da credencial antes de enviar o motorista à Lixeira.';
+    }
+    if (collection == 'veiculos' && (current['aparelhoId'] ?? '') != '') {
+      return 'Revogue o vínculo do aparelho em Caminhões e aparelhos antes de excluir o caminhão.';
+    }
     if (collection == 'escalas' &&
         ['Ativa', 'Disponível'].contains(current['status'])) {
       return 'Cancele a escala ativa ou disponível antes de arquivar.';
@@ -84,6 +91,30 @@ class AdminManagementService {
   final String? _actorUid;
   FirebaseFirestore get db => _db ?? FirebaseFirestore.instance;
   String get actor => _actorUid ?? FirebaseAuth.instance.currentUser!.uid;
+  Future<void> moveToTrash(String collection, String id) async {
+    var cancelled = false;
+    if (collection == 'escalas') {
+      final current = await db
+          .collection(collection)
+          .doc(id)
+          .get(const GetOptions(source: Source.server));
+      if (['Ativa', 'Disponível'].contains(current.data()?['status'])) {
+        await cancelScale(id);
+        cancelled = true;
+      }
+    }
+    try {
+      await archive(collection, id);
+    } catch (_) {
+      if (cancelled) {
+        throw StateError(
+          'A escala foi cancelada, mas o envio à Lixeira ainda não foi confirmado. Atualize e tente Excluir novamente.',
+        );
+      }
+      rethrow;
+    }
+  }
+
   void audit(
     Transaction tx,
     String collection,
@@ -109,12 +140,25 @@ class AdminManagementService {
     if (!adminManagedCollections.contains(collection)) {
       throw StateError('Cadastro não suportado.');
     }
+    if (collection == 'usuarios' && id == actor) {
+      throw StateError(
+        'Sua conta administrativa não pode ser enviada à Lixeira.',
+      );
+    }
     final scales = await db.collection('escalas').get();
     final tracking = await db.collection('veiculos_ativos').get();
     final ref = db.collection(collection).doc(id);
     await db.runTransaction((tx) async {
       final current = await tx.get(ref);
       if (!current.exists) throw StateError('O cadastro não foi encontrado.');
+      final pending = await tx.get(
+        db.collection('exclusoes_administrativas').doc('${collection}__$id'),
+      );
+      if (pending.exists && pending.data()?['fase'] != 'concluida') {
+        throw StateError(
+          'Este cadastro tem uma exclusão definitiva pendente. Retome a exclusão ou solicite recuperação assistida.',
+        );
+      }
       if (collection == 'veiculos' &&
           !restore &&
           (current.data()?['aparelhoId'] ?? '') != '') {
