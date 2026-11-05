@@ -1,3 +1,4 @@
+import '../widgets/admin_design.dart';
 import '../models/course_access_plan.dart';
 import 'package:flutter/material.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
@@ -328,7 +329,7 @@ class _AdminNeighborhoodCourseScreenState
     };
     return Scaffold(
       appBar: AppBar(title: const Text('Gerar percurso por bairros')),
-      body: Column(
+      body: AdminMapWorkspace(
         children: [
           Expanded(
             child: GoogleMap(

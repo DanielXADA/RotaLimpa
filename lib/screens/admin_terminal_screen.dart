@@ -1,3 +1,4 @@
+import '../widgets/admin_design.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import '../models/collection_terminal.dart';
@@ -18,6 +19,7 @@ class _AdminTerminalScreenState extends State<AdminTerminalScreen> {
   late final service = widget.service ?? AdminTerminalService();
   late Future<bool> readiness = service.enabled();
   String? terminalId;
+  String lineSearch = '';
 
   Future<void> form({
     bool line = false,
@@ -233,18 +235,24 @@ class _AdminTerminalScreenState extends State<AdminTerminalScreen> {
       return ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          const Text(
-            'Organize as linhas por terminal. Uma linha reúne percursos na ordem de atendimento. Vincule os cadastros ao terminal antes de preparar uma escala por linha.',
+          AdminPageHeader(
+            title: 'Terminais e linhas',
+            eyebrow: 'Planejamento • estrutura operacional',
+            subtitle:
+                'Terminal → linhas → percursos → escalas. Organize o atendimento e os recursos de cada terminal.',
+            actions: [
+              FilledButton.icon(
+                onPressed: form,
+                icon: const Icon(Icons.add),
+                label: const Text('Novo terminal'),
+              ),
+            ],
           ),
-          const SizedBox(height: 12),
-          Align(
-            alignment: Alignment.centerLeft,
-            child: FilledButton.icon(
-              onPressed: form,
-              icon: const Icon(Icons.add),
-              label: const Text('Novo terminal'),
-            ),
+          const AdminNotice(
+            'Selecione um terminal para conferir as linhas, editar o cadastro ou vincular os recursos da operação.',
+            icon: Icons.hub_outlined,
           ),
+          const SizedBox(height: 16),
           StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
             stream: service.db.collection('terminais').snapshots(),
             builder: (context, snapshot) {
@@ -265,36 +273,67 @@ class _AdminTerminalScreenState extends State<AdminTerminalScreen> {
                         'Nenhum terminal cadastrado. Os cadastros antigos permanecem sem terminal.',
                       ),
                     ),
-                  for (final t in terminals)
-                    Card(
-                      margin: const EdgeInsets.only(top: 16),
-                      child: Padding(
-                        padding: const EdgeInsets.all(16),
-                        child: Column(
-                          children: [
-                            ListTile(
-                              selected: terminalId == t.id,
-                              leading: const Icon(Icons.hub_outlined),
-                              title: Text(t.data()['nome'].toString()),
-                              subtitle: Text('Código: ${t.id}'),
-                              onTap: () => setState(() {
-                                terminalId = t.id;
-                              }),
-                              trailing: IconButton(
-                                tooltip: 'Editar terminal',
-                                icon: const Icon(Icons.edit_outlined),
-                                onPressed: () =>
-                                    form(id: t.id, initial: t.data()),
+                  LayoutBuilder(
+                    builder: (context, size) {
+                      final width = size.maxWidth >= 1000
+                          ? (size.maxWidth - 24) / 3
+                          : size.maxWidth >= 650
+                          ? (size.maxWidth - 12) / 2
+                          : size.maxWidth;
+                      return Wrap(
+                        spacing: 12,
+                        runSpacing: 12,
+                        children: [
+                          for (final t in terminals)
+                            SizedBox(
+                              width: width,
+                              child: Card(
+                                color: terminalId == t.id
+                                    ? Theme.of(context).colorScheme.primary
+                                          .withValues(alpha: .1)
+                                    : null,
+                                child: Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                    vertical: 12,
+                                  ),
+                                  child: ListTile(
+                                    selected: terminalId == t.id,
+                                    leading: const Icon(Icons.hub_outlined),
+                                    title: Text(
+                                      t.data()['nome'].toString(),
+                                      style: const TextStyle(
+                                        fontWeight: FontWeight.w700,
+                                      ),
+                                    ),
+                                    subtitle: Text('Código: ${t.id}'),
+                                    onTap: () => setState(() {
+                                      terminalId = t.id;
+                                      lineSearch = '';
+                                    }),
+                                    trailing: IconButton(
+                                      tooltip: 'Editar terminal',
+                                      icon: const Icon(Icons.edit_outlined),
+                                      onPressed: () =>
+                                          form(id: t.id, initial: t.data()),
+                                    ),
+                                  ),
+                                ),
                               ),
                             ),
-                            if (terminalId == t.id) ...[
-                              const Divider(height: 32),
-                              ..._terminalDetails(),
-                            ],
-                          ],
-                        ),
+                        ],
+                      );
+                    },
+                  ),
+                  if (terminalId != null) ...[
+                    const SizedBox(height: 20),
+                    AdminSurface(
+                      title: 'Linhas do terminal selecionado',
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: _terminalDetails(),
                       ),
                     ),
+                  ],
                 ],
               );
             },
@@ -321,6 +360,16 @@ class _AdminTerminalScreenState extends State<AdminTerminalScreen> {
         label: const Text('Nova linha neste terminal'),
       ),
     ),
+    const SizedBox(height: 16),
+    TextField(
+      key: ValueKey(terminalId),
+      onChanged: (v) => setState(() => lineSearch = v),
+      decoration: const InputDecoration(
+        prefixIcon: Icon(Icons.search),
+        hintText: 'Buscar código ou nome da linha',
+      ),
+    ),
+    const SizedBox(height: 12),
     StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
       stream: service.db
           .collection('linhas')
@@ -337,15 +386,24 @@ class _AdminTerminalScreenState extends State<AdminTerminalScreen> {
             child: Text('Nenhuma linha neste terminal.'),
           );
         }
+        final filtered = snapshot.data!.docs
+            .where(
+              (l) => '${l.id} ${l.data()['codigo']} ${l.data()['nome']}'
+                  .toLowerCase()
+                  .contains(lineSearch.trim().toLowerCase()),
+            )
+            .toList();
         return Column(
           children: [
-            for (final l in snapshot.data!.docs)
+            if (filtered.isEmpty)
+              const Text('Nenhuma linha encontrada para esta busca.'),
+            for (final l in filtered)
               Card(
                 child: ListTile(
                   leading: const Icon(Icons.route_outlined),
                   title: Text('${l.data()['codigo']} • ${l.data()['nome']}'),
                   subtitle: Text(
-                    '${(l.data()['percursosIds'] as List).length} percurso(s) • atribuição operacional pendente',
+                    '${(l.data()['percursosIds'] as List? ?? []).length} percurso(s) vinculado(s) • ${l.data()['ativo'] == true ? 'Linha ativa' : 'Linha inativa'}',
                   ),
                   trailing: Wrap(
                     children: [

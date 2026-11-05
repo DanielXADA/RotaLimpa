@@ -1,3 +1,5 @@
+import '../widgets/admin_design.dart';
+import '../widgets/admin_quick_navigation.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import '../services/admin_management_service.dart';
@@ -27,6 +29,7 @@ class _AdminManagementScreenState extends State<AdminManagementScreen> {
   ];
   String collection = adminManagedCollections.first;
   bool busy = false, archived = true;
+  String search = '';
   Future<void> act(String id, String name, {bool permanent = false}) async {
     if (busy) return;
     if (!await confirmAdminAction(
@@ -92,15 +95,17 @@ class _AdminManagementScreenState extends State<AdminManagementScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    'Lixeira',
-                    style: Theme.of(context).textTheme.headlineSmall,
+                  const AdminPageHeader(
+                    title: 'Lixeira',
+                    eyebrow: 'Administração • recuperação de registros',
+                    subtitle:
+                        'Restaure cadastros ou conclua uma exclusão definitiva com as confirmações de segurança.',
                   ),
-                  const SizedBox(height: 8),
-                  const Text(
-                    'Exclusões ficam aqui até você restaurar ou excluir definitivamente. Nenhum registro é apagado automaticamente.',
+                  const AdminNotice(
+                    'Nenhum registro é apagado automaticamente. Restaurar não reativa escalas nem republica cronogramas.',
+                    icon: Icons.restore_outlined,
                   ),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: 16),
                   Wrap(
                     spacing: 12,
                     runSpacing: 8,
@@ -142,6 +147,14 @@ class _AdminManagementScreenState extends State<AdminManagementScreen> {
                       ),
                     ],
                   ),
+                  const SizedBox(height: 12),
+                  TextField(
+                    onChanged: (v) => setState(() => search = v),
+                    decoration: const InputDecoration(
+                      prefixIcon: Icon(Icons.search),
+                      hintText: 'Buscar nome ou identificador nesta categoria',
+                    ),
+                  ),
                   if (!archived)
                     const Text(
                       'Prefira excluir na tela do próprio cadastro. Esta consulta também permite retirar cronogramas antigos e outros registros da lista de uso.',
@@ -168,6 +181,11 @@ class _AdminManagementScreenState extends State<AdminManagementScreen> {
               }
               final docs = records.data!.docs
                   .where((d) => (d.data()['arquivado'] == true) == archived)
+                  .where(
+                    (d) => adminSearchText(
+                      '${d.id} ${AdminTrashCard.nameOf(d.id, d.data())}',
+                    ).contains(adminSearchText(search)),
+                  )
                   .toList();
               if (docs.isEmpty) {
                 return SliverToBoxAdapter(
@@ -204,6 +222,13 @@ class _AdminManagementScreenState extends State<AdminManagementScreen> {
                     padding: const EdgeInsets.symmetric(horizontal: 16),
                     sliver: SliverList(
                       delegate: SliverChildListDelegate([
+                        Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 12),
+                          child: Text(
+                            '${docs.length} registro(s) ${archived ? 'na Lixeira' : 'em uso'} nesta categoria e busca.',
+                            style: const TextStyle(fontWeight: FontWeight.w600),
+                          ),
+                        ),
                         for (final d in docs)
                           AdminTrashCard(
                             data: d.data(),

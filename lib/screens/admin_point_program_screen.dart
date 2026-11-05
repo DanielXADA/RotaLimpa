@@ -1,3 +1,6 @@
+import '../widgets/admin_design.dart';
+import '../widgets/admin_quick_navigation.dart';
+import '../utils/app_colors.dart';
 import 'package:flutter/material.dart';
 import '../models/point_program_overview.dart';
 import '../models/public_schedule.dart';
@@ -17,6 +20,8 @@ class _ProgramState extends State<AdminPointProgramScreen> {
   int page = 0;
   late Future<PointProgramPage> result;
   DateTime? checkedAt;
+  String search = '';
+  bool needsReview = false;
   @override
   void initState() {
     super.initState();
@@ -34,15 +39,12 @@ class _ProgramState extends State<AdminPointProgramScreen> {
   Widget build(BuildContext context) => ListView(
     padding: const EdgeInsets.all(16),
     children: [
-      Text(
-        'Programação por ponto',
-        style: Theme.of(context).textTheme.headlineSmall,
+      const AdminPageHeader(
+        title: 'Programação por ponto',
+        eyebrow: 'Atendimento • calendário do morador',
+        subtitle:
+            'Confira os dias de coleta das linhas aprovadas para cada ponto. Linhas diferentes podem atender o mesmo endereço.',
       ),
-      const SizedBox(height: 8),
-      const Text(
-        'O calendário do morador reúne os dias das linhas aprovadas para seu ponto de coleta. Linhas diferentes podem atender o mesmo ponto, inclusive no mesmo dia.',
-      ),
-      const SizedBox(height: 12),
       Wrap(
         spacing: 12,
         runSpacing: 8,
@@ -76,7 +78,28 @@ class _ProgramState extends State<AdminPointProgramScreen> {
       ),
       const SizedBox(height: 12),
       const Text(
-        'Para aprovar ou corrigir um atendimento: Percursos e testes → abrir o percurso → revisar ruas e alertas reais. Esta página apenas consulta a programação publicada.',
+        'Para aprovar ou corrigir um atendimento: Percursos → abrir o percurso → revisar ruas e alertas reais. Esta página apenas consulta a programação publicada.',
+      ),
+      const SizedBox(height: 16),
+      AdminSurface(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            TextField(
+              onChanged: (value) => setState(() => search = value),
+              decoration: const InputDecoration(
+                prefixIcon: Icon(Icons.search),
+                labelText: 'Buscar linha ou código nesta página',
+              ),
+            ),
+            const SizedBox(height: 12),
+            FilterChip(
+              label: const Text('Somente vínculos que precisam de atenção'),
+              selected: needsReview,
+              onSelected: (value) => setState(() => needsReview = value),
+            ),
+          ],
+        ),
       ),
       const SizedBox(height: 16),
       FutureBuilder<PointProgramPage>(
@@ -91,18 +114,57 @@ class _ProgramState extends State<AdminPointProgramScreen> {
             );
           }
           final value = snapshot.data!;
+          final filtered = value.items
+              .where(
+                (row) =>
+                    adminSearchText(
+                      '${row.id} ${row.line}',
+                    ).contains(adminSearchText(search)) &&
+                    (!needsReview || row.status != PointProgramStatus.ready),
+              )
+              .toList();
           return Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text('Página ${page + 1} • Consulta em ${checkedAt!.toLocal()}'),
-              if (value.items.isEmpty)
+              const SizedBox(height: 12),
+              AdminMetricGrid(
+                children: [
+                  AdminMetric(
+                    label: 'Programações nesta página',
+                    value: '${value.items.length}',
+                    detail: 'A consulta é paginada',
+                    icon: Icons.event_note_outlined,
+                  ),
+                  AdminMetric(
+                    label: 'Calendários consistentes',
+                    value:
+                        '${value.items.where((r) => r.status == PointProgramStatus.ready).length}',
+                    detail: 'Não confirma entrega de avisos',
+                    icon: Icons.check_circle_outline,
+                  ),
+                  AdminMetric(
+                    label: 'Revisões necessárias',
+                    value:
+                        '${value.items.where((r) => r.status != PointProgramStatus.ready).length}',
+                    detail: 'Confira vigência e atribuição',
+                    icon: Icons.fact_check_outlined,
+                    color: AppColors.blueDark,
+                  ),
+                ],
+              ),
+              const SizedBox(height: 16),
+              Text(
+                '${filtered.length} de ${value.items.length} vínculos exibidos nesta página. Os indicadores acima consideram a página completa.',
+              ),
+              if (filtered.isEmpty)
                 const Padding(
                   padding: EdgeInsets.all(16),
                   child: Text(
-                    'Nenhum vínculo publicado nesta página. Cadastre os percursos e aprove as associações dos pontos; criar referência por bairro não habilita atendimento.',
+                    'Nenhum vínculo para esta busca nesta página. Confira os filtros ou avance a página. Criar referência por bairro não habilita atendimento.',
                   ),
                 ),
-              for (final row in value.items)
+              for (final row in filtered)
                 Card(
                   child: Padding(
                     padding: const EdgeInsets.all(16),
@@ -123,13 +185,19 @@ class _ProgramState extends State<AdminPointProgramScreen> {
                         if (row.validUntil != null)
                           Text('Vigência até ${row.validUntil!.toLocal()}'),
                         const SizedBox(height: 8),
-                        Text(switch (row.status) {
-                          PointProgramStatus.ready => 'Calendário consistente',
-                          PointProgramStatus.pending => 'Revisão necessária',
-                          PointProgramStatus.awaitingDriver =>
-                            'Aguardando motorista',
-                          PointProgramStatus.expired => 'Vigência encerrada',
-                        }, style: const TextStyle(fontWeight: FontWeight.bold)),
+                        AdminStatusBadge(
+                          switch (row.status) {
+                            PointProgramStatus.ready =>
+                              'Calendário consistente',
+                            PointProgramStatus.pending => 'Revisão necessária',
+                            PointProgramStatus.awaitingDriver =>
+                              'Aguardando motorista',
+                            PointProgramStatus.expired => 'Vigência encerrada',
+                          },
+                          color: row.status == PointProgramStatus.ready
+                              ? AppColors.operationalGreenDark
+                              : AppColors.blueDark,
+                        ),
                         for (final reason in row.reasons) Text('• $reason'),
                       ],
                     ),

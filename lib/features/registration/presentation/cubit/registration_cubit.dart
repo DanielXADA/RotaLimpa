@@ -8,6 +8,7 @@ import 'registration_state.dart';
 
 /// Cubit responsável por orquestrar o formulário Multi-Step de cadastro de motoristas.
 class RegistrationCubit extends Cubit<RegistrationState> {
+  int _cepGeneration = 0;
   final FirebaseAuth? _customAuth;
   final FirebaseFirestore? _customFirestore;
   final CepService _cepService;
@@ -75,6 +76,7 @@ class RegistrationCubit extends Cubit<RegistrationState> {
 
   /// Consulta assíncrona de CEP com autopreenchimento imediato de endereço
   Future<void> buscarCep(String cepDigitado) async {
+    final generation = ++_cepGeneration;
     emit(state.copyWith(cep: cepDigitado, clearErrors: true));
 
     final digitos = cepDigitado.replaceAll(RegExp(r'\D'), '');
@@ -89,6 +91,7 @@ class RegistrationCubit extends Cubit<RegistrationState> {
 
     try {
       final endereco = await _cepService.consultarCep(digitos);
+      if (isClosed || generation != _cepGeneration) return;
 
       if (endereco != null) {
         emit(
@@ -111,6 +114,7 @@ class RegistrationCubit extends Cubit<RegistrationState> {
         );
       }
     } catch (_) {
+      if (isClosed || generation != _cepGeneration) return;
       emit(
         state.copyWith(
           status: RegistrationStatus.initial,

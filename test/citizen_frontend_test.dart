@@ -98,14 +98,14 @@ void main() {
           });
         }
         await tester.scrollUntilVisible(
-          find.text('Meu cronograma'),
+          find.text('Ver programação completa'),
           250,
           scrollable: find.byType(Scrollable).first,
         );
         expect(tester.takeException(), isNull);
-        await tester.tap(find.text('Meu cronograma'));
+        await tester.tap(find.text('Ver programação completa'));
         await tester.pumpAndSettle();
-        expect(find.text('Cronograma aberto'), findsOneWidget);
+        expect(find.text('Dias de coleta do seu ponto'), findsOneWidget);
       },
     );
   }

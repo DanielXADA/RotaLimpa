@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
 import '../models/public_schedule.dart';
-import '../app/app_routes.dart';
 import '../services/pickup_program_service.dart';
 import '../utils/app_colors.dart';
 import 'citizen_alternative_pickup_notice.dart';
 import 'citizen_ui.dart';
 
 class CitizenPickupProgramCard extends StatefulWidget {
-  const CitizenPickupProgramCard({super.key, this.program});
+  const CitizenPickupProgramCard({super.key, this.program, this.onDetails});
   final Stream<List<Map<String, dynamic>>>? program;
+  final VoidCallback? onDetails;
   @override
   State<CitizenPickupProgramCard> createState() =>
       _CitizenPickupProgramCardState();
@@ -71,7 +71,7 @@ class _CitizenPickupProgramCardState extends State<CitizenPickupProgramCard> {
                 ),
                 const SizedBox(height: 8),
                 OutlinedButton.icon(
-                  style: CitizenActionStyles.secondary,
+                  style: CitizenActionStyles.forContext(context),
                   onPressed: () => setState(load),
                   icon: const Icon(Icons.refresh_rounded),
                   label: const Text('Tentar novamente'),
@@ -89,10 +89,10 @@ class _CitizenPickupProgramCardState extends State<CitizenPickupProgramCard> {
               else ...[
                 Text(
                   days.map((d) => PublicSchedule.dayNames[d - 1]).join(' • '),
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 20,
                     fontWeight: FontWeight.w800,
-                    color: AppColors.navy,
+                    color: Theme.of(context).colorScheme.onSurface,
                     height: 1.35,
                   ),
                 ),
@@ -184,17 +184,18 @@ class _CitizenPickupProgramCardState extends State<CitizenPickupProgramCard> {
                   ),
                 ),
               ],
-              const SizedBox(height: 16),
-              SizedBox(
-                width: double.infinity,
-                child: OutlinedButton.icon(
-                  style: CitizenActionStyles.secondary,
-                  onPressed: () =>
-                      Navigator.of(context).pushNamed(AppRoutes.citizenMap),
-                  icon: const Icon(Icons.map_outlined),
-                  label: const Text('Ver mapa de Belém'),
+              if (widget.onDetails != null) ...[
+                const SizedBox(height: 16),
+                SizedBox(
+                  width: double.infinity,
+                  child: OutlinedButton.icon(
+                    style: CitizenActionStyles.forContext(context),
+                    onPressed: widget.onDetails,
+                    icon: const Icon(Icons.calendar_month_outlined),
+                    label: const Text('Ver programação completa'),
+                  ),
                 ),
-              ),
+              ],
             ],
           ),
         ),

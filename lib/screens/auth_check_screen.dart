@@ -1,4 +1,5 @@
 import '../app/product_scope.dart';
+import 'citizen_welcome_screen.dart';
 import '../widgets/citizen_splash.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
@@ -34,6 +35,12 @@ class _AuthCheckScreenState extends State<AuthCheckScreen> {
     if (!mounted) return;
 
     if (usuario == null) {
+      if (ProductScope.of(context) == AppAudience.citizen) {
+        Navigator.of(context).pushReplacement(
+          MaterialPageRoute<void>(builder: (_) => const CitizenWelcomeScreen()),
+        );
+        return;
+      }
       Navigator.of(context).pushReplacementNamed(AppRoutes.login);
       return;
     }

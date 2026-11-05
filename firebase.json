@@ -21,11 +21,16 @@
     }
   },
   "hosting": {
+    "predeploy": [
+      "node scripts/prepare_app_download.cjs"
+    ],
     "public": "build/web",
     "ignore": [
       "firebase.json",
       "**/.*",
-      "**/node_modules/**"
+      "**/node_modules/**",
+      "**/*.apk",
+      "**/*.pending"
     ],
     "rewrites": [
       {
@@ -34,6 +39,18 @@
       }
     ],
     "headers": [
+      {
+        "source": "/app-download.json",
+        "headers": [
+          { "key": "Cache-Control", "value": "no-cache" }
+        ]
+      },
+      {
+        "source": "/baixar/**",
+        "headers": [
+          { "key": "Cache-Control", "value": "no-cache" }
+        ]
+      },
       {
         "source": "/",
         "headers": [

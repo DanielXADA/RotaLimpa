@@ -58,7 +58,16 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
-    await tester.drag(find.byType(CustomScrollView), const Offset(0, -650));
+    await tester.scrollUntilVisible(
+      find.text('Excluir definitivamente'),
+      220,
+      scrollable: find
+          .descendant(
+            of: find.byType(CustomScrollView),
+            matching: find.byType(Scrollable),
+          )
+          .first,
+    );
     await tester.pumpAndSettle();
     expect(find.text('Excluir definitivamente'), findsOneWidget);
     expect(tester.takeException(), isNull);

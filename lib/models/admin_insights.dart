@@ -44,7 +44,8 @@ class AdminInsights {
 
   LatLng? position(AdminRecord record) {
     final lat = record.data['latitude'], lng = record.data['longitude'];
-    if (!fresh(record) ||
+    if (record.data['simulado'] == true ||
+        !fresh(record) ||
         record.data['status'] == 'concluido' ||
         lat is! num ||
         lng is! num ||
@@ -71,6 +72,11 @@ class AdminInsights {
       }
       if (driver.isNotEmpty) byDriver.putIfAbsent(driver, () => []).add(scale);
       final matching = vehicles.where((v) => v.id == vehicle);
+      // Fixed-device operation binds the truck when the execution starts.
+      // A self-service scale does not require a vehicle in advance.
+      if (vehicle.isEmpty && scale.data['modoAtribuicao'] == 'reivindicacao') {
+        continue;
+      }
       if (matching.isEmpty || matching.first.data['ativo'] != true) {
         items.add(
           AdminAttention(
@@ -111,7 +117,7 @@ class AdminInsights {
       );
     }
     for (final truck in tracking.where(
-      (t) => t.data['status'] != 'concluido',
+      (t) => t.data['status'] != 'concluido' && t.data['simulado'] != true,
     )) {
       if (!fresh(truck)) {
         items.add(
@@ -142,4 +148,37 @@ class AdminInsights {
     }
     return items;
   }
+}
+
+/// Filter list and map from the same source; stale entries stay in the list only.
+List<AdminRecord> operationalFleet({
+  required List<AdminRecord> tracking,
+  required List<AdminRecord> vehicles,
+  required AdminInsights insights,
+  String query = '',
+  String filter = 'Todas',
+}) {
+  final term = query.trim().toLowerCase();
+  return tracking.where((r) {
+    if (r.data['status'] == 'concluido' || r.data['simulado'] == true) {
+      return false;
+    }
+    final vehicle = vehicles.where((v) => v.id == r.data['veiculoId']);
+    final text = [
+      r.id,
+      r.text('veiculoId', ''),
+      r.text('rotaId', ''),
+      r.text('motorista', ''),
+      r.text('motoristaNome', ''),
+      ...vehicle.map((v) => '${v.text('nome', '')} ${v.text('placa', '')}'),
+    ].join(' ').toLowerCase();
+    if (!text.contains(term)) return false;
+    return switch (filter) {
+      'Posição recente' => insights.position(r) != null,
+      'Sem posição recente' => insights.position(r) == null,
+      'Desvios' => r.data['status'] == 'desvio',
+      'Pausadas' => r.data['status'] == 'pausado',
+      _ => true,
+    };
+  }).toList();
 }

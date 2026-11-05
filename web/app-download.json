@@ -1,0 +1,14 @@
+{
+  "product": "Rota Limpa",
+  "version": "1.2.14",
+  "build": 18,
+  "file": "RotaLimpa-1.2.14-18.apk",
+  "sha256": "eb1946a51cc7ee2cfe055bbb31eace3d3d82ac54d26a2ab9dd0c09df0d8777b2",
+  "bytes": 88752087,
+  "minAndroid": "7.0",
+  "minSdk": 24,
+  "package": "br.com.rotalimpa.cidadao",
+  "downloadUrl": "https://github.com/DanielXADA/RotaLimpa/releases/download/v1.2.14/RotaLimpa-1.2.14-18.apk",
+  "releaseUrl": "https://github.com/DanielXADA/RotaLimpa/releases/tag/v1.2.14",
+  "requiresRepositoryAccess": true
+}

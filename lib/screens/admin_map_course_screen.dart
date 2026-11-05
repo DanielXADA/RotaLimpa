@@ -1,3 +1,5 @@
+import '../widgets/admin_design.dart';
+import '../widgets/admin_course_summary.dart';
 import '../models/course_access_plan.dart';
 import 'admin_course_access_screen.dart';
 import '../services/road_course_service.dart';
@@ -312,7 +314,7 @@ class _AdminMapCourseScreenState extends State<AdminMapCourseScreen>
           immutable ? 'Percurso salvo • teste' : 'Desenhar percurso no mapa',
         ),
       ),
-      body: Column(
+      body: AdminMapWorkspace(
         children: [
           if (!immutable)
             SwitchListTile(
@@ -425,6 +427,13 @@ class _AdminMapCourseScreenState extends State<AdminMapCourseScreen>
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
+                  AdminCourseSummary(
+                    points: route,
+                    reviewed: reviewed,
+                    saved: immutable,
+                    streets: suggestedStreetNames,
+                  ),
+                  const SizedBox(height: 16),
                   const Text(
                     'TESTE CONTROLADO • sem caminhão real',
                     style: TextStyle(fontWeight: FontWeight.bold),

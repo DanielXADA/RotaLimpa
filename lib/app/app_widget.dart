@@ -29,7 +29,10 @@ class AppWidget extends StatelessWidget {
         title: audience.title,
         debugShowCheckedModeBanner: false,
 
-        theme: AppTheme.build(administrative: audience == AppAudience.admin),
+        theme: AppTheme.build(
+          administrative: audience == AppAudience.admin,
+          citizen: audience == AppAudience.citizen,
+        ),
 
         home: audience == AppAudience.admin
             ? const AdminDashboardScreen()

@@ -69,9 +69,12 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      tester.state<ScaffoldState>(find.byType(Scaffold).first).openDrawer();
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Cronograma de Coleta'));
+      await tester.tap(
+        find.descendant(
+          of: find.byType(NavigationBar),
+          matching: find.text('Programação'),
+        ),
+      );
       await tester.pumpAndSettle();
       expect(find.byType(CitizenScheduleScreen), findsOneWidget);
       expect(find.text('Minhas Rotas da Semana'), findsNothing);

@@ -21,6 +21,19 @@ class MainActivity : FlutterActivity() {
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "br.com.rotalimpa/notificacoes").setMethodCallHandler { call, result ->
             when (call.method) {
                 "checkPermission" -> result.success(notificationEnabled("rotalimpa_coleta"))
+                "openNotificationSettings" -> {
+                    try {
+                        val settings = if (Build.VERSION.SDK_INT >= 26) {
+                            Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                                .putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, packageName)
+                        } else {
+                            Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS)
+                                .setData(android.net.Uri.parse("package:$packageName"))
+                        }
+                        startActivity(settings)
+                        result.success(true)
+                    } catch (e: Exception) { result.error("settings", "Abra as configurações do Android para conferir os avisos.", null) }
+                }
                 "requestPermission" -> {
                     if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
                         if (permissionReply != null) result.error("busy", "Pedido de permissão em andamento.", null)

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import '../models/belem_boundary.dart';
+import '../widgets/citizen_ui.dart';
 import '../models/citizen_pickup_point.dart';
 
 class CitizenPickupPointScreen extends StatefulWidget {
@@ -238,9 +239,11 @@ class _CitizenPickupPointScreenState extends State<CitizenPickupPointScreen> {
                 const SizedBox(height: 8),
                 if (address.isNotEmpty) Text('Endereço cadastrado: $address'),
                 if (alternativeNotice.isNotEmpty) Text(alternativeNotice),
-                const SizedBox(height: 12),
-                const Text(
-                  'Marque o local junto à entrada do imóvel, na rua onde o caminhão faz a coleta. Evite marcar dentro da casa, no quintal ou em uma rua vizinha.',
+                const SizedBox(height: 16),
+                const CitizenCollectionStatus(
+                  title: 'Marque onde você deixa seu lixo',
+                  message:
+                      'Junto à calçada: marque a entrada do imóvel. Em vilas ou alamedas: siga o ponto compartilhado aprovado. Confira o lado correto da rua.',
                 ),
                 const SizedBox(height: 12),
                 SizedBox(
@@ -271,6 +274,32 @@ class _CitizenPickupPointScreenState extends State<CitizenPickupPointScreen> {
                           },
                   ),
                 ),
+                const SizedBox(height: 8),
+                if (point != null)
+                  Card(
+                    child: Padding(
+                      padding: const EdgeInsets.all(18),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const CitizenSectionHeading(
+                            icon: Icons.place_outlined,
+                            title: 'É aqui que você deixa seu lixo?',
+                          ),
+                          const SizedBox(height: 10),
+                          Text(
+                            address.isEmpty
+                                ? 'Confira o marcador no mapa.'
+                                : address,
+                          ),
+                          const SizedBox(height: 6),
+                          const Text(
+                            'O endereço ajuda a localizar o imóvel. O marcador indica seu ponto de coleta.',
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
                 const SizedBox(height: 8),
                 const Text(
                   'Toque na rua para colocar o marcador. Arraste-o para ajustar. O CEP identifica o endereço, mas não define o ponto exato.',

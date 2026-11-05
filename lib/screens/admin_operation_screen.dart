@@ -1,3 +1,9 @@
+import '../widgets/admin_design.dart';
+import '../widgets/admin_quick_navigation.dart';
+import '../widgets/admin_schedule_calendar.dart';
+import '../models/admin_schedule_calendar.dart';
+import '../models/admin_insights.dart';
+import '../utils/app_colors.dart';
 import 'admin_confirmation_dialog.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
@@ -7,13 +13,33 @@ import '../services/admin_operation_service.dart';
 import '../widgets/admin_trash_button.dart';
 
 class AdminOperationScreen extends StatefulWidget {
-  const AdminOperationScreen({super.key});
+  const AdminOperationScreen({
+    super.key,
+    this.firestore,
+    this.groupByShift = false,
+  });
+  final FirebaseFirestore? firestore;
+  final bool groupByShift;
   @override
   State<AdminOperationScreen> createState() => _AdminOperationScreenState();
 }
 
 class _AdminOperationScreenState extends State<AdminOperationScreen> {
-  final service = AdminOperationService();
+  late final service = AdminOperationService(firestore: widget.firestore);
+  String search = '',
+      shiftFilter = 'Todos',
+      statusFilter = 'Todas',
+      assignmentFilter = 'Todas';
+  String terminalFilter = 'Todos';
+  late String viewMode = widget.groupByShift ? 'Por turno' : 'Lista';
+  final searchController = TextEditingController();
+  DateTime? selectedDay;
+  @override
+  void dispose() {
+    searchController.dispose();
+    super.dispose();
+  }
+
   late final scales = service.db.collection('escalas').snapshots();
   final busy = <String>{};
   Future<void> create({String? id, Map<String, dynamic>? initial}) async {
@@ -50,7 +76,7 @@ class _AdminOperationScreenState extends State<AdminOperationScreen> {
   }) async {
     final selfService = data['modoAtribuicao'] == 'reivindicacao';
     final explanation = selfService
-        ? 'A escala ficará disponível aos motoristas ativos deste terminal uma hora antes do turno. O primeiro que confirmar receberá os percursos.'
+        ? 'A escala ficará disponível aos motoristas ativos deste terminal na janela de reivindicação configurada para o turno. O primeiro que confirmar receberá os percursos.'
         : reconcile
         ? 'O caminhão será reservado para esta conta e escala. A escala ativa atualmente reservada no veículo será cancelada, preservando o histórico. A troca será bloqueada se houver acompanhamento em andamento.'
         : data['linhaId'] != null
@@ -136,138 +162,396 @@ class _AdminOperationScreenState extends State<AdminOperationScreen> {
   }
 
   @override
-  Widget build(BuildContext context) => Column(
-    children: [
-      Padding(
-        padding: const EdgeInsets.all(16),
-        child: FilledButton.icon(
-          onPressed: create,
-          icon: const Icon(Icons.add),
-          label: const Text('Nova escala'),
-        ),
-      ),
-      const Padding(
-        padding: EdgeInsets.symmetric(horizontal: 16),
-        child: Text(
-          'Organize os percursos na ordem de atendimento. Rascunhos não alteram a atribuição do caminhão.',
-        ),
-      ),
-      Expanded(
-        child: StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
-          stream: scales,
-          builder: (context, snapshot) {
-            if (snapshot.hasError) {
-              return const Center(
-                child: Text('Não foi possível consultar as escalas.'),
-              );
-            }
-            if (!snapshot.hasData) {
-              return const Center(child: CircularProgressIndicator());
-            }
-            if (snapshot.data!.docs.isEmpty) {
-              return const Center(child: Text('Nenhuma escala cadastrada.'));
-            }
-            return ListView(
-              children: snapshot.data!.docs.where((d) => d.data()['arquivado'] != true).map((
-                d,
-              ) {
-                final data = d.data();
-                final names = data['bairrosSequencia'];
-                final sequence = names is List
-                    ? names.join(' → ')
-                    : 'Consulte os percursos cadastrados da escala';
-                final days = data['diasSemana'];
-                final dayNames = days is List
-                    ? days
-                          .whereType<int>()
-                          .where((i) => i >= 1 && i <= 7)
-                          .map((i) => PublicSchedule.dayNames[i - 1])
-                          .join(' • ')
-                    : 'Calendário não informado';
-                return Card(
-                  margin: const EdgeInsets.all(12),
-                  child: Padding(
-                    padding: const EdgeInsets.all(16),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          '${data['motorista'] ?? (data['modoAtribuicao'] == 'reivindicacao' ? 'Reivindicação pelo motorista' : 'Motorista não definido')} • ${data['status'] ?? 'Status não informado'}',
-                          style: const TextStyle(
-                            fontSize: 18,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                        Text(
-                          data['modoAtribuicao'] == 'reivindicacao'
-                              ? 'Veículo opcional • ${data['terminalId'] ?? 'Terminal não informado'}'
-                              : 'Veículo: ${data['veiculoNome'] ?? data['veiculoId'] ?? 'Não informado'}',
-                        ),
-                        Text(
-                          '$dayNames • ${data['turno'] ?? 'Turno não informado'}',
-                        ),
-                        const SizedBox(height: 8),
-                        Text(sequence),
-                        if (data['status'] == 'Ativa' &&
-                            data['modoAtribuicao'] != 'reivindicacao')
-                          TextButton(
-                            onPressed: busy.contains(d.id)
-                                ? null
-                                : () => activateScale(
-                                    d.id,
-                                    data,
-                                    reconcile: true,
-                                  ),
-                            child: const Text('Usar esta escala no veículo'),
-                          ),
-                        if (data['status'] == 'Rascunho' &&
-                            data['arquivado'] != true)
-                          TextButton.icon(
-                            onPressed: busy.contains(d.id)
-                                ? null
-                                : () => create(id: d.id, initial: data),
-                            icon: const Icon(Icons.edit_outlined),
-                            label: const Text('Editar rascunho'),
-                          ),
-                        if (['Ativa', 'Cancelada'].contains(data['status']))
-                          TextButton.icon(
-                            onPressed: () => create(initial: data),
-                            icon: const Icon(Icons.copy_outlined),
-                            label: const Text('Preparar nova versão'),
-                          ),
-                        AdminTrashButton(
-                          collection: 'escalas',
-                          id: d.id,
-                          name:
-                              (data['linhaNome'] ??
-                                      'Escala ${data['turno'] ?? ''} • $sequence')
-                                  .toString(),
-                        ),
-                        if (data['status'] == 'Rascunho' &&
-                            data['arquivado'] != true)
-                          Align(
-                            alignment: Alignment.centerRight,
-                            child: FilledButton(
-                              onPressed: busy.contains(d.id)
-                                  ? null
-                                  : () => activateScale(d.id, data),
-                              child: Text(
-                                data['modoAtribuicao'] == 'reivindicacao'
-                                    ? 'Disponibilizar escala'
-                                    : 'Ativar escala',
-                              ),
-                            ),
-                          ),
-                      ],
+  Widget build(
+    BuildContext context,
+  ) => StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
+    stream: scales,
+    builder: (context, snapshot) {
+      if (snapshot.hasError) {
+        return const AdminEmptyState(
+          title: 'Não foi possível consultar as escalas.',
+          detail: 'Confira a conexão e a sessão administrativa.',
+          icon: Icons.cloud_off_outlined,
+        );
+      }
+      if (!snapshot.hasData) {
+        return const Center(child: CircularProgressIndicator());
+      }
+      final all = snapshot.data!.docs
+          .where((d) => d.data()['arquivado'] != true)
+          .toList();
+      final terminalIds =
+          all
+              .map((d) => d.data()['terminalId'])
+              .whereType<String>()
+              .where((s) => s.isNotEmpty)
+              .toSet()
+              .toList()
+            ..sort();
+      final effectiveTerminal = terminalIds.contains(terminalFilter)
+          ? terminalFilter
+          : 'Todos';
+      final filteredByFields = all.where((d) {
+        final data = d.data();
+        return adminSearchText(
+              '${d.id} ${data['linhaNome'] ?? ''} ${data['motorista'] ?? ''} ${data['bairrosSequencia'] ?? ''} ${data['terminalId'] ?? ''}',
+            ).contains(adminSearchText(search)) &&
+            (effectiveTerminal == 'Todos' ||
+                data['terminalId'] == effectiveTerminal) &&
+            (shiftFilter == 'Todos' || data['turno'] == shiftFilter) &&
+            (statusFilter == 'Todas' || data['status'] == statusFilter) &&
+            (assignmentFilter == 'Todas' ||
+                (assignmentFilter == 'Reivindicação'
+                    ? data['modoAtribuicao'] == 'reivindicacao'
+                    : data['modoAtribuicao'] != 'reivindicacao'));
+      }).toList();
+      final filtered = filteredByFields
+          .where(
+            (d) =>
+                selectedDay == null ||
+                scaleOccursOn(AdminRecord(d.id, d.data()), selectedDay!) ==
+                    true,
+          )
+          .toList();
+      Widget card(QueryDocumentSnapshot<Map<String, dynamic>> d) {
+        final data = d.data();
+        final names = data['bairrosSequencia'];
+        final sequence = names is List
+            ? names.join(' → ')
+            : 'Consulte os percursos cadastrados da escala';
+        final days = data['diasSemana'];
+        final dayNames = days is List
+            ? days
+                  .whereType<int>()
+                  .where((i) => i >= 1 && i <= 7)
+                  .map((i) => PublicSchedule.dayNames[i - 1])
+                  .join(' • ')
+            : 'Calendário não informado';
+        return Card(
+          margin: const EdgeInsets.all(12),
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Wrap(
+                  spacing: 10,
+                  runSpacing: 8,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    Text(
+                      (data['linhaNome'] ?? 'Escala de coleta').toString(),
+                      style: const TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    AdminStatusBadge(
+                      (data['status'] ?? 'Não informado').toString(),
+                      color: data['status'] == 'Cancelada'
+                          ? AppColors.error
+                          : data['status'] == 'Rascunho'
+                          ? AppColors.blueDark
+                          : AppColors.operationalGreenDark,
+                    ),
+                    AdminStatusBadge(
+                      data['modoAtribuicao'] == 'reivindicacao'
+                          ? 'Reivindicação pelo GPS RL'
+                          : 'Atribuição administrativa',
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                Text(
+                  'Responsável: ${data['motorista'] ?? 'Aguardando motorista'}',
+                ),
+                Text(
+                  data['modoAtribuicao'] == 'reivindicacao'
+                      ? 'Veículo opcional • ${data['terminalId'] ?? 'Terminal não informado'}'
+                      : 'Veículo: ${data['veiculoNome'] ?? data['veiculoId'] ?? 'Não informado'}',
+                ),
+                Text('$dayNames • ${data['turno'] ?? 'Turno não informado'}'),
+                const SizedBox(height: 8),
+                Text(sequence),
+                if (data['status'] == 'Ativa' &&
+                    data['modoAtribuicao'] != 'reivindicacao')
+                  TextButton(
+                    onPressed: busy.contains(d.id)
+                        ? null
+                        : () => activateScale(d.id, data, reconcile: true),
+                    child: const Text('Usar esta escala no veículo'),
+                  ),
+                if (data['status'] == 'Rascunho' && data['arquivado'] != true)
+                  TextButton.icon(
+                    onPressed: busy.contains(d.id)
+                        ? null
+                        : () => create(id: d.id, initial: data),
+                    icon: const Icon(Icons.edit_outlined),
+                    label: const Text('Editar rascunho'),
+                  ),
+                if (['Ativa', 'Cancelada'].contains(data['status']))
+                  TextButton.icon(
+                    onPressed: () => create(initial: data),
+                    icon: const Icon(Icons.copy_outlined),
+                    label: const Text('Preparar nova versão'),
+                  ),
+                AdminTrashButton(
+                  collection: 'escalas',
+                  id: d.id,
+                  name:
+                      (data['linhaNome'] ??
+                              'Escala ${data['turno'] ?? ''} • $sequence')
+                          .toString(),
+                ),
+                if (data['status'] == 'Rascunho' && data['arquivado'] != true)
+                  Align(
+                    alignment: Alignment.centerRight,
+                    child: FilledButton(
+                      onPressed: busy.contains(d.id)
+                          ? null
+                          : () => activateScale(d.id, data),
+                      child: Text(
+                        data['modoAtribuicao'] == 'reivindicacao'
+                            ? 'Disponibilizar escala'
+                            : 'Ativar escala',
+                      ),
                     ),
                   ),
-                );
-              }).toList(),
-            );
-          },
+              ],
+            ),
+          ),
+        );
+      }
+
+      Widget selector(
+        String label,
+        String value,
+        List<String> options,
+        ValueChanged<String> change,
+      ) => SizedBox(
+        width: 190,
+        child: DropdownButtonFormField<String>(
+          key: ValueKey('$label:$value'),
+          initialValue: value,
+          isExpanded: true,
+          decoration: InputDecoration(labelText: label),
+          items: options
+              .map((s) => DropdownMenuItem(value: s, child: Text(s)))
+              .toList(),
+          onChanged: (v) => setState(() => change(v!)),
         ),
-      ),
-    ],
+      );
+      return ListView(
+        children: [
+          AdminPageHeader(
+            title: 'Escalas de coleta',
+            eyebrow: 'Operação • atribuições e turnos',
+            subtitle:
+                'Prepare percursos, acompanhe as atribuições e confira as ofertas aos motoristas.',
+            actions: [
+              FilledButton.icon(
+                onPressed: create,
+                icon: const Icon(Icons.add),
+                label: const Text('Nova escala'),
+              ),
+            ],
+          ),
+          AdminMetricGrid(
+            children: [
+              AdminMetric(
+                label: 'Escalas ativas',
+                value:
+                    '${all.where((d) => d.data()['status'] == 'Ativa').length}',
+                detail: 'Atribuições vigentes; não confirma GPS',
+                icon: Icons.calendar_month_outlined,
+              ),
+              AdminMetric(
+                label: 'Disponíveis',
+                value:
+                    '${all.where((d) => d.data()['status'] == 'Disponível').length}',
+                detail: 'Ofertas sujeitas à janela do turno',
+                icon: Icons.assignment_ind_outlined,
+                color: AppColors.blueDark,
+              ),
+              AdminMetric(
+                label: 'Em preparação',
+                value:
+                    '${all.where((d) => d.data()['status'] == 'Rascunho').length}',
+                detail: 'Rascunhos sem ativação',
+                icon: Icons.edit_note_outlined,
+                color: AppColors.blueDark,
+              ),
+              AdminMetric(
+                label: 'Total cadastrado',
+                value: '${all.length}',
+                detail: 'Registros fora da Lixeira',
+                icon: Icons.view_list_outlined,
+              ),
+            ],
+          ),
+          const SizedBox(height: 20),
+          AdminSurface(
+            padding: const EdgeInsets.all(12),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                TextField(
+                  controller: searchController,
+                  onChanged: (v) => setState(() => search = v),
+                  decoration: const InputDecoration(
+                    prefixIcon: Icon(Icons.search),
+                    hintText:
+                        'Buscar código, linha, motorista, percurso ou terminal',
+                  ),
+                ),
+                const SizedBox(height: 12),
+                Wrap(
+                  spacing: 12,
+                  runSpacing: 12,
+                  children: [
+                    selector('Turno', shiftFilter, [
+                      'Todos',
+                      'Manhã',
+                      'Tarde',
+                      'Noite',
+                    ], (v) => shiftFilter = v),
+                    selector('Situação', statusFilter, [
+                      'Todas',
+                      'Rascunho',
+                      'Disponível',
+                      'Ativa',
+                      'Cancelada',
+                    ], (v) => statusFilter = v),
+                    selector('Atribuição', assignmentFilter, [
+                      'Todas',
+                      'Reivindicação',
+                      'Administrativa',
+                    ], (v) => assignmentFilter = v),
+                    selector(
+                      'Terminal',
+                      terminalIds.contains(terminalFilter)
+                          ? terminalFilter
+                          : 'Todos',
+                      ['Todos', ...terminalIds],
+                      (v) => terminalFilter = v,
+                    ),
+                    TextButton.icon(
+                      onPressed: () => setState(() {
+                        searchController.clear();
+                        search = '';
+                        shiftFilter = 'Todos';
+                        statusFilter = 'Todas';
+                        assignmentFilter = 'Todas';
+                        terminalFilter = 'Todos';
+                        selectedDay = null;
+                      }),
+                      icon: const Icon(Icons.filter_alt_off_outlined),
+                      label: const Text('Limpar filtros'),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 16),
+          AdminScheduleCalendar(
+            scales: filteredByFields
+                .map((d) => AdminRecord(d.id, d.data()))
+                .toList(),
+            selected: selectedDay,
+            onSelected: (day) => setState(() => selectedDay = day),
+          ),
+          const SizedBox(height: 16),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (final mode in ['Lista', 'Por turno'])
+                ChoiceChip(
+                  label: Text(mode),
+                  selected: viewMode == mode,
+                  onSelected: (_) => setState(() => viewMode = mode),
+                ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Text('${filtered.length} de ${all.length} escalas'),
+          if (selectedDay != null)
+            Text(
+              'Dia selecionado: ${calendarDayLabel(selectedDay!)} • ${selectedDay!.year}',
+            ),
+          const SizedBox(height: 12),
+          if (filtered.isEmpty)
+            const AdminEmptyState(
+              title: 'Nenhuma escala para os filtros selecionados.',
+              detail: 'Revise os filtros ou prepare uma nova escala.',
+              icon: Icons.event_busy_outlined,
+            ),
+          if (viewMode == 'Lista') ...[
+            for (final d in filtered) card(d),
+          ] else
+            LayoutBuilder(
+              builder: (context, bounds) {
+                final columns = bounds.maxWidth >= 1100 ? 3 : 1;
+                return Wrap(
+                  spacing: 16,
+                  runSpacing: 16,
+                  children: [
+                    for (final shift in [
+                      'Manhã',
+                      'Tarde',
+                      'Noite',
+                      if (filtered.any(
+                        (d) => ![
+                          'Manhã',
+                          'Tarde',
+                          'Noite',
+                        ].contains(d.data()['turno']),
+                      ))
+                        'Sem turno válido',
+                    ])
+                      SizedBox(
+                        width: (bounds.maxWidth - (columns - 1) * 16) / columns,
+                        child: AdminSurface(
+                          title: shift,
+                          padding: const EdgeInsets.all(12),
+                          child: Column(
+                            children: [
+                              for (final d in filtered.where(
+                                (d) => shift == 'Sem turno válido'
+                                    ? ![
+                                        'Manhã',
+                                        'Tarde',
+                                        'Noite',
+                                      ].contains(d.data()['turno'])
+                                    : d.data()['turno'] == shift,
+                              ))
+                                card(d),
+                              if (!filtered.any(
+                                (d) => shift == 'Sem turno válido'
+                                    ? ![
+                                        'Manhã',
+                                        'Tarde',
+                                        'Noite',
+                                      ].contains(d.data()['turno'])
+                                    : d.data()['turno'] == shift,
+                              ))
+                                const Text('Nenhuma escala neste turno.'),
+                            ],
+                          ),
+                        ),
+                      ),
+                  ],
+                );
+              },
+            ),
+          const SizedBox(height: 12),
+          const AdminNotice(
+            'Rascunhos não alteram a atribuição do caminhão. As ofertas no GPS RL respeitam o terminal, o turno e a janela de reivindicação.',
+          ),
+        ],
+      );
+    },
   );
 }
 

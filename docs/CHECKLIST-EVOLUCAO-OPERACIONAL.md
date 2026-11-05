@@ -1,8 +1,18 @@
 # Evolução operacional — iniciado em 23/10/2026
 
-Última atualização: 28/10/2026, na consolidação autorizada das alterações recentes na main, após a publicação da Lixeira administrativa 1.2.9/13.
+Última atualização: 04/11/2026, Rota Limpa 1.2.14/18; administração preservada em 1.2.13/17.
 
 ## Situação atual
+
+- [x] Integrar as referências do aplicativo do morador: boas-vindas, cadastro guiado, orientação do ponto, quatro abas, programação real, avisos locais por conta, perfil editável, preferências de aparência, configurações Android, acompanhamento e feedback confirmado. Corrigir disputa entre consultas de CEP e descarte de controladores do diálogo de edição. 466 testes Flutter, dois de integridade e análise sem problemas. Ver FRONTEND-MORADOR-STITCH-2026-11-04.md.
+- [x] Publicar Rota Limpa 1.2.14/18 no GitHub Releases, conferir download integral e SHA-256 dos anexos e publicar página de instalação/manifesto/checksum no Hosting. Administração 1.2.13/17 e main preservadas. Plano gratuito mantido; APKs não são hospedados no Firebase Spark.
+- [ ] Instalar a revisão 1.2.14/18 em aparelho e conferir novamente o ciclo com GPS físico. Não há aparelho conectado nesta entrega. Avisos com aplicativo fechado continuam pendentes de infraestrutura adequada.
+
+- [x] Aproveitar a referência Rota Limpa Belém: agenda semanal calculada pelos cadastros, navegação entre semanas, filtro por terminal, lista ou grade por turno, busca rápida de telas, busca tolerante a acentos, resumo geométrico do editor, prioridade na central de alertas, filtros da programação por ponto e contagem na Lixeira. 454 testes Flutter aprovados e análise sem problemas; nenhum módulo simulado de sensores, hospitais ou disparos externos foi ativado. Ver FRONTEND-BELEM-2026-11-03.md.
+
+- [x] Analisar os 13 módulos da referência Urban Sanitation Operations e integrar funcionalidades sustentadas pelos dados existentes: mapa com busca/filtros, ampliação e enquadramento; relatórios de encerramentos; revisão de amostras GPS gravadas; respostas dos moradores; período, paginação e CSV. Excluir comandos fictícios, sensores e indicadores inventados. Corrigir simulações no painel real e pendência indevida de veículo em escala reivindicável. 442 testes na suíte completa, 25 na bateria focal final e 7 JavaScript aprovados. Ver INTEGRACAO-URBAN-SANITATION-2026-11-03.md.
+
+- [x] Analisar as 13 telas do ZIP do Stitch e aplicar os padrões compatíveis à plataforma: menu agrupado e recolhível, cabeçalhos e indicadores compartilhados, filtros de escalas/percursos, cadastros com detalhe e cartões no celular, mapa amplo com controles laterais, planejamento da frota no menu, terminais em grade, programação/diagnóstico e busca na Lixeira. 432 testes Flutter aprovados e análise sem problemas. Fontes locais, sem novo commit/push. Ver FRONTEND-ADMIN-STITCH-2026-11-03.md.
 
 - [x] Transformar Arquivo e cancelamentos em Lixeira, adicionar Excluir nos cadastros e permitir restauração ou remoção física com confirmação pelo nome, autenticação recente e etapas retomáveis. Login do motorista tratado em sessão isolada, sem alterar o administrador. Publicação web 1.2.9/13 e regras verificadas; 427 testes Flutter e 143 de segurança/integração aprovados, análise sem problemas. Ver LIXEIRA-ADMINISTRATIVA-2026-10-28.md. Sem atualização da main.
 

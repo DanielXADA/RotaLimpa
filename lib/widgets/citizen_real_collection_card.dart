@@ -1,4 +1,7 @@
 import 'citizen_ui.dart';
+import 'citizen_live_map_frame.dart';
+import '../screens/citizen_feedback_screen.dart';
+import '../services/citizen_experience_store.dart';
 import 'citizen_alternative_pickup_notice.dart';
 import 'dart:async';
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -74,6 +77,7 @@ class _CitizenRealCollectionCardState extends State<_CitizenRealPassCard>
   StreamSubscription<User?>? auth;
   StreamSubscription<DocumentSnapshot<Map<String, dynamic>>>? profile;
   LatLng? profilePoint;
+  GoogleMapController? mapController;
   final session = CitizenApproachSession();
   CollectionJourney journey = CollectionJourney();
   OperationalCollectionLink? link;
@@ -525,12 +529,31 @@ class _CitizenRealCollectionCardState extends State<_CitizenRealPassCard>
     required String sessionId,
     required String revision,
   }) async {
-    if (!permission || !foreground) return;
+    final noticeUid = uid;
+    final noticeKey =
+        '$uid:$sessionId:$revision:${stage == CollectionJourneyStage.started ? link!.routeId : pass!.id}:${stage.name}';
+    if (noticeUid != null) {
+      try {
+        await CitizenExperienceStore.instance.record(
+          uid: noticeUid,
+          id: noticeKey,
+          stage: stage.name,
+          line: link?.lineName ?? 'Sua coleta',
+        );
+      } catch (_) {
+        /* The in-app status remains available. */
+      }
+    }
+    if (!permission ||
+        !foreground ||
+        uid != noticeUid ||
+        !CitizenExperienceStore.instance.enabled(stage.name)) {
+      return;
+    }
     try {
       await channel.invokeMethod<bool>('showCollectionAlert', {
         'stage': stage.name,
-        'key':
-            '$uid:$sessionId:$revision:${stage == CollectionJourneyStage.started ? link!.routeId : pass!.id}:${stage.name}',
+        'key': noticeKey,
       });
     } on PlatformException {
       /* A mensagem continua disponível na tela. */
@@ -617,7 +640,7 @@ class _CitizenRealCollectionCardState extends State<_CitizenRealPassCard>
             const SizedBox(height: 12),
             if (!permission)
               OutlinedButton.icon(
-                style: CitizenActionStyles.secondary,
+                style: CitizenActionStyles.forContext(context),
                 onPressed: enable,
                 icon: const Icon(Icons.notifications_outlined),
                 label: const Text('Ativar avisos de coleta'),
@@ -649,36 +672,53 @@ class _CitizenRealCollectionCardState extends State<_CitizenRealPassCard>
                             ),
                           );
                         }
-                        return GoogleMap(
-                          initialCameraPosition: CameraPosition(
-                            target: pickup!,
-                            zoom: 16,
+                        return CitizenLiveMapFrame(
+                          line: link!.lineName,
+                          updatedAt: current.updatedAt,
+                          onPoint: () => mapController?.animateCamera(
+                            CameraUpdate.newLatLngZoom(pickup!, 17),
                           ),
-                          polylines: {
-                            for (final section in link!.matcher.passes)
-                              Polyline(
-                                polylineId: PolylineId(section.id),
-                                points: section.geometry,
-                                color: Colors.orange,
-                                width: 5,
-                              ),
-                          },
-                          markers: {
-                            Marker(
-                              markerId: const MarkerId('caminhao'),
-                              position: current.sample.location.position,
-                              icon: BitmapDescriptor.defaultMarkerWithHue(
-                                BitmapDescriptor.hueGreen,
-                              ),
+                          onTruck: () => mapController?.animateCamera(
+                            CameraUpdate.newLatLngZoom(
+                              current.sample.location.position,
+                              17,
                             ),
-                            Marker(
-                              markerId: const MarkerId('coleta'),
-                              position: pickup!,
-                              icon: BitmapDescriptor.defaultMarkerWithHue(
-                                BitmapDescriptor.hueAzure,
-                              ),
+                          ),
+                          map: GoogleMap(
+                            onMapCreated: (controller) =>
+                                mapController = controller,
+                            myLocationButtonEnabled: false,
+                            mapToolbarEnabled: false,
+                            initialCameraPosition: CameraPosition(
+                              target: pickup!,
+                              zoom: 16,
                             ),
-                          },
+                            polylines: {
+                              for (final section in link!.matcher.passes)
+                                Polyline(
+                                  polylineId: PolylineId(section.id),
+                                  points: section.geometry,
+                                  color: Colors.orange,
+                                  width: 5,
+                                ),
+                            },
+                            markers: {
+                              Marker(
+                                markerId: const MarkerId('caminhao'),
+                                position: current.sample.location.position,
+                                icon: BitmapDescriptor.defaultMarkerWithHue(
+                                  BitmapDescriptor.hueGreen,
+                                ),
+                              ),
+                              Marker(
+                                markerId: const MarkerId('coleta'),
+                                position: pickup!,
+                                icon: BitmapDescriptor.defaultMarkerWithHue(
+                                  BitmapDescriptor.hueAzure,
+                                ),
+                              ),
+                            },
+                          ),
                         );
                       },
                     ),
@@ -713,34 +753,25 @@ class _CitizenRealCollectionCardState extends State<_CitizenRealPassCard>
               ),
               if (feedbackAnswer == null) ...[
                 const SizedBox(height: 12),
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
-                  children: [
-                    FilledButton.tonal(
-                      onPressed: feedbackSaving
-                          ? null
-                          : () => sendFeedback(
-                              CollectionFeedbackAnswer.collected,
+                FilledButton.icon(
+                  onPressed: feedbackSaving
+                      ? null
+                      : () => Navigator.push(
+                          context,
+                          MaterialPageRoute<void>(
+                            builder: (_) => CitizenFeedbackScreen(
+                              line: link?.lineName ?? 'Sua coleta',
+                              save: (answer) async {
+                                await sendFeedback(answer);
+                                if (feedbackAnswer != answer) {
+                                  throw StateError('Envio não confirmado');
+                                }
+                              },
                             ),
-                      child: const Text('Sim, foi coletado'),
-                    ),
-                    OutlinedButton(
-                      style: CitizenActionStyles.secondary,
-                      onPressed: feedbackSaving
-                          ? null
-                          : () => sendFeedback(CollectionFeedbackAnswer.missed),
-                      child: const Text('Perdi a coleta'),
-                    ),
-                    OutlinedButton(
-                      style: CitizenActionStyles.secondary,
-                      onPressed: feedbackSaving
-                          ? null
-                          : () =>
-                                sendFeedback(CollectionFeedbackAnswer.nextTime),
-                      child: const Text('Deixei para a próxima'),
-                    ),
-                  ],
+                          ),
+                        ),
+                  icon: const Icon(Icons.chat_bubble_outline),
+                  label: const Text('Responder sobre a coleta'),
                 ),
               ],
               if (feedbackSaving) ...[

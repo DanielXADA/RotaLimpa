@@ -145,17 +145,21 @@ void main() {
         );
         await tester.pumpAndSettle();
 
-        expect(find.text('Minha Coleta'), findsOneWidget);
-        expect(find.text('Olá, Maria Silva'), findsOneWidget);
-        expect(find.text('ROTA LIMPA • BELÉM'), findsOneWidget);
+        expect(find.text('ROTA LIMPA'), findsOneWidget);
+        expect(find.byType(NavigationBar), findsOneWidget);
+        expect(find.text('Olá, Maria'), findsOneWidget);
+        expect(find.text('SUA COLETA, MAIS PERTO'), findsOneWidget);
         expect(find.text('Programação de Coleta'), findsOneWidget);
         expect(
           find.textContaining('Não foi possível consultar a programação'),
           findsOneWidget,
         );
-        expect(find.text('Pequenos cuidados, grande diferença'), findsOneWidget);
+        expect(
+          find.text('Pequenos cuidados, grande diferença'),
+          findsOneWidget,
+        );
         expect(find.text('Meu ponto de coleta'), findsOneWidget);
-        expect(find.text('Meu cronograma'), findsOneWidget);
+        expect(find.text('Ver programação completa'), findsOneWidget);
         expect(find.text('Avisos de Proximidade'), findsNothing);
       },
     );

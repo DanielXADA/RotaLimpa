@@ -2,6 +2,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import '../models/collection_diagnostic.dart';
 import '../services/collection_diagnostic_service.dart';
+import '../widgets/admin_design.dart';
 
 class AdminResidentDiagnosticScreen extends StatefulWidget {
   const AdminResidentDiagnosticScreen({super.key, this.inspect});
@@ -63,8 +64,15 @@ class _DiagnosticState extends State<AdminResidentDiagnosticScreen> {
     body: ListView(
       padding: const EdgeInsets.all(20),
       children: [
-        const Text(
-          'Confira por que um morador pode ou não acompanhar a coleta. Esta consulta não altera cadastros nem envia notificações.',
+        const AdminPageHeader(
+          title: 'Consultar atendimento do morador',
+          eyebrow: 'Atendimento • diagnóstico por ponto',
+          subtitle:
+              'Confira o vínculo, a programação e a situação da execução para o ponto salvo.',
+        ),
+        const AdminNotice(
+          'A consulta apresenta os registros disponíveis e não envia notificações. Confira o recebimento dos avisos no aplicativo do morador.',
+          icon: Icons.fact_check_outlined,
         ),
         const SizedBox(height: 16),
         TextField(

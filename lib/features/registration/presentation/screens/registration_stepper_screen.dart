@@ -3,6 +3,9 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../app/app_routes.dart';
+import '../../../../widgets/citizen_registration_progress.dart';
+import '../../../../screens/citizen_welcome_screen.dart';
+import '../../../../screens/citizen_pickup_point_screen.dart';
 import '../../../../utils/app_colors.dart';
 import '../../../../utils/input_formatters.dart';
 import '../cubit/registration_cubit.dart';
@@ -46,6 +49,53 @@ class _RegistrationStepperViewState extends State<_RegistrationStepperView> {
 
   bool _ocultarSenha = true;
   bool _ocultarConfirmacao = true;
+  bool _allowExit = false;
+  int _attemptedStep = -1;
+  Future<void> _requestExit() async {
+    if (context.read<RegistrationCubit>().state.status ==
+        RegistrationStatus.loading) {
+      return;
+    }
+    final dirty = [
+      _nomeController,
+      _cpfController,
+      _emailController,
+      _telefoneController,
+      _cepController,
+      _logradouroController,
+      _numeroController,
+      _complementoController,
+      _senhaController,
+      _confirmacaoSenhaController,
+    ].any((c) => c.text.isNotEmpty);
+    final exit =
+        !dirty ||
+        await showDialog<bool>(
+              context: context,
+              builder: (context) => AlertDialog(
+                title: const Text('Sair do cadastro?'),
+                content: const Text(
+                  'Os dados preenchidos poderão ser perdidos.',
+                ),
+                actions: [
+                  TextButton(
+                    onPressed: () => Navigator.pop(context, false),
+                    child: const Text('Continuar cadastro'),
+                  ),
+                  FilledButton(
+                    onPressed: () => Navigator.pop(context, true),
+                    child: const Text('Sair'),
+                  ),
+                ],
+              ),
+            ) ==
+            true;
+    if (!mounted || !exit) return;
+    setState(() => _allowExit = true);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) Navigator.of(context).maybePop();
+    });
+  }
 
   @override
   void initState() {
@@ -83,7 +133,11 @@ class _RegistrationStepperViewState extends State<_RegistrationStepperView> {
     super.dispose();
   }
 
-  void _exibirAlerta(BuildContext context, String mensagem, {bool isErro = true}) {
+  void _exibirAlerta(
+    BuildContext context,
+    String mensagem, {
+    bool isErro = true,
+  }) {
     ScaffoldMessenger.of(context).hideCurrentSnackBar();
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
@@ -92,14 +146,14 @@ class _RegistrationStepperViewState extends State<_RegistrationStepperView> {
         elevation: 4,
         margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(14),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
         duration: const Duration(seconds: 4),
         content: Row(
           children: [
             Icon(
-              isErro ? Icons.error_outline_rounded : Icons.check_circle_outline_rounded,
+              isErro
+                  ? Icons.error_outline_rounded
+                  : Icons.check_circle_outline_rounded,
               color: Colors.white,
               size: 22,
             ),
@@ -122,196 +176,171 @@ class _RegistrationStepperViewState extends State<_RegistrationStepperView> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppColors.background,
-      appBar: AppBar(
-        title: const Text('Cadastro'),
-        centerTitle: true,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back_rounded),
-          onPressed: () => Navigator.of(context).pop(),
+    return PopScope(
+      canPop: _allowExit,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _requestExit();
+      },
+      child: Scaffold(
+        backgroundColor: AppColors.background,
+        appBar: AppBar(
+          title: const Text('Cadastro'),
+          centerTitle: true,
+          leading: IconButton(
+            icon: const Icon(Icons.arrow_back_rounded),
+            onPressed: _requestExit,
+          ),
         ),
-      ),
-      body: SafeArea(
-        child: BlocConsumer<RegistrationCubit, RegistrationState>(
-          listener: (context, state) {
-            if (state.errorMessage != null) {
-              _exibirAlerta(context, state.errorMessage!, isErro: true);
-            }
+        body: SafeArea(
+          child: BlocConsumer<RegistrationCubit, RegistrationState>(
+            listener: (context, state) {
+              if (state.errorMessage != null) {
+                _exibirAlerta(context, state.errorMessage!, isErro: true);
+              }
 
-            if (state.cepErrorMessage != null) {
-              _exibirAlerta(context, state.cepErrorMessage!, isErro: false);
-            }
+              if (state.cepErrorMessage != null) {
+                _exibirAlerta(context, state.cepErrorMessage!, isErro: false);
+              }
 
-            // Sincroniza controllers com autopreenchimento de CEP
-            if (_logradouroController.text != state.logradouro) {
-              _logradouroController.text = state.logradouro;
-            }
-            if (_bairroController.text != state.bairro) {
-              _bairroController.text = state.bairro;
-            }
-            if (_cidadeController.text != state.cidade) {
-              _cidadeController.text = state.cidade;
-            }
-            if (_ufController.text != state.uf) {
-              _ufController.text = state.uf;
-            }
+              // Sincroniza controllers com autopreenchimento de CEP
+              if (_logradouroController.text != state.logradouro) {
+                _logradouroController.text = state.logradouro;
+              }
+              if (_bairroController.text != state.bairro) {
+                _bairroController.text = state.bairro;
+              }
+              if (_cidadeController.text != state.cidade) {
+                _cidadeController.text = state.cidade;
+              }
+              if (_ufController.text != state.uf) {
+                _ufController.text = state.uf;
+              }
 
-            if (state.status == RegistrationStatus.success) {
-              _exibirAlerta(context, 'Cadastro realizado com sucesso!', isErro: false);
-              Navigator.of(context).pushNamedAndRemoveUntil(
-                AppRoutes.citizenDashboard,
-                (route) => false,
-                arguments: {'email': state.email},
-              );
-            }
-          },
-          builder: (context, state) {
-            final isProcessando = state.status == RegistrationStatus.loading;
-
-            return Center(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 500),
-                  child: Container(
-                    decoration: BoxDecoration(
-                      color: AppColors.surface,
-                      borderRadius: BorderRadius.circular(24),
-                      boxShadow: [
-                        BoxShadow(
-                          color: AppColors.navy.withValues(alpha: 0.08),
-                          blurRadius: 28,
-                          offset: const Offset(0, 10),
-                        ),
-                      ],
-                    ),
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(24),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          // Faixa de destaque visual
-                          Container(
-                            height: 6,
-                            width: double.infinity,
-                            decoration: const BoxDecoration(
-                              color: AppColors.primary,
-                              borderRadius: BorderRadius.vertical(
-                                top: Radius.circular(24),
+              if (state.status == RegistrationStatus.success) {
+                _exibirAlerta(
+                  context,
+                  'Cadastro realizado com sucesso!',
+                  isErro: false,
+                );
+                Navigator.of(context).pushAndRemoveUntil(
+                  MaterialPageRoute<void>(
+                    builder: (successContext) =>
+                        CitizenRegistrationCompleteScreen(
+                          name: state.nomeCompleto,
+                          openPoint: () async {
+                            await Navigator.of(successContext).push(
+                              MaterialPageRoute<void>(
+                                builder: (_) =>
+                                    const CitizenPickupPointScreen(),
                               ),
-                            ),
-                          ),
+                            );
+                            if (successContext.mounted) {
+                              Navigator.of(
+                                successContext,
+                              ).pushNamedAndRemoveUntil(
+                                AppRoutes.citizenDashboard,
+                                (_) => false,
+                                arguments: {
+                                  'nome': state.nomeCompleto,
+                                  'email': state.email,
+                                },
+                              );
+                            }
+                          },
+                        ),
+                  ),
+                  (_) => false,
+                );
+              }
+            },
+            builder: (context, state) {
+              final isProcessando = state.status == RegistrationStatus.loading;
 
-                          Padding(
-                            padding: const EdgeInsets.fromLTRB(24, 24, 24, 28),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.stretch,
-                              children: [
-                                // Stepper Header
-                                _buildStepperHeader(state.currentStep),
-                                const SizedBox(height: 24),
-
-                                // Título e Descrição da Etapa Ativa
-                                _buildStepTitle(state.currentStep),
-                                const SizedBox(height: 20),
-
-                                // Formulário da Etapa Atual com bloqueio de opacidade durante submissão
-                                AnimatedOpacity(
-                                  duration: const Duration(milliseconds: 200),
-                                  opacity: isProcessando ? 0.6 : 1.0,
-                                  child: _buildStepContent(context, state),
-                                ),
-                                const SizedBox(height: 28),
-
-                                // Botões de Navegação do Stepper
-                                _buildNavigationButtons(context, state),
-                              ],
-                            ),
+              return Align(
+                alignment: Alignment.topCenter,
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 20,
+                    vertical: 20,
+                  ),
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 500),
+                    child: Container(
+                      decoration: BoxDecoration(
+                        color: AppColors.surface,
+                        borderRadius: BorderRadius.circular(24),
+                        boxShadow: [
+                          BoxShadow(
+                            color: AppColors.navy.withValues(alpha: 0.08),
+                            blurRadius: 28,
+                            offset: const Offset(0, 10),
                           ),
                         ],
+                      ),
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(24),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            // Faixa de destaque visual
+                            Container(
+                              height: 6,
+                              width: double.infinity,
+                              decoration: const BoxDecoration(
+                                color: AppColors.primary,
+                                borderRadius: BorderRadius.vertical(
+                                  top: Radius.circular(24),
+                                ),
+                              ),
+                            ),
+
+                            Padding(
+                              padding: const EdgeInsets.fromLTRB(
+                                24,
+                                24,
+                                24,
+                                28,
+                              ),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  // Stepper Header
+                                  _buildStepperHeader(state.currentStep),
+                                  const SizedBox(height: 24),
+
+                                  // Título e Descrição da Etapa Ativa
+                                  _buildStepTitle(state.currentStep),
+                                  const SizedBox(height: 20),
+
+                                  // Formulário da Etapa Atual com bloqueio de opacidade durante submissão
+                                  AnimatedOpacity(
+                                    duration: const Duration(milliseconds: 200),
+                                    opacity: isProcessando ? 0.6 : 1.0,
+                                    child: _buildStepContent(context, state),
+                                  ),
+                                  const SizedBox(height: 28),
+
+                                  // Botões de Navegação do Stepper
+                                  _buildNavigationButtons(context, state),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                   ),
                 ),
-              ),
-            );
-          },
+              );
+            },
+          ),
         ),
       ),
     );
   }
 
-  Widget _buildStepperHeader(int currentStep) {
-    final etapas = ['Dados', 'Contatos', 'Endereço', 'Acesso'];
-
-    return Row(
-      children: List.generate(etapas.length * 2 - 1, (index) {
-        if (index.isOdd) {
-          final stepBefore = index ~/ 2;
-          final isCompleted = currentStep > stepBefore;
-          return Expanded(
-            child: Container(
-              height: 3,
-              margin: const EdgeInsets.symmetric(horizontal: 4),
-              decoration: BoxDecoration(
-                color: isCompleted
-                    ? AppColors.primary
-                    : AppColors.borderLight.withValues(alpha: 0.8),
-                borderRadius: BorderRadius.circular(2),
-              ),
-            ),
-          );
-        }
-
-        final stepIndex = index ~/ 2;
-        final isActive = currentStep == stepIndex;
-        final isCompleted = currentStep > stepIndex;
-
-        return Column(
-          children: [
-            Container(
-              width: 34,
-              height: 34,
-              decoration: BoxDecoration(
-                color: isCompleted
-                    ? AppColors.primary
-                    : (isActive ? AppColors.navy : AppColors.background),
-                shape: BoxShape.circle,
-                border: Border.all(
-                  color: isCompleted || isActive
-                      ? Colors.transparent
-                      : AppColors.borderLight,
-                  width: 1.5,
-                ),
-              ),
-              child: Center(
-                child: isCompleted
-                    ? const Icon(Icons.check, size: 18, color: Colors.white)
-                    : Text(
-                        '${stepIndex + 1}',
-                        style: TextStyle(
-                          color: isActive ? Colors.white : AppColors.textMuted,
-                          fontWeight: FontWeight.bold,
-                          fontSize: 14,
-                        ),
-                      ),
-              ),
-            ),
-            const SizedBox(height: 4),
-            Text(
-              etapas[stepIndex],
-              style: TextStyle(
-                fontSize: 11,
-                fontWeight: isActive ? FontWeight.bold : FontWeight.w500,
-                color: isActive ? AppColors.navy : AppColors.textMuted,
-              ),
-            ),
-          ],
-        );
-      }),
-    );
-  }
+  Widget _buildStepperHeader(int currentStep) =>
+      CitizenRegistrationProgress(step: currentStep);
 
   Widget _buildStepTitle(int currentStep) {
     String titulo;
@@ -319,21 +348,23 @@ class _RegistrationStepperViewState extends State<_RegistrationStepperView> {
 
     switch (currentStep) {
       case 0:
-        titulo = '1. Dados Pessoais';
-        subtitulo = 'Informe seus dados básicos para criar seu perfil no aplicativo.';
+        titulo = 'Vamos começar por você';
+        subtitulo =
+            'Informe seus dados básicos para criar seu perfil no aplicativo.';
         break;
       case 1:
-        titulo = '2. Contatos';
-        subtitulo = 'Seu e-mail e telefone para receber avisos sobre a coleta no seu bairro.';
+        titulo = 'Como podemos identificar sua conta?';
+        subtitulo = 'Informe seu e-mail de acesso e telefone de contato.';
         break;
       case 2:
-        titulo = '3. Seu Endereço';
-        subtitulo = 'Informe onde você mora para saber quando o caminhão passa na sua rua.';
+        titulo = 'Onde fica seu imóvel?';
+        subtitulo =
+            'Seu endereço ajuda a localizar o ponto onde você recebe a coleta.';
         break;
       case 3:
       default:
-        titulo = '4. Segurança da Conta';
-        subtitulo = 'Crie uma senha de acesso para acompanhar o caminhão em tempo real.';
+        titulo = 'Proteja seu acesso';
+        subtitulo = 'Crie uma senha para entrar no Rota Limpa.';
         break;
     }
 
@@ -351,10 +382,7 @@ class _RegistrationStepperViewState extends State<_RegistrationStepperView> {
         const SizedBox(height: 4),
         Text(
           subtitulo,
-          style: const TextStyle(
-            fontSize: 13,
-            color: AppColors.textMuted,
-          ),
+          style: const TextStyle(fontSize: 13, color: AppColors.textMuted),
         ),
       ],
     );
@@ -406,7 +434,7 @@ class _RegistrationStepperViewState extends State<_RegistrationStepperView> {
             const SizedBox(height: 16),
             _buildTextField(
               controller: _telefoneController,
-              label: 'TELEFONE / WHATSAPP',
+              label: 'TELEFONE COM DDD',
               hint: '(00) 00000-0000',
               icon: Icons.phone_outlined,
               enabled: !isProcessando,
@@ -536,7 +564,9 @@ class _RegistrationStepperViewState extends State<_RegistrationStepperView> {
               obscureText: _ocultarSenha,
               suffixIcon: IconButton(
                 icon: Icon(
-                  _ocultarSenha ? Icons.visibility_outlined : Icons.visibility_off_outlined,
+                  _ocultarSenha
+                      ? Icons.visibility_outlined
+                      : Icons.visibility_off_outlined,
                   color: AppColors.navy,
                 ),
                 onPressed: () => setState(() => _ocultarSenha = !_ocultarSenha),
@@ -553,10 +583,13 @@ class _RegistrationStepperViewState extends State<_RegistrationStepperView> {
               obscureText: _ocultarConfirmacao,
               suffixIcon: IconButton(
                 icon: Icon(
-                  _ocultarConfirmacao ? Icons.visibility_outlined : Icons.visibility_off_outlined,
+                  _ocultarConfirmacao
+                      ? Icons.visibility_outlined
+                      : Icons.visibility_off_outlined,
                   color: AppColors.navy,
                 ),
-                onPressed: () => setState(() => _ocultarConfirmacao = !_ocultarConfirmacao),
+                onPressed: () =>
+                    setState(() => _ocultarConfirmacao = !_ocultarConfirmacao),
               ),
               onChanged: cubit.atualizarConfirmacaoSenha,
             ),
@@ -608,6 +641,42 @@ class _RegistrationStepperViewState extends State<_RegistrationStepperView> {
     Widget? suffixIcon,
     ValueChanged<String>? onChanged,
   }) {
+    final state = context.read<RegistrationCubit>().state;
+    String? error;
+    if (_attemptedStep == state.currentStep) {
+      if (controller == _nomeController &&
+          (state.nomeCompleto.trim().split(RegExp(r'\s+')).length < 2 ||
+              state.nomeCompleto.trim().length < 5)) {
+        error = 'Informe seu nome e sobrenome.';
+      }
+      if (controller == _cpfController && !CpfValidator.isValid(state.cpf)) {
+        error = 'Confira o CPF informado.';
+      }
+      if (controller == _emailController &&
+          !RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$').hasMatch(state.email.trim())) {
+        error = 'Informe um e-mail válido.';
+      }
+      if (controller == _telefoneController &&
+          ![
+            10,
+            11,
+          ].contains(state.telefone.replaceAll(RegExp(r'\D'), '').length)) {
+        error = 'Informe telefone com DDD.';
+      }
+      if (controller == _senhaController && state.senha.length < 6) {
+        error = 'Use pelo menos 6 caracteres.';
+      }
+      if (controller == _confirmacaoSenhaController &&
+          (state.confirmacaoSenha.isEmpty ||
+              state.senha != state.confirmacaoSenha)) {
+        error = 'As senhas precisam ser iguais.';
+      }
+      if (state.currentStep == 2 &&
+          controller != _complementoController &&
+          controller.text.trim().isEmpty) {
+        error = 'Preencha este campo.';
+      }
+    }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -629,11 +698,9 @@ class _RegistrationStepperViewState extends State<_RegistrationStepperView> {
           textCapitalization: textCapitalization,
           inputFormatters: inputFormatters,
           onChanged: onChanged,
-          style: const TextStyle(
-            color: AppColors.textDark,
-            fontSize: 14.5,
-          ),
+          style: const TextStyle(color: AppColors.textDark, fontSize: 14.5),
           decoration: InputDecoration(
+            errorText: error,
             hintText: hint,
             hintStyle: const TextStyle(
               color: AppColors.borderMedium,
@@ -687,7 +754,10 @@ class _RegistrationStepperViewState extends State<_RegistrationStepperView> {
     );
   }
 
-  Widget _buildNavigationButtons(BuildContext context, RegistrationState state) {
+  Widget _buildNavigationButtons(
+    BuildContext context,
+    RegistrationState state,
+  ) {
     final cubit = context.read<RegistrationCubit>();
     final isProcessando = state.status == RegistrationStatus.loading;
     final isUltimaEtapa = state.currentStep == 3;
@@ -729,10 +799,15 @@ class _RegistrationStepperViewState extends State<_RegistrationStepperView> {
           child: SizedBox(
             height: 50,
             child: ElevatedButton(
-              onPressed: isProcessando ? null : cubit.avancarEtapa,
+              onPressed: isProcessando
+                  ? null
+                  : () {
+                      setState(() => _attemptedStep = state.currentStep);
+                      cubit.avancarEtapa();
+                    },
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.primary,
-                foregroundColor: Colors.white,
+                foregroundColor: AppColors.navy,
                 elevation: isProcessando ? 0 : 2,
                 shadowColor: AppColors.primary.withValues(alpha: 0.3),
                 shape: RoundedRectangleBorder(
@@ -749,7 +824,7 @@ class _RegistrationStepperViewState extends State<_RegistrationStepperView> {
                       ),
                     )
                   : Text(
-                      isUltimaEtapa ? 'FINALIZAR CADASTRO' : 'CONTINUAR',
+                      isUltimaEtapa ? 'CRIAR MINHA CONTA' : 'CONTINUAR',
                       style: const TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.bold,

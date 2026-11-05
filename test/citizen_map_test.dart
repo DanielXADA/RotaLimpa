@@ -190,8 +190,19 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    await tester.ensureVisible(find.text('Ver mapa de Belém'));
-    await tester.tap(find.text('Ver mapa de Belém'));
+    await tester.tap(
+      find.descendant(
+        of: find.byType(NavigationBar),
+        matching: find.text('Perfil'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.text('Mapa da região'),
+      200,
+      scrollable: find.byType(Scrollable).last,
+    );
+    await tester.tap(find.text('Mapa da região'));
     await tester.pumpAndSettle();
     expect(find.byType(CitizenMapScreen), findsOneWidget);
     expect(find.text('Mapa de Belém'), findsOneWidget);

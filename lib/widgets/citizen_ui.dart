@@ -2,6 +2,11 @@ import 'package:flutter/material.dart';
 import '../utils/app_colors.dart';
 
 class CitizenActionStyles {
+  static ButtonStyle forContext(BuildContext context) =>
+      OutlinedButton.styleFrom(
+        foregroundColor: Theme.of(context).colorScheme.onSurface,
+        side: BorderSide(color: Theme.of(context).colorScheme.outline),
+      );
   static ButtonStyle get secondary => OutlinedButton.styleFrom(
     foregroundColor: AppColors.navy,
     side: const BorderSide(color: AppColors.blueDark),
@@ -38,10 +43,10 @@ class CitizenSectionHeading extends StatelessWidget {
           children: [
             Text(
               title,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 19,
                 fontWeight: FontWeight.w800,
-                color: AppColors.navy,
+                color: Theme.of(context).colorScheme.onSurface,
               ),
             ),
             if (subtitle != null) ...[
@@ -75,7 +80,7 @@ class CitizenActionTile extends StatelessWidget {
   final VoidCallback onTap;
   @override
   Widget build(BuildContext context) => Material(
-    color: AppColors.surface,
+    color: Theme.of(context).colorScheme.surface,
     shape: RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(20),
       side: const BorderSide(color: AppColors.borderLight),
@@ -95,10 +100,10 @@ class CitizenActionTile extends StatelessWidget {
                 children: [
                   Text(
                     title,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 15,
                       fontWeight: FontWeight.w800,
-                      color: AppColors.navy,
+                      color: Theme.of(context).colorScheme.onSurface,
                     ),
                   ),
                   const SizedBox(height: 4),

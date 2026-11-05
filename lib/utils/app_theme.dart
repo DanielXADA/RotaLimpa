@@ -7,6 +7,7 @@ class AppTheme {
   static ThemeData build({
     Brightness brightness = Brightness.light,
     bool administrative = false,
+    bool citizen = false,
   }) {
     final dark = brightness == Brightness.dark;
     final scheme =
@@ -22,14 +23,18 @@ class AppTheme {
           error: dark ? const Color(0xFFFFB4AB) : AppColors.error,
         );
     final shape = RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(radius),
+      borderRadius: BorderRadius.circular(administrative ? 12 : radius),
     );
     final base = ThemeData(useMaterial3: true, colorScheme: scheme);
     final button = FilledButton.styleFrom(
       minimumSize: const Size(48, 48),
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-      textStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
+      textStyle: TextStyle(
+        fontSize: 15,
+        fontWeight: FontWeight.w600,
+        fontFamily: administrative || citizen ? 'Roboto' : null,
+      ),
     );
     OutlineInputBorder border(Color color, [double width = 1]) =>
         OutlineInputBorder(
@@ -50,6 +55,7 @@ class AppTheme {
         elevation: 0,
         centerTitle: !administrative,
         titleTextStyle: TextStyle(
+          fontFamily: citizen ? 'Roboto' : null,
           color: administrative ? scheme.onSurface : Colors.white,
           fontSize: 20,
           fontWeight: FontWeight.w600,
@@ -93,6 +99,11 @@ class AppTheme {
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
+          foregroundColor: administrative
+              ? (dark ? AppColors.textLight : AppColors.blueDark)
+              : citizen
+              ? (dark ? AppColors.textLight : AppColors.operationalGreenDark)
+              : null,
           minimumSize: const Size(48, 48),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(12),
@@ -101,7 +112,14 @@ class AppTheme {
         ),
       ),
       textButtonTheme: TextButtonThemeData(
-        style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
+        style: TextButton.styleFrom(
+          minimumSize: const Size(48, 48),
+          foregroundColor: administrative
+              ? (dark ? AppColors.textLight : AppColors.blueDark)
+              : citizen
+              ? (dark ? AppColors.textLight : AppColors.operationalGreenDark)
+              : null,
+        ),
       ),
       iconButtonTheme: IconButtonThemeData(
         style: IconButton.styleFrom(minimumSize: const Size(48, 48)),
@@ -125,6 +143,24 @@ class AppTheme {
         color: scheme.outlineVariant,
         thickness: 1,
       ),
+      dataTableTheme: administrative
+          ? DataTableThemeData(
+              headingRowColor: WidgetStatePropertyAll(
+                dark ? const Color(0xFF1E3A5F) : const Color(0xFFE9F3FA),
+              ),
+              headingTextStyle: TextStyle(
+                color: scheme.onSurface,
+                fontSize: 12,
+                fontWeight: FontWeight.w700,
+              ),
+              dataTextStyle: TextStyle(color: scheme.onSurface, fontSize: 13),
+              horizontalMargin: 16,
+              columnSpacing: 24,
+              dividerThickness: .6,
+              dataRowMinHeight: 64,
+              dataRowMaxHeight: 96,
+            )
+          : base.dataTableTheme,
       chipTheme: base.chipTheme.copyWith(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
         side: BorderSide(color: scheme.outlineVariant),

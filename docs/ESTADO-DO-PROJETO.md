@@ -1,4 +1,4 @@
-# Estado do projeto — 28/10/2026
+# Estado do projeto — 04/11/2026
 
 Esta revisão reúne o estado atual do Rota Limpa, preservando o histórico anterior do repositório. A base foi consolidada em 28/10/2026 a partir do desenvolvimento que ocorreu fora do Git. Após a entrega da Lixeira, o responsável autorizou consolidar as alterações mais recentes diretamente na main.
 
@@ -6,20 +6,20 @@ Esta revisão reúne o estado atual do Rota Limpa, preservando o histórico ante
 
 | Produto | Situação conferida |
 | --- | --- |
-| Rota Limpa, morador | APK 1.2.4, código 8, instalado no MuMu; frontend revisado |
+| Rota Limpa, morador | APK 1.2.14, código 18, com referência Stitch integrada; página de instalação no Hosting e APK no GitHub Releases. Instalação desta revisão no aparelho ainda pendente |
 | GPS RL, motorista | APK 1.2.10, código 14; disponível no GitHub Releases. Instalação desta versão no MuMu pendente |
-| Administração web | Hosting publicado em https://rota-limpa-gps.web.app/, versão 1.2.9/13 e integridade conferidas online; Lixeira disponível |
+| Administração web | Revisão 1.2.13/17 publicada e conferida em https://rota-limpa-gps.web.app/: agenda semanal, grade por turno, navegação rápida e refinamentos de consulta |
 
-A revisão atual declara 1.2.10+14 para o GPS RL. A administração publicada permanece 1.2.9/13, e o APK do morador permanece 1.2.4/8. A entrega 1.2.10 reúne os dois APKs e o acesso à plataforma; arquivos compilados ficam no GitHub Releases, fora do histórico das fontes. Caches, dados locais e credenciais de serviço também ficam fora do commit. Ver [Lixeira administrativa](LIXEIRA-ADMINISTRATIVA-2026-10-28.md).
+A fonte de versão atual declara 1.2.14+18 para o APK do morador. A administração publicada permanece 1.2.13/17 e o GPS RL permanece 1.2.10/14. As fontes das revisões ficam locais, sem novo commit/push. Arquivos compilados, caches, dados locais e credenciais de serviço ficam fora do histórico das fontes. Ver [frontend do morador com Stitch](FRONTEND-MORADOR-STITCH-2026-11-04.md), [frontend administrativo com Stitch](FRONTEND-ADMIN-STITCH-2026-11-03.md), [integração Urban Sanitation Operations](INTEGRACAO-URBAN-SANITATION-2026-11-03.md) e [frontend Rota Limpa Belém](FRONTEND-BELEM-2026-11-03.md).
 
 ## Downloads para revisão
 
-- [Rota Limpa 1.2.4/8 — APK](https://github.com/DanielXADA/RotaLimpa/releases/download/v1.2.10/RotaLimpa-1.2.4-8.apk).
+- [Rota Limpa 1.2.14/18 — baixar e instalar](https://rota-limpa-gps.web.app/baixar/).
 - [GPS RL 1.2.10/14 — APK](https://github.com/DanielXADA/RotaLimpa/releases/download/v1.2.10/GPS-RL-1.2.10-14.apk).
 - [Plataforma administrativa online](https://rota-limpa-gps.web.app/).
 - [Notas da versão e integridade dos arquivos](https://github.com/DanielXADA/RotaLimpa/releases/tag/v1.2.10).
 
-Os APKs são pacotes de desenvolvimento para avaliação em Android 7.0 ou superior. O download exige uma conta com acesso ao repositório privado; a plataforma mantém sua autenticação administrativa.
+Os APKs são pacotes com assinatura de desenvolvimento para avaliação em Android 7.0 ou superior. Os downloads exigem acesso ao repositório privado. A plataforma mantém sua autenticação administrativa. A revisão do morador passou por 466 testes Flutter, análise sem problemas e dois testes de integridade da distribuição. Não houve aparelho Android conectado para instalar esta revisão; a operação física e avisos com app fechado não foram validados nesta entrega.
 
 ## Entregas principais presentes nas fontes
 
@@ -35,8 +35,8 @@ Os APKs são pacotes de desenvolvimento para avaliação em Android 7.0 ou super
 
 ## Evidências e limites
 
-- Última suíte Flutter completa: **427 testes aprovados**, análise estática sem problemas (28/10/2026). Impressão local: quatro testes JavaScript adicionais aprovados na entrega anterior.
-- Última bateria das regras e integração: **143 testes aprovados**, incluindo aparelho/caminhão, credenciais, escalas, execução diária, administração, reservas e Lixeira. A remoção de login por Auth e de dados pelo Firestore foi validada com contas fictícias nos emuladores, mantendo a sessão administrativa.
+- Suíte Flutter completa mais recente: **454 testes aprovados**, análise estática sem problemas, evidências em `build/belem-*` (03/11/2026). A etapa anterior de relatórios validou exportação e impressão com **7 testes JavaScript**; esses componentes não foram modificados nesta etapa.
+- Última bateria das regras e integração: **143 testes aprovados**, incluindo aparelho/caminhão, credenciais, escalas, execução diária, administração, reservas e Lixeira (28/10/2026). A remoção de login por Auth e de dados pelo Firestore foi validada com contas fictícias nos emuladores, mantendo a sessão administrativa. Esta bateria não foi repetida na revisão visual de 03/11; regras e serviços de escrita não foram alterados.
 - Aparelho fixo por caminhão e reserva atômica implementados. Primeiro vínculo físico e instalação da atualização no MuMu pendentes; ver [configuração e limites](APARELHO-FIXO-CAMINHAO-2026-10-28.md).
 - Ciclo diário exercitado no MuMu com Auth/Firestore locais e contas fictícias: reserva anterior ao GPS, concorrência bloqueada, retomada preservada, quatro avisos Android, recibo único e feedback confirmado no servidor isolado.
 - Esse ensaio não comprova a operação com GPS físico e os dois aplicativos de produção. Notificações com o aplicativo fechado não foram entregues como funcionalidade pronta.

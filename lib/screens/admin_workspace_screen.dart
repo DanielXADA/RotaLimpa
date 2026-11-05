@@ -1,3 +1,8 @@
+import '../widgets/admin_design.dart';
+import '../widgets/admin_quick_navigation.dart';
+import 'admin_operational_reports_screen.dart';
+import '../models/admin_operational_report.dart';
+import 'admin_fleet_plans_screen.dart';
 import 'admin_terminal_screen.dart';
 import 'admin_resident_diagnostic_screen.dart';
 import '../utils/app_theme.dart';
@@ -21,10 +26,107 @@ import 'admin_driver_credentials_dialog.dart';
 import '../widgets/admin_shift_settings.dart';
 
 const _green = AppColors.primary, _nav = AppColors.navy;
+
+class _ExpandedFleetMap extends StatefulWidget {
+  const _ExpandedFleetMap({required this.firestore, this.mapBuilder});
+  final FirebaseFirestore firestore;
+  final Widget Function(Set<Marker>)? mapBuilder;
+  @override
+  State<_ExpandedFleetMap> createState() => _ExpandedFleetMapState();
+}
+
+class _ExpandedFleetMapState extends State<_ExpandedFleetMap> {
+  late final Stream<QuerySnapshot<Map<String, dynamic>>> positions;
+  Timer? timer;
+  GoogleMapController? controller;
+  @override
+  void initState() {
+    super.initState();
+    positions = widget.firestore
+        .collection('veiculos_ativos')
+        .snapshots(includeMetadataChanges: true);
+    timer = Timer.periodic(const Duration(seconds: 20), (_) {
+      if (mounted) setState(() {});
+    });
+  }
+
+  @override
+  void dispose() {
+    timer?.cancel();
+    controller?.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(
+    BuildContext context,
+  ) => StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
+    stream: positions,
+    builder: (context, snapshot) {
+      if (snapshot.hasError) {
+        return const Center(
+          child: Text('Não foi possível consultar as posições.'),
+        );
+      }
+      if (!snapshot.hasData) {
+        return const Center(child: CircularProgressIndicator());
+      }
+      final insights = AdminInsights(
+        vehicles: const [],
+        scales: const [],
+        tracking: const [],
+        now: DateTime.now(),
+      );
+      final points = snapshot.data!.docs
+          .map((d) => AdminRecord(d.id, d.data()))
+          .where((r) => insights.position(r) != null)
+          .toList();
+      final markers = points
+          .map(
+            (r) => Marker(
+              markerId: MarkerId(r.id),
+              position: insights.position(r)!,
+              infoWindow: InfoWindow(
+                title: r.text('veiculoId', r.id),
+                snippet: r.text('rotaId'),
+              ),
+            ),
+          )
+          .toSet();
+      return Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.all(12),
+            child: Text(
+              '${points.length} posição(ões) recente(s) • todos os caminhões • ${snapshot.data!.metadata.isFromCache ? 'dados em cache; aguardando servidor' : 'atualização pelo servidor'}',
+            ),
+          ),
+          Expanded(
+            child:
+                widget.mapBuilder?.call(markers) ??
+                GoogleMap(
+                  initialCameraPosition: CameraPosition(
+                    target: points.isEmpty
+                        ? const LatLng(-1.455755, -48.49018)
+                        : insights.position(points.first)!,
+                    zoom: 14,
+                  ),
+                  onMapCreated: (c) => controller = c,
+                  markers: markers,
+                  myLocationButtonEnabled: false,
+                  mapToolbarEnabled: false,
+                ),
+          ),
+        ],
+      );
+    },
+  );
+}
+
 const _titles = [
   'Painel operacional',
   'Escalas de coleta',
-  'Percursos e testes',
+  'Percursos',
   'Caminhões e aparelhos',
   'Motoristas',
   'Programação por ponto',
@@ -33,6 +135,9 @@ const _titles = [
   'Configurações',
   'Terminais e linhas',
   'Lixeira',
+  'Planejamento da frota',
+  'Relatórios operacionais',
+  'Respostas dos moradores',
 ];
 const _icons = [
   Icons.dashboard_outlined,
@@ -46,6 +151,9 @@ const _icons = [
   Icons.settings_outlined,
   Icons.hub_outlined,
   Icons.delete_outline,
+  Icons.account_tree_outlined,
+  Icons.analytics_outlined,
+  Icons.forum_outlined,
 ];
 
 class AdminWorkspaceScreen extends StatefulWidget {
@@ -72,8 +180,14 @@ class _AdminWorkspaceScreenState extends State<AdminWorkspaceScreen> {
   final subscriptions =
       <StreamSubscription<QuerySnapshot<Map<String, dynamic>>>>[];
   final search = TextEditingController();
+  final fleetSearch = TextEditingController();
+  String fleetFilter = 'Todas';
+  bool urgentAlertsOnly = false;
   int page = 0;
-  bool dark = false;
+  bool dark = false, collapsed = false;
+  String? selectedDriver, selectedVehicle, activeTruck;
+  String catalogFilter = 'Todos';
+  GoogleMapController? operationMap;
   DateTime now = DateTime.now();
   Timer? timer;
   Timer? platformTimer;
@@ -167,7 +281,9 @@ class _AdminWorkspaceScreenState extends State<AdminWorkspaceScreen> {
     }
     timer?.cancel();
     platformTimer?.cancel();
+    operationMap?.dispose();
     search.dispose();
+    fleetSearch.dispose();
     super.dispose();
   }
 
@@ -185,10 +301,20 @@ class _AdminWorkspaceScreenState extends State<AdminWorkspaceScreen> {
     setState(() {
       page = value;
       search.clear();
+      catalogFilter = 'Todos';
     });
     if (scaffold.currentState?.isDrawerOpen == true) {
       Navigator.of(context).pop();
     }
+  }
+
+  Future<void> quickNavigate() async {
+    final destination = await showAdminQuickNavigation(
+      context,
+      titles: _titles,
+      icons: _icons,
+    );
+    if (mounted && destination != null) select(destination);
   }
 
   ThemeData get style => AppTheme.build(
@@ -214,6 +340,11 @@ class _AdminWorkspaceScreenState extends State<AdminWorkspaceScreen> {
                       style: const TextStyle(fontSize: 18),
                     ),
                     actions: [
+                      IconButton(
+                        tooltip: 'Buscar telas',
+                        onPressed: quickNavigate,
+                        icon: const Icon(Icons.search),
+                      ),
                       if (platformStatus.installable)
                         IconButton(
                           tooltip: 'Instalar no computador',
@@ -233,7 +364,11 @@ class _AdminWorkspaceScreenState extends State<AdminWorkspaceScreen> {
                   ),
             body: Row(
               children: [
-                if (wide) SizedBox(width: 266, child: sidebar()),
+                if (wide)
+                  SizedBox(
+                    width: collapsed ? 76 : 254,
+                    child: sidebar(compact: collapsed),
+                  ),
                 Expanded(
                   child: Column(
                     children: [
@@ -304,128 +439,165 @@ class _AdminWorkspaceScreenState extends State<AdminWorkspaceScreen> {
       ),
     ),
   );
-  Widget sidebar() {
-    final user = auth.currentUser;
-    final name = user?.displayName?.trim();
+  Widget sidebar({bool compact = false}) {
+    const groups = <String, List<int>>{
+      'Operação': [0, 1, 12],
+      'Planejamento': [9, 2, 11],
+      'Cadastros': [4, 3],
+      'Atendimento': [5, 6, 13],
+      'Administração': [10, 8],
+    };
+    Widget item(int i) => Padding(
+      padding: const EdgeInsets.only(bottom: 4),
+      child: Tooltip(
+        message: compact ? _titles[i] : '',
+        child: ListTile(
+          contentPadding: EdgeInsets.symmetric(horizontal: compact ? 14 : 12),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+          selected: page == i,
+          selectedTileColor: _green,
+          selectedColor: _nav,
+          textColor: const Color(0xFFD5E3F6),
+          iconColor: const Color(0xFF94AFD2),
+          leading: Icon(_icons[i], size: 20),
+          title: compact
+              ? null
+              : Text(_titles[i], style: const TextStyle(fontSize: 13)),
+          trailing:
+              !compact && i == 6 && loaded && insights.attention.isNotEmpty
+              ? Badge(label: Text('${insights.attention.length}'))
+              : null,
+          onTap: () => select(i),
+        ),
+      ),
+    );
     return Material(
       color: _nav,
       child: SafeArea(
         child: Column(
           children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(22, 24, 22, 20),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+              padding: EdgeInsets.fromLTRB(
+                compact ? 12 : 20,
+                24,
+                compact ? 12 : 20,
+                20,
+              ),
+              child: Row(
                 children: [
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(12),
-                    child: Image.asset(
-                      'assets/images/admin_urbana_logo.jpg',
-                      height: 86,
-                      width: 216,
-                      fit: BoxFit.cover,
+                  Container(
+                    width: 44,
+                    height: 44,
+                    decoration: BoxDecoration(
+                      color: _green,
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: const Icon(
+                      Icons.local_shipping_rounded,
+                      color: _nav,
                     ),
                   ),
-                  const SizedBox(height: 10),
-                  const Text(
-                    'Rota Limpa • Belém / PA',
-                    style: TextStyle(color: Color(0xff94a3b8), fontSize: 12),
-                  ),
+                  if (!compact) ...[
+                    const SizedBox(width: 12),
+                    const Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'ROTA LIMPA',
+                            style: TextStyle(
+                              fontSize: 17,
+                              fontWeight: FontWeight.w800,
+                              color: Colors.white,
+                            ),
+                          ),
+                          SizedBox(height: 3),
+                          Text(
+                            'BELÉM • GESTÃO',
+                            style: TextStyle(
+                              color: Color(0xFF94AFD2),
+                              fontSize: 10,
+                              letterSpacing: 1.3,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
                 ],
               ),
-            ),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 18),
-              child: ListTile(
-                contentPadding: EdgeInsets.zero,
-                leading: const CircleAvatar(
-                  backgroundColor: Color(0xff065f46),
-                  child: Icon(Icons.person_outline, color: Color(0xff6ee7b7)),
-                ),
-                title: Text(
-                  name?.isNotEmpty == true ? name! : 'Administração',
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-                subtitle: const Text(
-                  'Gestão operacional',
-                  style: TextStyle(color: Color(0xff6ee7b7), fontSize: 12),
-                ),
-              ),
-            ),
-            const Padding(
-              padding: EdgeInsets.symmetric(horizontal: 18),
-              child: Divider(color: Color(0xff2b4052)),
             ),
             Expanded(
               child: ListView(
-                padding: const EdgeInsets.symmetric(horizontal: 12),
+                padding: const EdgeInsets.symmetric(horizontal: 10),
                 children: [
-                  for (final i in const [0, 9, 1, 2, 3, 4, 5, 6, 10, 7, 8])
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 4),
-                      child: ListTile(
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(10),
+                  for (final group in groups.entries) ...[
+                    if (!compact)
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(12, 16, 12, 8),
+                        child: Text(
+                          group.key.toUpperCase(),
+                          style: const TextStyle(
+                            color: Color(0xFF94AFD2),
+                            fontSize: 10,
+                            letterSpacing: 1.2,
+                            fontWeight: FontWeight.w700,
+                          ),
                         ),
-                        selected: page == i,
-                        selectedTileColor: const Color(0xff064e3b),
-                        selectedColor: const Color(0xff6ee7b7),
-                        textColor: const Color(0xffcbd5e1),
-                        iconColor: const Color(0xff94a3b8),
-                        leading: Icon(_icons[i], size: 21),
-                        title: Text(
-                          _titles[i],
-                          style: const TextStyle(fontSize: 13),
-                        ),
-                        trailing:
-                            i == 6 && loaded && insights.attention.isNotEmpty
-                            ? Badge(label: Text('${insights.attention.length}'))
-                            : null,
-                        onTap: () => select(i),
-                      ),
-                    ),
+                      )
+                    else
+                      const SizedBox(height: 12),
+                    for (final i in group.value) item(i),
+                  ],
                 ],
               ),
             ),
-            ListTile(
-              leading: Icon(
-                platformStatus.installed
-                    ? Icons.desktop_windows_outlined
-                    : Icons.install_desktop_outlined,
-                color: const Color(0xff94a3b8),
-              ),
-              title: Text(
-                platformStatus.installed
-                    ? 'Aplicativo instalado'
-                    : 'Instalar no computador',
-                style: const TextStyle(color: Color(0xffcbd5e1)),
-              ),
-              enabled: platformStatus.installable,
-              onTap: platformStatus.installable ? installPlatform : null,
+            const Divider(color: Color(0xFF27446B), height: 1),
+            Padding(
+              padding: const EdgeInsets.all(8),
+              child: compact
+                  ? IconButton(
+                      tooltip: 'Meu perfil',
+                      onPressed: () => select(7),
+                      icon: const Icon(
+                        Icons.person_outline,
+                        color: Colors.white,
+                      ),
+                    )
+                  : ListTile(
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                      ),
+                      leading: const CircleAvatar(
+                        radius: 17,
+                        backgroundColor: Color(0xFF1E3A5F),
+                        child: Icon(
+                          Icons.person_outline,
+                          color: Colors.white,
+                          size: 19,
+                        ),
+                      ),
+                      title: Text(
+                        auth.currentUser?.displayName?.trim().isNotEmpty == true
+                            ? auth.currentUser!.displayName!
+                            : 'Administração',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 13,
+                        ),
+                      ),
+                      subtitle: const Text(
+                        'Meu perfil e acesso',
+                        style: TextStyle(
+                          color: Color(0xFF94AFD2),
+                          fontSize: 11,
+                        ),
+                      ),
+                      onTap: () => select(7),
+                    ),
             ),
-            ListTile(
-              leading: Icon(
-                dark ? Icons.light_mode_outlined : Icons.dark_mode_outlined,
-                color: const Color(0xff94a3b8),
-              ),
-              title: const Text(
-                'Alternar tema',
-                style: TextStyle(color: Color(0xffcbd5e1)),
-              ),
-              onTap: () => setState(() => dark = !dark),
-            ),
-            ListTile(
-              leading: const Icon(Icons.logout, color: Color(0xfffca5a5)),
-              title: const Text(
-                'Sair da conta',
-                style: TextStyle(color: Color(0xfffca5a5)),
-              ),
-              onTap: () => auth.signOut(),
-            ),
-            const SizedBox(height: 10),
           ],
         ),
       ),
@@ -433,8 +605,8 @@ class _AdminWorkspaceScreenState extends State<AdminWorkspaceScreen> {
   }
 
   Widget header(BuildContext context) => Container(
-    height: 76,
-    padding: const EdgeInsets.symmetric(horizontal: 28),
+    constraints: const BoxConstraints(minHeight: 76),
+    padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
     decoration: BoxDecoration(
       color: Theme.of(context).colorScheme.surface,
       border: Border(
@@ -443,13 +615,39 @@ class _AdminWorkspaceScreenState extends State<AdminWorkspaceScreen> {
     ),
     child: Row(
       children: [
-        Icon(_icons[page], color: _green),
+        IconButton(
+          tooltip: collapsed ? 'Expandir navegação' : 'Recolher navegação',
+          onPressed: () => setState(() => collapsed = !collapsed),
+          icon: Icon(collapsed ? Icons.menu_open : Icons.menu),
+        ),
         const SizedBox(width: 12),
         Expanded(
-          child: Text(
-            _titles[page],
-            style: const TextStyle(fontWeight: FontWeight.w600),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'GESTÃO DA COLETA • BELÉM / PA',
+                style: TextStyle(
+                  fontSize: 10,
+                  letterSpacing: 1,
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                ),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                _titles[page],
+                style: const TextStyle(
+                  fontWeight: FontWeight.w600,
+                  fontSize: 16,
+                ),
+              ),
+            ],
           ),
+        ),
+        IconButton(
+          tooltip: 'Buscar telas',
+          onPressed: quickNavigate,
+          icon: const Icon(Icons.search),
         ),
         _connectionChip(context),
         if (platformStatus.installable) ...[
@@ -460,13 +658,18 @@ class _AdminWorkspaceScreenState extends State<AdminWorkspaceScreen> {
             label: const Text('Instalar'),
           ),
         ],
-        const SizedBox(width: 18),
-        const Icon(Icons.lock_outline, size: 16, color: _green),
-        const SizedBox(width: 6),
-        const Text('Acesso administrativo', style: TextStyle(fontSize: 12)),
-        const SizedBox(width: 20),
+        const SizedBox(width: 12),
+        IconButton(
+          tooltip: 'Central de alertas',
+          onPressed: () => select(6),
+          icon: Badge(
+            isLabelVisible: loaded && insights.attention.isNotEmpty,
+            child: const Icon(Icons.notifications_none),
+          ),
+        ),
+        const SizedBox(width: 12),
         Text(
-          '${now.day.toString().padLeft(2, '0')}/${now.month.toString().padLeft(2, '0')}/${now.year}',
+          '${reportDate(now)} • Belém',
           style: const TextStyle(fontSize: 12),
         ),
       ],
@@ -487,11 +690,22 @@ class _AdminWorkspaceScreenState extends State<AdminWorkspaceScreen> {
     ),
   );
   Widget body(BuildContext context) => switch (page) {
+    12 => AdminOperationalReportsScreen(
+      key: const ValueKey('reports'),
+      kind: AdminReportKind.executions,
+      firestore: db,
+    ),
+    13 => AdminOperationalReportsScreen(
+      key: const ValueKey('feedback'),
+      kind: AdminReportKind.feedback,
+      firestore: db,
+    ),
+    11 => const AdminFleetPlansScreen(embedded: true),
     9 => const AdminTerminalScreen(),
     10 => const AdminManagementScreen(embedded: true),
     0 => overview(context),
-    1 => const AdminOperationScreen(),
-    2 => const AdminCourseScreen(),
+    1 => AdminOperationScreen(firestore: db),
+    2 => AdminCourseScreen(firestore: db),
     3 => catalog(context, false),
     4 => catalog(context, true),
     5 => const AdminPointProgramScreen(),
@@ -499,53 +713,18 @@ class _AdminWorkspaceScreenState extends State<AdminWorkspaceScreen> {
     7 => profile(context),
     _ => settings(context),
   };
-  Widget heading(String title, String subtitle, {Widget? action}) => Padding(
-    padding: const EdgeInsets.only(bottom: 22),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          title,
-          style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w700),
-        ),
-        const SizedBox(height: 5),
-        Text(subtitle),
-        if (action != null)
-          Padding(padding: const EdgeInsets.only(top: 14), child: action),
-      ],
-    ),
-  );
+  Widget heading(String title, String subtitle, {Widget? action}) =>
+      AdminPageHeader(
+        title: title,
+        subtitle: subtitle,
+        actions: action == null ? const [] : [action],
+      );
   Widget panel(
     BuildContext context,
     String title,
     Widget child, {
     Widget? action,
-  }) => Card(
-    child: Padding(
-      padding: const EdgeInsets.all(20),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  title,
-                  style: const TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-              ),
-              ?action,
-            ],
-          ),
-          const SizedBox(height: 18),
-          child,
-        ],
-      ),
-    ),
-  );
+  }) => AdminSurface(title: title, action: action, child: child);
   Widget metric(
     BuildContext context,
     String title,
@@ -553,34 +732,12 @@ class _AdminWorkspaceScreenState extends State<AdminWorkspaceScreen> {
     IconData icon,
     Color color,
     String detail,
-  ) => SizedBox(
-    width: 232,
-    child: Card(
-      child: Padding(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Icon(icon, color: color),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Text(title, style: const TextStyle(fontSize: 13)),
-                ),
-              ],
-            ),
-            const SizedBox(height: 18),
-            Text(
-              value,
-              style: const TextStyle(fontSize: 32, fontWeight: FontWeight.w700),
-            ),
-            const SizedBox(height: 8),
-            Text(detail, style: const TextStyle(fontSize: 12)),
-          ],
-        ),
-      ),
-    ),
+  ) => AdminMetric(
+    label: title,
+    value: value,
+    detail: detail,
+    icon: icon,
+    color: color,
   );
   String count(String source, bool Function(AdminRecord) where) =>
       failures.contains(source)
@@ -590,9 +747,14 @@ class _AdminWorkspaceScreenState extends State<AdminWorkspaceScreen> {
       : '${data(source).where(where).length}';
   Widget overview(BuildContext context) {
     final state = insights;
-    final trucks = data(
-      'veiculos_ativos',
-    ).where((t) => state.position(t) != null).toList();
+    final observed = operationalFleet(
+      tracking: data('veiculos_ativos'),
+      vehicles: data('veiculos'),
+      insights: state,
+      query: fleetSearch.text,
+      filter: fleetFilter,
+    );
+    final trucks = observed.where((t) => state.position(t) != null).toList();
     return ListView(
       children: [
         heading(
@@ -604,9 +766,7 @@ class _AdminWorkspaceScreenState extends State<AdminWorkspaceScreen> {
             label: const Text('Desenhar percurso'),
           ),
         ),
-        Wrap(
-          spacing: 16,
-          runSpacing: 16,
+        AdminMetricGrid(
           children: [
             metric(
               context,
@@ -648,6 +808,49 @@ class _AdminWorkspaceScreenState extends State<AdminWorkspaceScreen> {
           ],
         ),
         const SizedBox(height: 24),
+        AdminSurface(
+          title: 'Localizar na operação',
+          child: Column(
+            children: [
+              TextField(
+                controller: fleetSearch,
+                onChanged: (_) => setState(() {}),
+                decoration: InputDecoration(
+                  prefixIcon: const Icon(Icons.search),
+                  labelText: 'Buscar caminhão, placa ou percurso',
+                  suffixIcon: IconButton(
+                    tooltip: 'Limpar busca',
+                    icon: const Icon(Icons.clear),
+                    onPressed: () => setState(fleetSearch.clear),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 12),
+              Align(
+                alignment: Alignment.centerLeft,
+                child: Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    for (final filter in [
+                      'Todas',
+                      'Posição recente',
+                      'Sem posição recente',
+                      'Desvios',
+                      'Pausadas',
+                    ])
+                      ChoiceChip(
+                        label: Text(filter),
+                        selected: fleetFilter == filter,
+                        onSelected: (_) => setState(() => fleetFilter = filter),
+                      ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 16),
         LayoutBuilder(
           builder: (context, size) {
             final map = panel(
@@ -657,7 +860,7 @@ class _AdminWorkspaceScreenState extends State<AdminWorkspaceScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   SizedBox(
-                    height: 360,
+                    height: 480,
                     child: ClipRRect(
                       borderRadius: BorderRadius.circular(12),
                       child: widget.mapBuilder != null
@@ -676,11 +879,15 @@ class _AdminWorkspaceScreenState extends State<AdminWorkspaceScreen> {
                                 target: LatLng(-1.455755, -48.49018),
                                 zoom: 12,
                               ),
+                              onMapCreated: (controller) =>
+                                  operationMap = controller,
                               markers: trucks
                                   .map(
                                     (t) => Marker(
                                       markerId: MarkerId(t.id),
                                       position: state.position(t)!,
+                                      onTap: () =>
+                                          setState(() => activeTruck = t.id),
                                       infoWindow: InfoWindow(
                                         title: t.text('veiculoId', t.id),
                                         snippet: t.text('status'),
@@ -701,6 +908,25 @@ class _AdminWorkspaceScreenState extends State<AdminWorkspaceScreen> {
                     ),
                   ),
                   const SizedBox(height: 14),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      OutlinedButton.icon(
+                        onPressed: trucks.isEmpty
+                            ? null
+                            : () => fitFleet(trucks),
+                        icon: const Icon(Icons.fit_screen),
+                        label: const Text('Enquadrar caminhões'),
+                      ),
+                      OutlinedButton.icon(
+                        onPressed: expandFleetMap,
+                        icon: const Icon(Icons.fullscreen),
+                        label: const Text('Ampliar mapa'),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 10),
                   Text(
                     failures.contains('veiculos_ativos')
                         ? 'Não foi possível consultar as posições.'
@@ -714,36 +940,32 @@ class _AdminWorkspaceScreenState extends State<AdminWorkspaceScreen> {
             );
             final fleet = panel(
               context,
-              'Frota cadastrada',
+              'Execuções monitoradas • ${observed.length}',
               Column(
                 children: [
-                  if (!records.containsKey('veiculos'))
+                  if (!records.containsKey('veiculos_ativos'))
                     const LinearProgressIndicator(),
-                  if (records.containsKey('veiculos') &&
-                      data('veiculos').isEmpty)
-                    const Text('Nenhum veículo cadastrado.'),
-                  for (final v in data('veiculos').take(8))
-                    ListTile(
-                      contentPadding: EdgeInsets.zero,
-                      leading: CircleAvatar(
-                        backgroundColor: _green.withValues(alpha: .12),
-                        child: const Icon(
-                          Icons.local_shipping_outlined,
-                          color: _green,
-                        ),
-                      ),
-                      title: Text(v.text('nome', v.id)),
-                      subtitle: Text(
-                        v.data['ativo'] == true
-                            ? 'Cadastro ativo'
-                            : 'Cadastro inativo',
-                      ),
-                      onTap: () => select(3),
+                  if (observed.isEmpty)
+                    const AdminEmptyState(
+                      title: 'Nenhuma execução disponível',
+                      detail:
+                          'Confira os filtros. Os caminhões aparecem quando o aplicativo transmite a operação.',
+                      icon: Icons.local_shipping_outlined,
                     ),
-                  const SizedBox(height: 12),
-                  OutlinedButton(
-                    onPressed: () => select(3),
-                    child: const Text('Ver todos os veículos'),
+                  SizedBox(
+                    height: observed.isEmpty ? 0 : 420,
+                    child: ListView.builder(
+                      itemCount: observed.length,
+                      itemBuilder: (context, index) => Padding(
+                        padding: const EdgeInsets.only(bottom: 10),
+                        child: _truckSummary(context, observed[index]),
+                      ),
+                    ),
+                  ),
+                  OutlinedButton.icon(
+                    onPressed: () => select(1),
+                    icon: const Icon(Icons.calendar_month_outlined),
+                    label: const Text('Ver escalas de coleta'),
                   ),
                 ],
               ),
@@ -761,6 +983,29 @@ class _AdminWorkspaceScreenState extends State<AdminWorkspaceScreen> {
           },
         ),
         const SizedBox(height: 24),
+        if (loaded && state.attention.isNotEmpty) ...[
+          panel(
+            context,
+            'Ações e pendências da operação',
+            Column(
+              children: [
+                for (final item in state.attention.take(3))
+                  ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    leading: Icon(
+                      item.urgent ? Icons.error_outline : Icons.info_outline,
+                      color: item.urgent ? AppColors.error : AppColors.blueDark,
+                    ),
+                    title: Text(item.title),
+                    subtitle: Text(item.detail),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () => select(item.page),
+                  ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 24),
+        ],
         panel(
           context,
           'Organize a próxima coleta',
@@ -790,211 +1035,616 @@ class _AdminWorkspaceScreenState extends State<AdminWorkspaceScreen> {
     );
   }
 
+  Widget _truckSummary(BuildContext context, AdminRecord truck) {
+    final fresh = insights.fresh(truck);
+    final located = insights.position(truck) != null;
+    final status = truck.text('status', 'Em acompanhamento');
+    final vehicles = data(
+      'veiculos',
+    ).where((v) => v.id == truck.data['veiculoId']);
+    final name = vehicles.isEmpty
+        ? truck.text('veiculoId', truck.id)
+        : vehicles.first.text('nome', truck.id);
+    final color = !located || status == 'desvio'
+        ? AppColors.error
+        : AppColors.operationalGreenDark;
+    return InkWell(
+      borderRadius: BorderRadius.circular(10),
+      onTap: () {
+        setState(() => activeTruck = truck.id);
+        final point = insights.position(truck);
+        if (point != null) {
+          operationMap?.animateCamera(CameraUpdate.newLatLngZoom(point, 16));
+        }
+      },
+      child: Container(
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(
+          color: activeTruck == truck.id
+              ? _green.withValues(alpha: .09)
+              : Theme.of(context).colorScheme.surface,
+          border: Border.all(color: color.withValues(alpha: .3)),
+          borderRadius: BorderRadius.circular(10),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Icon(Icons.local_shipping_outlined, size: 20, color: color),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    name,
+                    style: const TextStyle(fontWeight: FontWeight.w700),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 10),
+            AdminStatusBadge(
+              !fresh
+                  ? 'Sem atualização recente'
+                  : !located
+                  ? 'Posição indisponível'
+                  : status == 'pausado'
+                  ? 'Pausada'
+                  : status == 'desvio'
+                  ? 'Desvio informado'
+                  : 'Posição recente',
+              color: color,
+            ),
+            const SizedBox(height: 8),
+            Text(
+              'Percurso: ${truck.text('rotaId')}',
+              style: const TextStyle(fontSize: 12),
+            ),
+            Text(
+              'Última posição: ${truck.text('ultimaAtualizacao')}',
+              style: const TextStyle(fontSize: 12),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  void fitFleet(List<AdminRecord> trucks) {
+    final points = trucks.map(insights.position).whereType<LatLng>().toList();
+    if (points.isEmpty) return;
+    if (points.length == 1) {
+      operationMap?.animateCamera(CameraUpdate.newLatLngZoom(points.first, 16));
+      return;
+    }
+    final lat = points.map((p) => p.latitude).toList()..sort();
+    final lng = points.map((p) => p.longitude).toList()..sort();
+    operationMap?.animateCamera(
+      CameraUpdate.newLatLngBounds(
+        LatLngBounds(
+          southwest: LatLng(lat.first - .001, lng.first - .001),
+          northeast: LatLng(lat.last + .001, lng.last + .001),
+        ),
+        48,
+      ),
+    );
+  }
+
+  Future<void> expandFleetMap() => showDialog<void>(
+    context: context,
+    builder: (_) => Dialog.fullscreen(
+      child: Scaffold(
+        appBar: AppBar(
+          title: const Text('Mapa operacional ampliado'),
+          leading: CloseButton(onPressed: () => Navigator.of(context).pop()),
+        ),
+        body: _ExpandedFleetMap(firestore: db, mapBuilder: widget.mapBuilder),
+      ),
+    ),
+  );
+
   Widget catalog(BuildContext context, bool drivers) {
     final source = drivers ? 'usuarios' : 'veiculos';
     final all =
         data(
             source,
           ).where((r) => !drivers || r.data['tipo'] == 'motorista').toList()
-          ..removeWhere((r) => r.data['arquivado'] == true)
           ..sort(
             (a, b) => a.text('nome', a.id).compareTo(b.text('nome', b.id)),
           );
-    final query = search.text.trim().toLowerCase();
+    final query = adminSearchText(search.text);
+    List<AdminRecord> assignments(AdminRecord r) => insights.activeScales
+        .where((s) => s.data[drivers ? 'motoristaUid' : 'veiculoId'] == r.id)
+        .toList();
     final filtered = all
         .where(
-          (r) => [
-            r.text('nome', r.id),
-            r.text('email', ''),
-            r.text('placa', ''),
-            r.text('modelo', ''),
-          ].join(' ').toLowerCase().contains(query),
+          (r) => adminSearchText(
+            [
+              r.text('nome', r.id),
+              r.text('loginId', ''),
+              r.text('emailContato', ''),
+              r.text('email', ''),
+              r.text('placa', ''),
+              r.text('modelo', ''),
+              r.text('terminalId', ''),
+            ].join(' '),
+          ).contains(query),
+        )
+        .where(
+          (r) =>
+              catalogFilter == 'Todos' ||
+              (catalogFilter == 'Com escala'
+                  ? assignments(r).isNotEmpty
+                  : drivers
+                  ? r.data['credencialEmAtualizacao'] == true
+                  : r.data['ativo'] != true),
         )
         .toList();
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        heading(
-          drivers ? 'Motoristas e operadores' : 'Caminhões e aparelhos',
-          drivers
-              ? 'Contas cadastradas e suas atribuições de coleta'
-              : 'Frota integrada às escalas e ao aplicativo do caminhão',
-          action: drivers
-              ? FilledButton.icon(
-                  onPressed: () => showDialog<void>(
+    final selectedId = drivers ? selectedDriver : selectedVehicle;
+    final matches = filtered.where((r) => r.id == selectedId);
+    final selected = matches.isNotEmpty ? matches.first : filtered.firstOrNull;
+    final body = failures.contains(source)
+        ? const AdminEmptyState(
+            title: 'Não foi possível consultar o cadastro.',
+            detail: 'Confira a conexão e a sessão administrativa.',
+            icon: Icons.cloud_off_outlined,
+          )
+        : !records.containsKey(source)
+        ? const Center(child: CircularProgressIndicator())
+        : filtered.isEmpty
+        ? const AdminEmptyState(
+            title: 'Nenhum registro encontrado.',
+            detail: 'Ajuste a busca ou cadastre um novo registro.',
+          )
+        : LayoutBuilder(
+            builder: (context, size) {
+              final wide = size.maxWidth >= 1000;
+              void choose(AdminRecord record) {
+                setState(() {
+                  if (drivers) {
+                    selectedDriver = record.id;
+                  } else {
+                    selectedVehicle = record.id;
+                  }
+                });
+                if (!wide) {
+                  showModalBottomSheet<void>(
                     context: context,
-                    builder: (_) => const AdminDriverForm(),
-                  ),
-                  icon: const Icon(Icons.person_add_outlined),
-                  label: const Text('Cadastrar motorista'),
-                )
-              : FilledButton.icon(
-                  onPressed: () => Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (_) => const TruckDevicesScreen(),
+                    isScrollControlled: true,
+                    showDragHandle: true,
+                    builder: (_) => SafeArea(
+                      child: SizedBox(
+                        height: MediaQuery.sizeOf(context).height * .8,
+                        child: SingleChildScrollView(
+                          padding: const EdgeInsets.all(20),
+                          child: _catalogDetail(
+                            context,
+                            record,
+                            drivers,
+                            assignments(record),
+                          ),
+                        ),
+                      ),
                     ),
-                  ),
-                  icon: const Icon(Icons.link),
-                  label: const Text('Gerenciar aparelhos'),
-                ),
-        ),
-        TextField(
-          controller: search,
-          onChanged: (_) => setState(() {}),
-          decoration: InputDecoration(
-            prefixIcon: const Icon(Icons.search),
-            hintText: drivers
-                ? 'Buscar nome ou e-mail'
-                : 'Buscar nome, placa ou modelo',
-            suffixIcon: query.isEmpty
-                ? null
-                : IconButton(
-                    tooltip: 'Limpar busca',
-                    onPressed: () => setState(search.clear),
-                    icon: const Icon(Icons.close),
-                  ),
-          ),
-        ),
-        const SizedBox(height: 16),
-        Text(
-          '${filtered.length} de ${all.length} ${drivers ? 'motoristas' : 'veículos'}',
-        ),
-        const SizedBox(height: 14),
-        Expanded(
-          child: failures.contains(source)
-              ? const Center(
-                  child: Text('Não foi possível consultar o cadastro.'),
-                )
-              : !records.containsKey(source)
-              ? const Center(child: CircularProgressIndicator())
-              : filtered.isEmpty
-              ? const Center(child: Text('Nenhum registro encontrado.'))
-              : ListView.separated(
+                  );
+                }
+              }
+
+              if (size.maxWidth < 650) {
+                return ListView.separated(
                   itemCount: filtered.length,
-                  separatorBuilder: (_, index) => const SizedBox(height: 12),
+                  separatorBuilder: (_, index) => const SizedBox(height: 10),
                   itemBuilder: (context, index) {
                     final r = filtered[index];
-                    final assignments = insights.activeScales
-                        .where(
-                          (s) =>
-                              s.data[drivers ? 'motoristaUid' : 'veiculoId'] ==
-                              r.id,
-                        )
-                        .toList();
                     return Card(
-                      child: Padding(
-                        padding: const EdgeInsets.all(18),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            ListTile(
-                              contentPadding: EdgeInsets.zero,
-                              leading: CircleAvatar(
-                                backgroundColor: _green.withValues(alpha: .12),
-                                child: Icon(
-                                  drivers
-                                      ? Icons.person_outline
-                                      : Icons.local_shipping_outlined,
-                                  color: _green,
-                                ),
-                              ),
-                              title: Text(
-                                r.text('nome', r.text('motorista', r.id)),
-                                style: const TextStyle(
-                                  fontWeight: FontWeight.w700,
-                                ),
-                              ),
-                              subtitle: Text(
-                                drivers
-                                    ? '${r.text('loginId', 'ID não configurado')} • ${r.text('emailContato', r.text('email'))}'
-                                    : '${r.text('placa', 'Placa não informada')} • ${r.text('modelo', 'Modelo não informado')}',
-                              ),
-                            ),
-                            const Divider(),
-                            Text(
-                              drivers
-                                  ? 'Perfil: motorista'
-                                  : 'Cadastro: ${r.data['ativo'] == true ? 'Ativo' : 'Inativo'}',
-                            ),
-                            const SizedBox(height: 8),
-                            if (drivers &&
-                                r.data['credencialEmAtualizacao'] == true)
-                              const Padding(
-                                padding: EdgeInsets.only(bottom: 8),
-                                child: Text(
-                                  'Renovação de acesso pendente. Abra Credenciais e QR Code para continuar.',
-                                  style: TextStyle(
-                                    fontWeight: FontWeight.w700,
-                                    color: Color(0xFF915000),
-                                  ),
-                                ),
-                              ),
-                            Text(
-                              failures.contains('escalas')
-                                  ? 'Não foi possível consultar as atribuições.'
-                                  : assignments.isEmpty
-                                  ? 'Sem escala ativa cadastrada.'
-                                  : assignments
-                                        .map(
-                                          (s) =>
-                                              '${s.text('motorista')} • ${s.text('turno')} • ${s.text('bairrosSequencia', 'Sequência não informada')}',
-                                        )
-                                        .join('\n'),
-                            ),
-                            const SizedBox(height: 12),
-                            AdminTrashButton(
-                              collection: source,
-                              id: r.id,
-                              name: r.text('nome', r.id),
-                            ),
-                            TextButton.icon(
-                              onPressed: () => select(1),
-                              icon: const Icon(Icons.calendar_month_outlined),
-                              label: const Text(
-                                'Gerenciar atribuição nas escalas',
-                              ),
-                            ),
-                            if (drivers) ...[
-                              OutlinedButton.icon(
-                                onPressed: () => openDriverCredentials(
-                                  context,
-                                  uid: r.id,
-                                  name: r.text('nome', 'Motorista'),
-                                  loginId: r.data['loginId'] as String?,
-                                ),
-                                icon: const Icon(Icons.badge_outlined),
-                                label: const Text('Credenciais e QR Code'),
-                              ),
-                              TextButton.icon(
-                                onPressed: () => showDialog<void>(
-                                  context: context,
-                                  builder: (_) =>
-                                      AdminDriverForm(id: r.id, data: r.data),
-                                ),
-                                icon: const Icon(Icons.edit_outlined),
-                                label: const Text('Editar motorista'),
-                              ),
-                            ],
-                            if (!drivers)
-                              TextButton.icon(
-                                onPressed: () => showDialog<void>(
-                                  context: context,
-                                  builder: (_) => AdminVehicleForm(vehicle: r),
-                                ),
-                                icon: const Icon(Icons.edit_outlined),
-                                label: const Text('Editar detalhes do veículo'),
-                              ),
-                          ],
+                      child: ListTile(
+                        contentPadding: const EdgeInsets.all(16),
+                        title: Text(
+                          r.text('nome', r.id),
+                          style: const TextStyle(fontWeight: FontWeight.w700),
                         ),
+                        subtitle: Padding(
+                          padding: const EdgeInsets.only(top: 8),
+                          child: Text(
+                            '${r.text(drivers ? 'loginId' : 'placa', 'Não informado')} • ${assignments(r).isNotEmpty ? 'Com escala ativa' : 'Sem escala ativa'}',
+                          ),
+                        ),
+                        trailing: const Icon(Icons.chevron_right),
+                        onTap: () => choose(r),
                       ),
                     );
                   },
+                );
+              }
+              final list = SingleChildScrollView(
+                child: AdminSurface(
+                  padding: EdgeInsets.zero,
+                  child: LayoutBuilder(
+                    builder: (context, tableSize) {
+                      return SingleChildScrollView(
+                        scrollDirection: Axis.horizontal,
+                        child: ConstrainedBox(
+                          constraints: BoxConstraints(
+                            minWidth: tableSize.maxWidth,
+                          ),
+                          child: DataTable(
+                            showCheckboxColumn: false,
+                            columns: [
+                              DataColumn(
+                                label: Text(drivers ? 'MOTORISTA' : 'CAMINHÃO'),
+                              ),
+                              DataColumn(
+                                label: Text(drivers ? 'ID GPS RL' : 'PLACA'),
+                              ),
+                              const DataColumn(label: Text('ATRIBUIÇÃO')),
+                              const DataColumn(label: Text('SITUAÇÃO')),
+                            ],
+                            rows: [
+                              for (final r in filtered)
+                                DataRow(
+                                  selected: selected?.id == r.id,
+                                  color: WidgetStateProperty.resolveWith(
+                                    (states) =>
+                                        states.contains(WidgetState.selected)
+                                        ? _green.withValues(alpha: .1)
+                                        : null,
+                                  ),
+                                  onSelectChanged: (_) => choose(r),
+                                  cells: [
+                                    DataCell(
+                                      SizedBox(
+                                        width: 165,
+                                        child: Text(
+                                          r.text('nome', r.id),
+                                          maxLines: 2,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: const TextStyle(
+                                            fontWeight: FontWeight.w600,
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                    DataCell(
+                                      SizedBox(
+                                        width: 120,
+                                        child: Text(
+                                          r.text(
+                                            drivers ? 'loginId' : 'placa',
+                                            'Não informado',
+                                          ),
+                                          overflow: TextOverflow.ellipsis,
+                                        ),
+                                      ),
+                                    ),
+                                    DataCell(
+                                      Text(
+                                        failures.contains('escalas')
+                                            ? 'A conferir'
+                                            : assignments(r).isNotEmpty
+                                            ? '${assignments(r).length} escala(s)'
+                                            : 'Sem escala',
+                                      ),
+                                    ),
+                                    DataCell(
+                                      AdminStatusBadge(
+                                        drivers
+                                            ? r.data['credencialEmAtualizacao'] ==
+                                                      true
+                                                  ? 'Acesso pendente'
+                                                  : 'Cadastrado'
+                                            : r.data['ativo'] == true
+                                            ? 'Ativo'
+                                            : 'Inativo',
+                                        color:
+                                            r.data['credencialEmAtualizacao'] ==
+                                                true
+                                            ? AppColors.error
+                                            : AppColors.operationalGreenDark,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                            ],
+                          ),
+                        ),
+                      );
+                    },
+                  ),
                 ),
-        ),
-      ],
+              );
+              return wide
+                  ? Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Expanded(child: list),
+                        const SizedBox(width: 16),
+                        SizedBox(
+                          width: 340,
+                          child: SingleChildScrollView(
+                            child: AdminSurface(
+                              child: _catalogDetail(
+                                context,
+                                selected!,
+                                drivers,
+                                assignments(selected),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    )
+                  : list;
+            },
+          );
+    return LayoutBuilder(
+      builder: (context, bounds) {
+        final sections = <Widget>[
+          heading(
+            drivers ? 'Motoristas e credenciais' : 'Caminhões e aparelhos',
+            drivers
+                ? 'Cadastros, atribuições e acesso protegido ao GPS RL.'
+                : 'Identificação da frota e vínculo dos aparelhos fixos.',
+            action: FilledButton.icon(
+              onPressed: drivers
+                  ? () => showDialog<void>(
+                      context: context,
+                      builder: (_) => const AdminDriverForm(),
+                    )
+                  : () => Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => const TruckDevicesScreen(),
+                      ),
+                    ),
+              icon: Icon(drivers ? Icons.person_add_outlined : Icons.link),
+              label: Text(
+                drivers ? 'Cadastrar motorista' : 'Gerenciar aparelhos',
+              ),
+            ),
+          ),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              AdminStatusBadge(
+                '${all.length} ${drivers ? 'motoristas' : 'caminhões'}',
+                icon: drivers
+                    ? Icons.groups_outlined
+                    : Icons.local_shipping_outlined,
+              ),
+              AdminStatusBadge(
+                '${all.where((r) => assignments(r).isNotEmpty).length} com escala ativa',
+                color: AppColors.operationalGreenDark,
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
+          AdminSurface(
+            padding: const EdgeInsets.all(12),
+            child: LayoutBuilder(
+              builder: (context, size) => Wrap(
+                spacing: 12,
+                runSpacing: 12,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  SizedBox(
+                    width: size.maxWidth >= 700
+                        ? size.maxWidth - 240
+                        : size.maxWidth,
+                    child: TextField(
+                      controller: search,
+                      onChanged: (_) => setState(() {}),
+                      decoration: InputDecoration(
+                        prefixIcon: const Icon(Icons.search),
+                        hintText: drivers
+                            ? 'Buscar nome, ID, terminal ou e-mail'
+                            : 'Buscar caminhão, placa, terminal ou modelo',
+                        suffixIcon: query.isEmpty
+                            ? null
+                            : IconButton(
+                                tooltip: 'Limpar busca',
+                                onPressed: () => setState(search.clear),
+                                icon: const Icon(Icons.close),
+                              ),
+                      ),
+                    ),
+                  ),
+                  SizedBox(
+                    width: 215,
+                    child: DropdownButtonFormField<String>(
+                      key: ValueKey('catalog:$drivers:$catalogFilter'),
+                      isExpanded: true,
+                      initialValue: catalogFilter,
+                      decoration: const InputDecoration(labelText: 'Situação'),
+                      items:
+                          [
+                                'Todos',
+                                'Com escala',
+                                drivers ? 'Acesso pendente' : 'Inativos',
+                              ]
+                              .map(
+                                (s) => DropdownMenuItem(
+                                  value: s,
+                                  child: Text(
+                                    s,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                ),
+                              )
+                              .toList(),
+                      onChanged: (v) => setState(() => catalogFilter = v!),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: 12),
+          Text(
+            '${filtered.length} de ${all.length} ${drivers ? 'motoristas' : 'veículos'}',
+            style: const TextStyle(fontSize: 12),
+          ),
+          const SizedBox(height: 12),
+        ];
+        if (bounds.maxWidth < 700 ||
+            bounds.maxHeight < 650 ||
+            MediaQuery.textScalerOf(context).scale(1) > 1.3) {
+          return SingleChildScrollView(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                ...sections,
+                SizedBox(
+                  height: bounds.maxHeight.clamp(340.0, 800.0),
+                  child: body,
+                ),
+              ],
+            ),
+          );
+        }
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            ...sections,
+            Expanded(child: body),
+          ],
+        );
+      },
     );
   }
+
+  Widget _catalogDetail(
+    BuildContext context,
+    AdminRecord r,
+    bool drivers,
+    List<AdminRecord> assignments,
+  ) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      Row(
+        children: [
+          CircleAvatar(
+            backgroundColor: _green.withValues(alpha: .12),
+            child: Icon(
+              drivers ? Icons.person_outline : Icons.local_shipping_outlined,
+              color: AppColors.operationalGreenDark,
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Text(
+              drivers ? 'Dados do motorista' : 'Dados do caminhão',
+              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
+            ),
+          ),
+        ],
+      ),
+      const SizedBox(height: 20),
+      Text(
+        r.text('nome', r.id),
+        style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 20),
+      ),
+      const SizedBox(height: 12),
+      SelectableText(
+        drivers
+            ? 'ID GPS RL: ${r.text('loginId', 'Não configurado')}'
+            : 'Placa: ${r.text('placa', 'Não informada')}',
+      ),
+      const SizedBox(height: 8),
+      Text(
+        drivers
+            ? r.text('emailContato', r.text('email'))
+            : 'Modelo: ${r.text('modelo', 'Não informado')}',
+      ),
+      const SizedBox(height: 8),
+      Text('Terminal: ${r.text('terminalId')}'),
+      const Divider(height: 32),
+      const Text(
+        'ATRIBUIÇÃO',
+        style: TextStyle(
+          fontSize: 11,
+          letterSpacing: 1,
+          fontWeight: FontWeight.w700,
+        ),
+      ),
+      const SizedBox(height: 10),
+      Text(
+        failures.contains('escalas')
+            ? 'Não foi possível consultar as atribuições.'
+            : assignments.isEmpty
+            ? 'Sem escala ativa cadastrada.'
+            : assignments
+                  .map(
+                    (s) =>
+                        '${s.text('turno')} • ${s.text('linhaNome', s.text('bairrosSequencia', 'Percursos da escala'))}',
+                  )
+                  .join('\n'),
+      ),
+      const SizedBox(height: 16),
+      OutlinedButton.icon(
+        onPressed: () => select(1),
+        icon: const Icon(Icons.calendar_month_outlined),
+        label: const Text('Gerenciar atribuição nas escalas'),
+      ),
+      if (drivers) ...[
+        const SizedBox(height: 16),
+        const AdminNotice(
+          'ID, senha e QR Code ficam em uma área protegida. Confirme seu acesso para consultar ou imprimir a credencial.',
+          icon: Icons.lock_outline,
+        ),
+        if (r.data['credencialEmAtualizacao'] == true)
+          const Padding(
+            padding: EdgeInsets.only(top: 12),
+            child: AdminNotice(
+              'Renovação de acesso pendente. Abra Credenciais e QR Code para continuar.',
+              color: AppColors.error,
+            ),
+          ),
+        const SizedBox(height: 16),
+        FilledButton.icon(
+          onPressed: () => openDriverCredentials(
+            context,
+            uid: r.id,
+            name: r.text('nome', 'Motorista'),
+            loginId: r.data['loginId'] as String?,
+          ),
+          icon: const Icon(Icons.badge_outlined),
+          label: const Text('Credenciais e QR Code'),
+        ),
+        TextButton.icon(
+          onPressed: () => showDialog<void>(
+            context: context,
+            builder: (_) => AdminDriverForm(id: r.id, data: r.data),
+          ),
+          icon: const Icon(Icons.edit_outlined),
+          label: const Text('Editar motorista'),
+        ),
+      ] else ...[
+        TextButton.icon(
+          onPressed: () => showDialog<void>(
+            context: context,
+            builder: (_) => AdminVehicleForm(vehicle: r),
+          ),
+          icon: const Icon(Icons.edit_outlined),
+          label: const Text('Editar detalhes do veículo'),
+        ),
+        TextButton.icon(
+          onPressed: () => Navigator.push(
+            context,
+            MaterialPageRoute(builder: (_) => const TruckDevicesScreen()),
+          ),
+          icon: const Icon(Icons.devices_outlined),
+          label: const Text('Conferir aparelho fixo'),
+        ),
+      ],
+      const Divider(height: 28),
+      AdminTrashButton(
+        collection: drivers ? 'usuarios' : 'veiculos',
+        id: r.id,
+        name: r.text('nome', r.id),
+      ),
+    ],
+  );
 
   Widget alerts(BuildContext context) => ListView(
     children: [
@@ -1002,6 +1652,43 @@ class _AdminWorkspaceScreenState extends State<AdminWorkspaceScreen> {
         'Central de alertas',
         'Conferências geradas a partir da operação cadastrada',
       ),
+      AdminMetricGrid(
+        children: [
+          AdminMetric(
+            label: 'Conferências',
+            value: loaded ? '${insights.attention.length}' : '—',
+            detail: 'Pendências nos registros disponíveis',
+            icon: Icons.fact_check_outlined,
+          ),
+          AdminMetric(
+            label: 'Prioridade de revisão',
+            value: loaded
+                ? '${insights.attention.where((a) => a.urgent).length}'
+                : '—',
+            detail: 'Conflitos e desvios a conferir',
+            icon: Icons.priority_high,
+            color: AppColors.error,
+          ),
+        ],
+      ),
+      const SizedBox(height: 16),
+      Wrap(
+        spacing: 8,
+        runSpacing: 8,
+        children: [
+          FilterChip(
+            label: const Text('Somente prioridade de revisão'),
+            selected: urgentAlertsOnly,
+            onSelected: (value) => setState(() => urgentAlertsOnly = value),
+          ),
+          OutlinedButton.icon(
+            onPressed: () => select(13),
+            icon: const Icon(Icons.forum_outlined),
+            label: const Text('Ver respostas dos moradores'),
+          ),
+        ],
+      ),
+      const SizedBox(height: 16),
       Padding(
         padding: const EdgeInsets.only(bottom: 18),
         child: OutlinedButton.icon(
@@ -1014,6 +1701,75 @@ class _AdminWorkspaceScreenState extends State<AdminWorkspaceScreen> {
           label: const Text('Diagnosticar atendimento do morador'),
         ),
       ),
+      AdminSurface(
+        title: 'Ciclo de acompanhamento do morador',
+        child: LayoutBuilder(
+          builder: (context, size) => Wrap(
+            spacing: 12,
+            runSpacing: 12,
+            children: [
+              for (final stage in [
+                (
+                  Icons.flag_outlined,
+                  '1. Percurso iniciado',
+                  'O caminhão iniciou o atendimento da linha aprovada para o ponto.',
+                ),
+                (
+                  Icons.location_on_outlined,
+                  '2. Acompanhamento',
+                  'A aproximação válida permite abrir a posição no mapa.',
+                ),
+                (
+                  Icons.recycling_outlined,
+                  '3. Preparar descarte',
+                  'O caminhão está próximo de passar pelo ponto atendido.',
+                ),
+                (
+                  Icons.task_alt_outlined,
+                  '4. Passagem e feedback',
+                  'O acompanhamento termina e o morador pode responder sobre a coleta.',
+                ),
+              ])
+                SizedBox(
+                  width: size.maxWidth >= 1000
+                      ? (size.maxWidth - 36) / 4
+                      : size.maxWidth >= 550
+                      ? (size.maxWidth - 12) / 2
+                      : size.maxWidth,
+                  child: Container(
+                    padding: const EdgeInsets.all(16),
+                    decoration: BoxDecoration(
+                      color: AppColors.blueDark.withValues(alpha: .06),
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Icon(stage.$1, color: AppColors.operationalGreenDark),
+                        const SizedBox(height: 12),
+                        Text(
+                          stage.$2,
+                          style: const TextStyle(fontWeight: FontWeight.w700),
+                        ),
+                        const SizedBox(height: 8),
+                        Text(
+                          stage.$3,
+                          style: const TextStyle(fontSize: 13, height: 1.45),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
+      const SizedBox(height: 16),
+      const AdminNotice(
+        'Esta central confere os registros da operação. Não há confirmação de entrega ou leitura no celular a partir destes indicadores. Use o diagnóstico para conferir o atendimento do morador.',
+        icon: Icons.fact_check_outlined,
+      ),
+      const SizedBox(height: 20),
       if (!loaded)
         panel(
           context,
@@ -1022,35 +1778,43 @@ class _AdminWorkspaceScreenState extends State<AdminWorkspaceScreen> {
             'Aguarde os dados ou confira a conexão. Não é possível afirmar que não existem alertas.',
           ),
         )
-      else if (insights.attention.isEmpty)
+      else if (insights.attention
+          .where((a) => !urgentAlertsOnly || a.urgent)
+          .isEmpty)
         panel(
           context,
-          'Nenhuma pendência identificada',
-          const Text(
-            'Não foram detectados conflitos de escala ou avisos do GPS nos registros atuais.',
+          urgentAlertsOnly
+              ? 'Nenhuma prioridade de revisão neste filtro'
+              : 'Nenhuma pendência identificada',
+          Text(
+            urgentAlertsOnly
+                ? 'Desative o filtro para consultar as demais conferências.'
+                : 'Não foram detectados conflitos de escala ou avisos do GPS nos registros atuais.',
           ),
         )
       else
-        ...insights.attention.map(
-          (a) => Padding(
-            padding: const EdgeInsets.only(bottom: 12),
-            child: Card(
-              child: ListTile(
-                contentPadding: const EdgeInsets.all(18),
-                leading: Icon(
-                  a.urgent ? Icons.error_outline : Icons.info_outline,
-                  color: a.urgent
-                      ? const Color(0xffdc2626)
-                      : const Color(0xffd97706),
+        ...insights.attention
+            .where((a) => !urgentAlertsOnly || a.urgent)
+            .map(
+              (a) => Padding(
+                padding: const EdgeInsets.only(bottom: 12),
+                child: Card(
+                  child: ListTile(
+                    contentPadding: const EdgeInsets.all(18),
+                    leading: Icon(
+                      a.urgent ? Icons.error_outline : Icons.info_outline,
+                      color: a.urgent
+                          ? const Color(0xffdc2626)
+                          : const Color(0xffd97706),
+                    ),
+                    title: Text(a.title),
+                    subtitle: Text(a.detail),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () => select(a.page),
+                  ),
                 ),
-                title: Text(a.title),
-                subtitle: Text(a.detail),
-                trailing: const Icon(Icons.chevron_right),
-                onTap: () => select(a.page),
               ),
             ),
-          ),
-        ),
       const SizedBox(height: 18),
       const Text(
         'Os alertas deste painel não mudam escalas automaticamente e não são as notificações de proximidade do cidadão.',
@@ -1113,16 +1877,6 @@ class _AdminWorkspaceScreenState extends State<AdminWorkspaceScreen> {
         'Configurações da plataforma',
         'Preferências e situação das integrações',
       ),
-      FilledButton.icon(
-        onPressed: () => Navigator.of(context).push(
-          MaterialPageRoute<void>(
-            builder: (_) => const AdminManagementScreen(),
-          ),
-        ),
-        icon: const Icon(Icons.admin_panel_settings_outlined),
-        label: const Text('Abrir Lixeira'),
-      ),
-      const SizedBox(height: 18),
       panel(
         context,
         'Aplicativo no computador',
