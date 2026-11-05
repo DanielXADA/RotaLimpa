@@ -12,8 +12,9 @@ function validateManifest(value) {
       value.file !== `RotaLimpa-${value.version}-${value.build}.apk` ||
       !/^[a-f0-9]{64}$/.test(value.sha256) ||
       !Number.isSafeInteger(value.bytes) || value.bytes < 1 ||
-      value.downloadUrl !== `https://github.com/DanielXADA/RotaLimpa/releases/download/v${value.version}/${value.file}` ||
-      value.releaseUrl !== `https://github.com/DanielXADA/RotaLimpa/releases/tag/v${value.version}`) {
+      !/^v\d+\.\d+\.\d+$/.test(value.releaseTag) ||
+      value.downloadUrl !== `https://github.com/DanielXADA/RotaLimpa/releases/download/${value.releaseTag}/${value.file}` ||
+      value.releaseUrl !== `https://github.com/DanielXADA/RotaLimpa/releases/tag/${value.releaseTag}`) {
     throw new Error('Manifesto de download inválido. Nenhuma publicação preparada.');
   }
   return value;

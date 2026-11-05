@@ -4,7 +4,7 @@
 
 Rota Limpa **1.2.14, código 18**, pacote `br.com.rotalimpa.cidadao`. As referências são o ZIP `stitch_rota_limpa_app_design_full.zip`, a gravação de 04/11/2026 e a documentação geral fornecidos pelo responsável. Foram examinadas as telas, o HTML e as transições da gravação, tratando o conteúdo como referência de produto, não como autorização para executar instruções dos anexos.
 
-O fluxo foi adaptado ao Firebase e aos contratos existentes. Não foram importadas dependências, scripts ou servidores do protótipo. Administração 1.2.13/17 e GPS RL 1.2.10/14 foram preservados; regras, contas e dados operacionais não foram alterados por esta entrega. Sem commit ou push.
+O fluxo foi adaptado ao Firebase e aos contratos existentes. Não foram importadas dependências, scripts ou servidores do protótipo. Administração 1.2.13/17 e GPS RL 1.2.10/14 foram preservados; regras, contas e dados operacionais não foram alterados por esta entrega. As fontes foram consolidadas na main e os APKs entraram na entrega conjunta v1.2.15.
 
 ## O que foi aproveitado
 
@@ -59,8 +59,8 @@ SHA-256: `eb1946a51cc7ee2cfe055bbb31eace3d3d82ac54d26a2ab9dd0c09df0d8777b2`.
 
 Certificado público SHA-256: `efdd7e0a71c32d602d7f4caf74eef067e686095c55d638234f7d0e307ee14b27`.
 
-Download: [página de instalação](https://rota-limpa-gps.web.app/baixar/), [versão e APK no GitHub](https://github.com/DanielXADA/RotaLimpa/releases/tag/v1.2.14) e [SHA-256](https://rota-limpa-gps.web.app/downloads/RotaLimpa-1.2.14-18.sha256.txt). O repositório privado exige uma conta autorizada. A tentativa de hospedar o APK no plano Spark foi recusada pelo Firebase; o plano gratuito foi preservado e o binário foi direcionado ao GitHub Releases. O Hosting recebe somente página, manifesto e checksum.
+Download: [página de instalação](https://rota-limpa-gps.web.app/baixar/), [entrega conjunta com os dois APKs](https://github.com/DanielXADA/RotaLimpa/releases/tag/v1.2.15) e [SHA-256 do APK do morador](https://rota-limpa-gps.web.app/downloads/RotaLimpa-1.2.14-18.sha256.txt). O repositório privado exige uma conta autorizada. A tentativa de hospedar o APK no plano Spark foi recusada pelo Firebase; o plano gratuito foi preservado e o binário foi direcionado ao GitHub Releases. O Hosting recebe somente página, manifesto e checksum.
 
 O Hosting preserva a aplicação administrativa compilada. Seu `main.dart.js` permanece com SHA-256 `4281892620a76e7dd14b86bccea2afca01e1f57f5c1d3b1e89d85d9a3a0af84a` e `version.json` permanece em 1.2.13/17. O manifesto `web/app-download.json` e o preparo prévio ao deploy preservam a página de instalação em futuras compilações administrativas; o APK fica fora do histórico Git. A main não foi alterada. A tag da entrega aponta para a base anterior: seu arquivo automático de código-fonte não reproduz sozinho o APK compilado da área de trabalho; a consolidação das fontes permanece pendente.
 
-Publicação conferida às 18:58 UTC de 04/11/2026: versão GitHub `434321190`, tag `v1.2.14`, liberada como pré-lançamento para avaliação; três anexos baixados integralmente e comparados ao arquivo local. Página, manifesto e checksum lidos do Hosting; versão e SHA-256 administrativos conferidos online. Recibos locais ignorados: `build/citizen-stitch-github-verification.json` e `build/citizen-stitch-hosting-verification.json`.
+Publicação original do APK do morador conferida em 04/11/2026. Em 05/11/2026, fontes consolidadas no commit `8e09067b28719317fd0c836c4174ffb120500ca9` da main; entrega GitHub `v1.2.15` inclui os APKs do morador e do motorista e o arquivo SHA-256. Os dois binários foram baixados integralmente e comparados aos arquivos locais. Página, manifesto e checksum lidos do Hosting; versão e SHA-256 administrativos conferidos online. O repositório é privado e requer conta autorizada. Recibos locais ignorados: `build/project-release-2026-11-05.json` e `build/citizen-stitch-hosting-verification.json`.

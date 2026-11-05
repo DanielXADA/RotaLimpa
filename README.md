@@ -12,11 +12,11 @@ O **Rota Limpa 1.2.14/18** incorpora a referência do Stitch ao aplicativo do mo
 
 | Produto | Versão disponível | Abrir ou baixar |
 | --- | --- | --- |
-| **Rota Limpa** — morador | 1.2.14 · código 18 | [Página de download](https://rota-limpa-gps.web.app/baixar/) · [Versão e APK](https://github.com/DanielXADA/RotaLimpa/releases/tag/v1.2.14) |
-| **GPS RL** — motorista | 1.2.10 · código 14 | [Baixar APK](https://github.com/DanielXADA/RotaLimpa/releases/download/v1.2.10/GPS-RL-1.2.10-14.apk) |
+| **Rota Limpa** — morador | 1.2.14 · código 18 | [Página de download](https://rota-limpa-gps.web.app/baixar/) · [APK da entrega v1.2.15](https://github.com/DanielXADA/RotaLimpa/releases/download/v1.2.15/RotaLimpa-1.2.14-18.apk) |
+| **GPS RL** — motorista | 1.2.10 · código 14 | [APK da entrega v1.2.15](https://github.com/DanielXADA/RotaLimpa/releases/download/v1.2.15/GPS-RL-1.2.10-14.apk) |
 | **Plataforma administrativa** — web | 1.2.13 · código 17 | [Acessar administração](https://rota-limpa-gps.web.app/) |
 
-Os APKs estão no GitHub Releases privado: entre com uma conta autorizada para baixar os anexos. O [SHA-256 do morador](https://rota-limpa-gps.web.app/downloads/RotaLimpa-1.2.14-18.sha256.txt) e a página de instalação ficam no Hosting. O GPS RL continua na [entrega 1.2.10](https://github.com/DanielXADA/RotaLimpa/releases/tag/v1.2.10). O plano Spark do Firebase bloqueia hospedagem de APKs; o plano gratuito foi mantido. Os links não concedem acesso às contas do sistema.
+Os dois APKs mais recentes e seus hashes SHA-256 estão na [entrega conjunta v1.2.15](https://github.com/DanielXADA/RotaLimpa/releases/tag/v1.2.15). O GitHub é privado: entre com uma conta autorizada para baixar os anexos. A página de instalação fica no Hosting. O plano Spark do Firebase bloqueia hospedagem de APKs; o plano gratuito foi mantido. Os links não concedem acesso às contas do sistema.
 
 **Instalação para avaliação:** Android 7.0 ou superior. Os pacotes usam assinatura de desenvolvimento. Para preservar os dados existentes, instale como atualização sobre o mesmo aplicativo e assinatura. A administração exige uma conta administrativa autorizada; os links não concedem acesso às contas.
 

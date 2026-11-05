@@ -8,7 +8,8 @@
   "minAndroid": "7.0",
   "minSdk": 24,
   "package": "br.com.rotalimpa.cidadao",
-  "downloadUrl": "https://github.com/DanielXADA/RotaLimpa/releases/download/v1.2.14/RotaLimpa-1.2.14-18.apk",
-  "releaseUrl": "https://github.com/DanielXADA/RotaLimpa/releases/tag/v1.2.14",
+  "releaseTag": "v1.2.15",
+  "downloadUrl": "https://github.com/DanielXADA/RotaLimpa/releases/download/v1.2.15/RotaLimpa-1.2.14-18.apk",
+  "releaseUrl": "https://github.com/DanielXADA/RotaLimpa/releases/tag/v1.2.15",
   "requiresRepositoryAccess": true
 }
