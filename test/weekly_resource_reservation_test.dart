@@ -68,4 +68,42 @@ void main() {
     expect(() => reservation(days: [0]), throwsFormatException);
     expect(() => reservation(shift: 'Livre'), throwsFormatException);
   });
+  test('código da linha com caracteres especiais, tamanho inválido ou letras minúsculas rejeitado', () {
+    expect(
+      () => WeeklyResourceReservation(
+        terminalId: 'TERMINAL-01',
+        scheduleId: 'scale',
+        driverId: 'driver',
+        vehicleId: 'truck',
+        lineId: 'TERMINAL-01:L@1*',
+        days: const [2, 4, 6],
+        shift: 'Manhã',
+      ),
+      throwsFormatException,
+    );
+    expect(
+      () => WeeklyResourceReservation(
+        terminalId: 'TERMINAL-01',
+        scheduleId: 'scale',
+        driverId: 'driver',
+        vehicleId: 'truck',
+        lineId: 'TERMINAL-01:A',
+        days: const [2, 4, 6],
+        shift: 'Manhã',
+      ),
+      throwsFormatException,
+    );
+    expect(
+      () => WeeklyResourceReservation(
+        terminalId: 'TERMINAL-01',
+        scheduleId: 'scale',
+        driverId: 'driver',
+        vehicleId: 'truck',
+        lineId: 'TERMINAL-01:linha_01',
+        days: const [2, 4, 6],
+        shift: 'Manhã',
+      ),
+      throwsFormatException,
+    );
+  });
 }

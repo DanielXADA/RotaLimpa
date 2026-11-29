@@ -16,7 +16,9 @@ class WeeklyResourceReservation {
               id.trim().isEmpty || id.contains('/') || id == '.' || id == '..',
         ) ||
         !lineId.startsWith('$terminalId:') ||
-        lineId.substring(terminalId.length + 1).isEmpty ||
+        !RegExp(r'^[A-Z0-9_-]{2,30}$').hasMatch(
+          lineId.substring(terminalId.length + 1),
+        ) ||
         days.isEmpty ||
         days.any((day) => day < 1 || day > 7) ||
         days.toSet().length != days.length ||
